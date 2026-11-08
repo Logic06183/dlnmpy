@@ -505,7 +505,7 @@ The reproducibility package is the GitHub repository at release 0.8.4, which con
 
 **Author contributions.** CP conceived and developed dlnmpy and mixmetapy, designed and ran the checks against R and wrote the manuscript. GKS ported CHAP-EWARS to Python using dlnmpy, ran its comparison with the R model and reviewed the manuscript.
 
-**Funding.** [TO CONFIRM] This work was carried out within the HE²AT Center, supported by the US National Institutes of Health through the Data Science for Health Discovery and Innovation in Africa (DS-I Africa) programme, grant U54TW012083.
+**Funding.** This work was carried out within the HE²AT Center, supported by the US National Institutes of Health through the Data Science for Health Discovery and Innovation in Africa (DS-I Africa) programme, grant U54TW012083.
 
 **Competing interests.** None.
 
