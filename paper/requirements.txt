@@ -1,5 +1,5 @@
 # Environment used to render manuscript.qmd (Python 3.11, Quarto 1.6)
-dlnmpy==0.8.4
+dlnmpy==0.8.5
 mixmetapy==0.1.1
 certifi==2026.4.22
 contourpy==1.3.3

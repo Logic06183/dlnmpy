@@ -489,7 +489,7 @@ The package has one maintainer and no hosted continuous integration. The port fo
 
 # Reproducibility
 
-The reproducibility package is the GitHub repository at release 0.8.4, which contains this manuscript and is archived on Zenodo [@parker2026dlnmpy], with mixmetapy 0.1.1 [@parker2026mixmetapy].
+The reproducibility package is the GitHub repository at release 0.8.5, which contains this manuscript and is archived on Zenodo [@parker2026dlnmpy], with mixmetapy 0.1.1 [@parker2026mixmetapy].
 
 - From the repository root, run `pip install -r paper/requirements.txt` in Python 3.11, then `quarto render paper/manuscript.qmd`. Rendering reruns the worked examples in Section 4, the side-by-side comparison, the six published translations and their comparisons with R in Section 5, and the gridded example in Section 6. It took about 20 minutes on a two-core machine, most of it the translation of @gasparrini2014elr. `pytest` reruns the unit fixtures in about six minutes.
 - `paper/requirements.txt` pins the packages used for this manuscript and their main dependencies, and `paper/.python-version` gives the Python version.
