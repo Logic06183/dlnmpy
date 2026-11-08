@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `examples/chap_ewars_vs_r.py`: dlnmpy's cross-bases inside CHAP-EWARS, the Chap platform's version of the WHO EWARS-csd early-warning model, checked against the R model's own frames. The Python port of the model is by Geir Kjetil Sandve ([sandvelab/DevelopPythonVersionOfChapEwars](https://github.com/sandvelab/DevelopPythonVersionOfChapEwars)), written outside this project. It checks dlnmpy inside a model built by someone outside the project. Six cross-bases, 382,206 values, 0 failures, max difference 3.1e-14. No change to any numerical result. See `docs/validation.md`.
+
 ## 0.8.4 (2026-10-13)
 
 Six published analyses are now rerun from their authors' own code, with the R side committed. Four of them (Gasparrini 2014 *Stat Med*, Gasparrini & Leone 2014 *BMC MRM*, Vicedo-Cabrera, Sera & Gasparrini 2019 *Epidemiology*, Gasparrini et al. 2017 *Biometrics*) were reproduced for 0.8.1 and 0.8.2 without the scripts being committed. They are now `examples/statmed2014.py`, `leone2014.py`, `vicedo2019.py` and `biomet2017.py`, each with a `tools/reproduce_*.R` that pins the authors' repository and writes `tests/reference/*.json`. The two earlier reproductions gained stage-by-stage comparisons with R, `examples/lancet2015_vs_r.py` and `examples/bmcmrm2013_vs_r.py`. 161,356 comparisons with R in all, no failures. `docs/validation.md` has the results and `docs/defects.md` lists every defect found since 0.4.1, with how it was found and the test that guards it. `paper/` holds the manuscript, an executable Quarto document that reruns all of this.

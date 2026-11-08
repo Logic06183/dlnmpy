@@ -166,3 +166,22 @@ Each has an R script in `tools/` that pins the authors' repository, runs their c
 | Gasparrini, Scheipl, Armstrong & Kenward (2017) *Biometrics*, penalised DLNMs | `2017_gasparrini_Biomet_Rcodedata` (531c5c8) | `biomet2017.py` | 66 | 0 failures at mgcv's smoothing parameters; dlnmpy's own selection never scored worse than mgcv |
 
 These replace the figures quoted for the same papers in the 0.8.1 and 0.8.2 changelog entries, whose scripts were not committed. The 0.8.1 figure of "197 quantities to 1.8e-10" for the Stat Med paper cannot be traced: against the authors' default `coxph` fits, model 8 differs by 1.6e-6 standard errors, which is R's stopping rule. The R scripts therefore also store each fit refitted to convergence, and the tightest comparisons are against those.
+
+## An independent user's model: CHAP-EWARS
+
+CHAP-EWARS ([chapkit_ewars_model](https://github.com/chap-models/chapkit_ewars_model)) is a cleaned-up version, run on the [Chap](https://github.com/dhis2/chap-core) platform, of the WHO EWARS-csd early-warning model for climate-sensitive disease. Its `predict.R` builds one cross-basis per climate covariate, natural splines on the covariate (two equally spaced knots) and over lags 1 to `nlag` (`min(nlag, round(nlag/2) + 2)` df), lagged within each location, and fits a negative binomial model with R-INLA.
+
+Geir Kjetil Sandve (University of Oslo) ported the whole model to Python in [sandvelab/DevelopPythonVersionOfChapEwars](https://github.com/sandvelab/DevelopPythonVersionOfChapEwars), using dlnmpy for the cross-basis and his own implementation of INLA's Laplace approximation for the fit. The port was written outside this project, by an AI coding agent working under a protocol that records each judgement call, and his repository stores the model frames that an instrumented run of the unmodified `predict.R` handed to `inla()` (dlnm 2.4.10, R-INLA 25.10.19).
+
+`examples/chap_ewars_vs_r.py` downloads four of those frames from commit `bac9387`, checks their SHA-256, rebuilds the six distinct cross-bases with dlnmpy and compares them with R's columns.
+
+| Dataset | Covariate | Lags | Rows x columns | Max \|diff\| |
+|---|---|---|---|---|
+| EWARS monthly example, 23 locations | rainfall | 1-3 | 4,416 x 9 | 3.3e-16 |
+| | mean temperature | 1-3 | 4,416 x 9 | 3.3e-16 |
+| | mean temperature | 1-6 | 4,416 x 15 | 5.6e-16 |
+| Nicaragua weekly, 10 locations | rainfall | 1-3 | 7,310 x 9 | 3.9e-15 |
+| | mean temperature | 1-3 | 7,310 x 9 | 2.3e-14 |
+| | mean temperature | 1-6 | 7,310 x 15 | 3.1e-14 |
+
+Column names and the missing-value pattern (the first `nlag` rows of each location) match exactly. The R side is read back from CSV, so the differences include rounding of R's doubles in the text file. Sandve's own comparison, made in memory, found at most 4.4e-16. In his comparisons the full Python model reproduced the R model as closely as repeated R fits reproduced each other, in the posterior, the predictive samples and Chap's backtest CRPS. That fitting engine is his work and not part of dlnmpy.

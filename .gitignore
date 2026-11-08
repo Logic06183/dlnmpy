@@ -24,3 +24,5 @@ paper/manuscript_files/
 paper/*.quarto_ipynb
 examples/vicedo2019_data/
 paper/REVIEW-RECORD.md
+examples/chap_ewars/
+goals/
