@@ -186,3 +186,18 @@ def test_dlnm_warns_when_rows_are_not_consecutive_days():
     summer = d[(d.city == 0) & ((d.time % 365) < 180)]           # gaps between seasons
     with pytest.warns(UserWarning, match="not equally spaced"):
         dl.dlnm(summer, outcome="deaths", exposure="temp", lag=3, time="time", df_per_year=4)
+
+
+def test_attr_table_extreme_and_moderate_ranges_partition_the_days():
+    # temperatures converted from whole degrees Fahrenheit repeat, so days sit
+    # exactly on the 2.5th and 97.5th percentiles and were counted twice
+    d = dl.datasets.chicago_nmmaps()
+    x = d.temp.to_numpy()
+    plo, phi = dl.quantile7(x, [0.025, 0.975])
+    assert (x == plo).sum() > 0 and (x == phi).sum() > 0
+    cb = dl.crossbasis(x, lag=0, argvar={"fun": "ns", "df": 3})     # lag 0: AN is additive over days
+    coef, vcov = np.array([-0.2, -0.3, 0.4]), np.eye(3) * 1e-4
+    t = dl.attr_table(x, cb, d.death, coef=coef, vcov=vcov, model_link="log", cen=20,
+                      nsim=20, seed=1).set_index("component").an
+    np.testing.assert_allclose(t["extreme cold"] + t["moderate cold"], t["cold"], rtol=1e-12)
+    np.testing.assert_allclose(t["extreme heat"] + t["moderate heat"], t["heat"], rtol=1e-12)
