@@ -1,5 +1,5 @@
 """Regression tests for the defects found by the statistical review for the
-manuscript (unreleased 0.8.5)."""
+manuscript (0.8.5)."""
 
 import numpy as np
 import pytest
