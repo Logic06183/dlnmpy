@@ -3,7 +3,7 @@ message: "If you use dlnmpy, please cite it as below, together with the methods 
 title: "dlnmpy: distributed lag non-linear models in Python"
 type: software
 version: 0.8.5
-date-released: 2026-11-08
+date-released: 2026-12-01
 license: GPL-2.0-or-later
 repository-code: "https://github.com/Logic06183/dlnmpy"
 doi: "10.5281/zenodo.22876735"

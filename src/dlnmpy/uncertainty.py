@@ -1,4 +1,9 @@
-"""Simulation-based (parametric bootstrap) uncertainty and model selection.
+"""Simulation-based uncertainty and model selection.
+
+The helpers named ``bootstrap`` and ``bootstrap_ci`` keep their names for
+compatibility, but they do not resample the data or refit the model: they
+are Monte Carlo simulation from the estimated sampling distribution of the
+coefficients, the empirical intervals of Gasparrini & Leone (2014).
 
 The delta-method intervals in :class:`~dlnmpy.predict.CrossPred` are exact
 on the scale of the linear predictor and adequate for relative risks. For
@@ -41,7 +46,7 @@ def bootstrap(fn, coef, vcov, nsim: int = 1000, seed=None, coefsim=None):
 
 
 def empirical_ci(samples, level: float = 0.95, axis: int = 0):
-    """Percentile interval of bootstrap samples: ``(low, high)``."""
+    """Percentile interval (R's quantile type 7) of simulated values: ``(low, high)``."""
     a = (1 - level) / 2
     return np.quantile(samples, a, axis=axis), np.quantile(samples, 1 - a, axis=axis)
 
@@ -104,6 +109,9 @@ def qaic(results) -> float:
     dispersion (Gasparrini, Armstrong & Kenward 2010; Peng et al. 2006).
     For a fit with ``scale = 1`` this reduces to the AIC.
 
+    The Poisson log-likelihood is summed over all fitted rows without prior
+    weights, as in Gasparrini's ``fqaic``; fit weighted models with care.
+
     The Poisson log-likelihood is evaluated at the fitted values rather than
     read off ``results.llf``: for a quasi family statsmodels divides the
     log-likelihood by the estimated dispersion, so ``results.llf`` is
@@ -137,15 +145,28 @@ def model_grid(specs, fit_fn, criterion=qaic):
     :func:`qaic`) scores each. Returns a DataFrame sorted by the criterion
     with the spec fields as columns, ``criterion`` and ``delta`` (difference
     from the best), and the fitted results in a ``results`` column.
+
+    An information criterion compares models fitted to the same observations.
+    Models with different maximum lags drop different numbers of initial days,
+    so a ``UserWarning`` is raised when the fits used different numbers of
+    rows (as R's ``AIC()`` warns); refit them on the common rows to compare.
     """
+    import warnings
+
     import pandas as pd
-    rows = []
+    rows, nobs = [], set()
     for spec in specs:
         res = fit_fn(spec)
         row = dict(spec) if isinstance(spec, dict) else {"spec": spec}
         row["criterion"] = float(criterion(res))
         row["results"] = res
         rows.append(row)
+        n = getattr(res, "nobs", None)
+        if n is not None:
+            nobs.add(int(n))
+    if len(nobs) > 1:
+        warnings.warn(f"models were fitted to different numbers of observations ({sorted(nobs)}); "
+                      "the criterion is not comparable across them", UserWarning, stacklevel=2)
     df = pd.DataFrame(rows).sort_values("criterion").reset_index(drop=True)
     df["delta"] = df["criterion"] - df["criterion"].iloc[0]
     return df
