@@ -184,7 +184,7 @@ The model is a quasi-Poisson regression of daily deaths on a cross-basis of temp
 
 ```{python}
 #| label: tbl-chicago-attr
-#| tbl-cap: "Deaths attributable to temperature in Chicago, 1987 to 2000, relative to the minimum mortality temperature, with empirical 95% intervals from 5,000 simulated coefficient sets (seed 2026). Extreme means beyond the 2.5th or 97.5th percentile."
+#| tbl-cap: "Deaths attributable to temperature in Chicago, 1987 to 2000, relative to the minimum mortality temperature, with empirical 95% intervals from 5,000 simulated coefficient sets (seed 2026). Extreme means at or beyond the 2.5th or 97.5th percentile."
 #| echo: false
 tab = fit.attributable(seed=2026)
 md(pd.DataFrame({
