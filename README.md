@@ -31,7 +31,7 @@ It does, to the precision shown below. Every number here comes from the test-sui
 | Gasparrini and Leone 2014 *BMC MRM* (attributable risk) | 22,690 comparisons, 0 failures; AF to 1e-13 | `examples/leone2014.py` |
 | Vicedo-Cabrera et al. 2019 *Epidemiology* (projections) | 11,060 comparisons, 0 failures; AF to 1e-12 | `examples/vicedo2019.py` |
 | Gasparrini et al. 2017 *Biometrics* (penalised) | 66 comparisons at mgcv's smoothing parameters, 0 failures | `examples/biomet2017.py` |
-| CHAP-EWARS early-warning model, ported to Python independently by Geir Kjetil Sandve: six cross-bases (two datasets, lags 1-3 and 1-6, grouped by location) | 382,206 values, 0 failures; max difference 3.1e-14 | `examples/chap_ewars_vs_r.py` |
+| CHAP-EWARS early-warning model, ported to Python independently by Geir Kjetil Sandve: six cross-bases (two datasets, lags 1-3 and 1-6, grouped by location) | 382,206 values, 0 failures; max difference 3.9e-15 on macOS arm64, 3.1e-14 on Linux x86_64 | `examples/chap_ewars_vs_r.py` |
 
 If you find a number that differs from R, open an issue with the R code and the Python code side by side. That is the most useful contribution this project can get.
 

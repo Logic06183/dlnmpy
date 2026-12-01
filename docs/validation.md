@@ -179,13 +179,15 @@ Geir Kjetil Sandve (University of Oslo) ported the whole model to Python in [san
 
 `examples/chap_ewars_vs_r.py` downloads four of those frames from commit `bac9387`, checks their SHA-256, rebuilds the six distinct cross-bases with dlnmpy and compares them with R's columns.
 
-| Dataset | Covariate | Lags | Rows x columns | Max \|diff\| |
-|---|---|---|---|---|
-| EWARS monthly example, 23 locations | rainfall | 1-3 | 4,416 x 9 | 3.3e-16 |
-| | mean temperature | 1-3 | 4,416 x 9 | 3.3e-16 |
-| | mean temperature | 1-6 | 4,416 x 15 | 5.6e-16 |
-| Nicaragua weekly, 10 locations | rainfall | 1-3 | 7,310 x 9 | 3.9e-15 |
-| | mean temperature | 1-3 | 7,310 x 9 | 2.3e-14 |
-| | mean temperature | 1-6 | 7,310 x 15 | 3.1e-14 |
+| Dataset | Covariate | Lags | Rows x columns | Max \|diff\|, macOS arm64 | Max \|diff\|, Linux x86_64 |
+|---|---|---|---|---|---|
+| EWARS monthly example, 23 locations | rainfall | 1-3 | 4,416 x 9 | 4.4e-16 | 3.3e-16 |
+| | mean temperature | 1-3 | 4,416 x 9 | 3.3e-16 | 3.3e-16 |
+| | mean temperature | 1-6 | 4,416 x 15 | 5.6e-16 | 5.6e-16 |
+| Nicaragua weekly, 10 locations | rainfall | 1-3 | 7,310 x 9 | 3.9e-15 | 3.9e-15 |
+| | mean temperature | 1-3 | 7,310 x 9 | 3.3e-16 | 2.3e-14 |
+| | mean temperature | 1-6 | 7,310 x 15 | 5.6e-16 | 3.1e-14 |
+
+The largest difference is 3.9e-15 on macOS arm64 and 3.1e-14 on Linux x86_64. The inputs are the same, checked by SHA-256, so the gap is floating-point rounding on the two platforms.
 
 Column names and the missing-value pattern (the first `nlag` rows of each location) match exactly. The R side is read back from CSV, so the differences include rounding of R's doubles in the text file. Sandve's own comparison, made in memory, found at most 4.4e-16. In his comparisons the full Python model reproduced the R model as closely as repeated R fits reproduced each other, in the posterior, the predictive samples and Chap's backtest CRPS. That fitting engine is his work and not part of dlnmpy.
