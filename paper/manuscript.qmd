@@ -44,7 +44,7 @@ jupyter: python3
 ```{python}
 #| label: setup
 #| echo: false
-import hashlib, subprocess, sys, urllib.request, warnings
+import hashlib, subprocess, sys, textwrap, urllib.request, warnings
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -333,7 +333,7 @@ The point estimates agree with the R script to the printed digit. The intervals 
 ```{python}
 #| label: lancet-vs-r
 #| echo: false
-print(run_example("lancet2015_vs_r.py").splitlines()[-1])
+print(textwrap.fill(run_example("lancet2015_vs_r.py").splitlines()[-1], 80))
 ```
 
 | Stage | Quantity | Maximum absolute difference from R |
@@ -365,7 +365,7 @@ The updated script's results differ slightly from the values printed in the pape
 ```{python}
 #| label: bmcmrm-vs-r
 #| echo: false
-print(run_example("bmcmrm2013_vs_r.py").splitlines()[-1])
+print(textwrap.fill(run_example("bmcmrm2013_vs_r.py").splitlines()[-1], 80))
 ```
 
 Against the authors' code run to convergence, the reductions agree to $10^{-13}$ and their covariances to $2 \times 10^{-11}$, the QAIC totals to $10^{-6}$, and the pooled relative risks to $2 \times 10^{-6}$. The largest absolute difference printed above is on the QAIC totals of the published fit, about 400,000 in size, and comes from R's default `glm` tolerance. Against R's meta-analyses run to their optimum, the pooled coefficients agree to $6 \times 10^{-10}$ and the meta-regression coefficients to $3 \times 10^{-7}$. At its defaults R stops slightly short of the optimum of the pooled fit at 22 °C, with a log-likelihood of 168.244063 where the optimum, reached by both R at a tight tolerance and dlnmpy, is 168.244068.
@@ -380,7 +380,7 @@ four = [("statmed2014.py", "Gasparrini (2014), cohort with Cox models"),
         ("vicedo2019.py", "Vicedo-Cabrera et al. (2019), projections"),
         ("biomet2017.py", "Gasparrini et al. (2017), penalised DLNMs")]
 for script, _ in four:
-    print(run_example(script).splitlines()[-1])
+    print(textwrap.fill(run_example(script).splitlines()[-1], 80))
 ```
 
 | Paper | What is compared | Agreement |
@@ -407,7 +407,6 @@ The repository stores the model frames that an instrumented run of the unmodifie
 ```{python}
 #| label: chap-ewars
 #| echo: false
-import textwrap
 print(textwrap.fill(run_example("chap_ewars_vs_r.py").splitlines()[-1], 80))
 ```
 
