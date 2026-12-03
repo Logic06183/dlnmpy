@@ -23,6 +23,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+import warnings
+
 import numpy as np
 from pandas import isna as pd_isna
 
@@ -307,6 +309,15 @@ def crossbasis(x, lag=None, argvar=None, arglag=None, group=None) -> CrossBasis:
     argvar = normalise_args(argvar)
     arglag = normalise_args(arglag)
     index = getattr(x, "index", None)
+    if getattr(x, "ndim", 1) == 2 and index is not None and np.asarray(x).shape[1] > 1 \
+            and np.issubdtype(np.asarray(index).dtype, np.datetime64):
+        # a (time, location) table has a date index; a matrix of exposure
+        # histories does not. Read as histories, it gives a wrong cross-basis
+        # without an error whenever the number of columns equals the lags.
+        warnings.warn("crossbasis() received a 2-D table with a date index. A 2-D input is read "
+                      "as a matrix of exposure histories (one column per lag), not as one series "
+                      "per location; build one cross-basis per location instead.",
+                      UserWarning, stacklevel=2)
     x = np.asarray(x, dtype=float)
     if x.ndim == 1:
         x = x[:, None]

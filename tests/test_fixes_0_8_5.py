@@ -35,6 +35,8 @@ def test_prediction_lookup_still_tolerates_floating_point_noise():
 
 def test_logc_link_is_not_reported_as_a_log_link():
     sm = pytest.importorskip("statsmodels.api")
+    if not hasattr(sm.families.links, "LogC"):          # added in statsmodels 0.14
+        pytest.skip("this statsmodels has no LogC link")
     y = np.r_[np.zeros(5), np.ones(5)]
     X = np.column_stack([np.ones(10), np.arange(10.0)])
     logc = sm.GLM(y, X, family=sm.families.Binomial(link=sm.families.links.LogC()))

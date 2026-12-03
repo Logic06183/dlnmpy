@@ -273,7 +273,10 @@ def fit_clogit(y, X, groups, **kwargs):
     Uses statsmodels' ``ConditionalLogit`` fitted by Newton-Raphson with a
     tight tolerance. The default BFGS optimiser can stop early on flat
     likelihoods and give coefficients that differ from R's at the second
-    decimal, so it is not used.
+    decimal, so it is not used. statsmodels' Newton takes full steps, and on
+    designs with large columns it can overflow and return non-finite
+    coefficients. Only in that case is the model refitted from zero with a
+    step-halving Newton method, as ``survival::coxph`` uses throughout.
 
     Rows with a missing value in ``y``, any column of ``X`` or ``groups`` are
     dropped before fitting, as ``clogit`` does through ``na.action``. A

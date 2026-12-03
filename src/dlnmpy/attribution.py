@@ -17,8 +17,11 @@ papers and that most temperature-mortality studies copy:
 Built on top of them, :func:`mmt` and :func:`attr_table` give the summaries
 reported in practice: the minimum mortality temperature with its interval
 and percentile, and attributable numbers/fractions for total, cold and heat
-(and, optionally, extreme and moderate ranges), all derived from one set of
-simulated coefficients so that the components are mutually consistent.
+(and, optionally, extreme and moderate ranges), whose intervals all come from
+one set of simulated coefficients. Under the backward perspective the
+components do not sum to the total, because each day's fraction combines its
+whole lag history on a scale that does not add. Under the forward
+perspective they do.
 """
 
 from __future__ import annotations
@@ -344,8 +347,9 @@ def mmt(basis, model=None, coef=None, vcov=None, x=None, from_=None, to=None, by
     spurious minima in the sparse tails), unless ``from_``/``to`` are given.
     ``x`` is also used to report the percentile of the MMT.
     """
+    if x is not None:
+        x = np.asarray(x, dtype=float)   # once, so a list works with from_/to given
     if x is not None and (from_ is None or to is None):
-        x = np.asarray(x, dtype=float)
         lo, hi = quantile7(x, np.asarray(percentiles) / 100)
         from_ = lo if from_ is None else from_
         to = hi if to is None else to
