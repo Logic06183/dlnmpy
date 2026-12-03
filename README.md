@@ -15,7 +15,7 @@ It does, to the precision shown below. Every number here comes from the test-sui
 
 | What | Agreement with R | Where |
 |---|---|---|
-| Basis and cross-basis matrices (32 basis specs, 9 cross-bases) | 1e-12 | `tests/`, fixtures from `tools/make_fixtures.R` |
+| Basis and cross-basis matrices (36 basis specs, 12 cross-bases) | 1e-12 | `tests/`, fixtures from `tools/make_fixtures.R` |
 | `crosspred` / `crossreduce` fits, standard errors, reduced coefficients | 1e-12 | `tests/` |
 | `glm()` coefficients through statsmodels (`fit_glm`) | 1e-14 | `tests/test_model.py` |
 | Five complete analyses end to end, 102 quantities (GLM, OLS, logistic, conditional logistic) | better than 1e-8, most 1e-12 | `tools/side_by_side.py` |
@@ -185,7 +185,7 @@ tab = dl.attr_table(chicago.temp, cb, chicago.death, model, cen=res.mmt, name="c
 dl.attrdl(chicago.temp, cb, chicago.death, model, type="an", dir="forw", cen=res.mmt, name="cb")
 ```
 
-`attrdl` is a port of `attrdl.R` (Gasparrini & Leone 2014): backward and forward perspectives, attributable numbers and fractions, daily or total, exposure ranges, reduced coefficients, and empirical intervals by simulation. `findmin` ports `findmin.R` (Tobías, Armstrong & Gasparrini 2017). Both match the R functions to 1e-8 or better on every deterministic quantity (`tests/test_attribution.py`). The simulation path is checked with the same coefficient draws in both languages. `mmt` and `attr_table` wrap them into the summaries used in practice, with one shared set of simulated coefficients so cold, heat and their extreme and moderate parts are mutually consistent. See `examples/attributable_risk.py`.
+`attrdl` is a port of `attrdl.R` (Gasparrini & Leone 2014): backward and forward perspectives, attributable numbers and fractions, daily or total, exposure ranges, reduced coefficients, and empirical intervals by simulation. `findmin` ports `findmin.R` (Tobías, Armstrong & Gasparrini 2017). Both match the R functions to 1e-8 or better on every deterministic quantity (`tests/test_attribution.py`). The simulation path is checked with the same coefficient draws in both languages. `mmt` and `attr_table` wrap them into the summaries used in practice, with one shared set of simulated coefficients for the intervals of cold, heat and their extreme and moderate parts. Under the backward perspective these parts do not add up to the total, because each day's fraction combines its whole lag history on a scale that does not add (as with `attrdl.R`). The forward perspective adds up. See `examples/attributable_risk.py`.
 
 ## Penalised DLNMs without mgcv
 
@@ -238,10 +238,10 @@ The minimum-mortality percentile matches as an exact integer in all 10 regions. 
 
 ### Unit fixtures
 
-`tools/make_fixtures.R` runs the R package on the vignette examples and writes every intermediate object to `tests/fixtures/` as CSV and JSON: 32 basis-function specifications (with and without values outside the fitting range), 9 cross-bases, 12 prediction objects, 7 reductions, the penalty matrices, and R's `pretty()`, `quantile()` and knot helpers. The Python test-suite compares against these numbers with absolute tolerances of 1e-10 to 1e-12.
+`tools/make_fixtures.R` runs the R package on the vignette examples and writes every intermediate object to `tests/fixtures/` as CSV and JSON: 36 basis-function specifications (with and without values outside the fitting range), 12 cross-bases, 12 prediction objects, 7 reductions, the penalty matrices, and R's `pretty()`, `quantile()` and knot helpers. The Python test-suite compares against these numbers with absolute tolerances of 1e-10 to 1e-12.
 
 ```
-pytest            # 163 tests (7 more in the slow tier); install the [twostage] extra or 2 of them skip
+pytest            # 183 tests: 176 run by default, 7 in the slow tier; install the [twostage] extra or 2 of them skip
 ```
 
 A second, independent check lives in `tools/side_by_side.R` / `tools/side_by_side.py`: five complete analyses are run end to end in both languages, including the model fit, on data and specifications not used for the unit-test fixtures (the `drug` trial with OLS on exposure histories, the `nested` case-control study with conditional logistic regression, a logistic and a quasi-Poisson Chicago model with threshold, polynomial, strata and integer bases, 80% and 90% intervals, exposure-history matrices passed to `at`, and a four-city simulation with known truth). All 98 quantities compared with R agree to better than 1e-8, and most to 1e-12. The other four checks are of the simulated cities against their known truth. The report is printed by `python tools/side_by_side.py` and the test-suite runs it too.
@@ -269,6 +269,8 @@ src/dlnmpy/
   penalized.py   fit_pgam / fit_pglm: penalised IRLS with REML/ML smoothing (mgcv's criterion)
   plot.py        matplotlib plots (journal and colour themes; plot.style())
   twostage.py    stack_reduced, predict_reduced: the bridges to and from a meta-analysis
+  attribution.py attrdl, findmin (ports of attrdl.R, findmin.R), mmt, attr_table
+  uncertainty.py simulate_coef, bootstrap, bootstrap_ci, empirical_ci, qaic, model_grid
   workflow.py    dlnm(): one call from a data frame to MMT, RR table, attributable fractions, figure
   datasets.py    chicagoNMMAPS, drug, nested
 docs/
@@ -277,8 +279,10 @@ docs/
   porting-guide.md   how to port to another language and validate with the fixtures
   penalized.md       status of penalised DLNMs
 tests/               pytest suite + R-generated fixtures
-tools/               make_fixtures.R
-examples/            vignette reproduction
+tools/               make_fixtures*.R (unit fixtures), side_by_side.R/.py (five analyses in
+                     both languages), reproduce_*.R (R side of the six reproductions),
+                     test_matrix.sh (test log across Python and package versions)
+examples/            vignette examples and the six published reproductions
 ```
 
 ## Roadmap
@@ -300,7 +304,7 @@ See `CONTRIBUTING.md`. The rule is numerical equivalence with R: changes to the 
 
 ## How to cite
 
-There is no paper for `dlnmpy`. Cite the methods papers below for the models, and the software as:
+A software paper on `dlnmpy` is under review at the Journal of Reproducible Statistics (Parker and Sandve, submission 466; the manuscript is `paper/manuscript.qmd`). Until it is published, cite the methods papers below for the models, and the software as:
 
 > Parker C. dlnmpy: distributed lag non-linear models in Python. 2026. doi:10.5281/zenodo.22876735
 

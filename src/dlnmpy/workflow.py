@@ -265,7 +265,7 @@ class DLNM:
                  f"{lab} at 99th percentile ({rr.iloc[1, 1]:.1f}): {est[1]:.3f} ({rr.low[1]:.3f}, {rr.high[1]:.3f})"]
         try:
             lines.append(f"QAIC: {self.qaic():.1f}")
-        except Exception:
+        except ValueError:      # qaic is defined for Poisson-type fits only
             pass
         return "\n".join(lines)
 

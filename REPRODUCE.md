@@ -1,10 +1,11 @@
 # Reproducing the paper
 
-This file explains how to rerun everything in `paper/manuscript.qmd` from a fresh clone: the test suite, the six published analyses checked against R, and the manuscript itself. R is not needed. The R results the comparisons use are stored in `tests/reference/`, `tests/side_by_side/` and `tests/fixtures/`.
+This file explains how to rerun everything in `paper/manuscript.qmd` from a fresh clone: the test suite, the six published analyses checked against R, the CHAP-EWARS check, and the manuscript itself. R is not needed. The R results the comparisons use are stored in `tests/reference/`, `tests/side_by_side/` and `tests/fixtures/`.
 
 ## What you need
 
-- Python 3.11 (the version in `paper/.python-version`). Other versions from 3.9 work for the package, but the pins in `paper/requirements.txt` were resolved for 3.11.
+- Python 3.11 (the version in `paper/.python-version`). Other versions from 3.9 work for the package (see `docs/test-matrix.log`), but the pins in `paper/requirements.txt` and `paper/requirements.lock` were resolved for 3.11.
+- With the python.org installer of Python 3.11 on macOS, run its `Install Certificates.command` once, or the first-run downloads fail with a certificate error.
 - Quarto 1.6 or later, to render the manuscript.
 - For the PDF, a LaTeX installation with XeLaTeX or pdfLaTeX. `quarto install tinytex` is enough.
 - Network access to `raw.githubusercontent.com` on the first run. The data for the six published analyses are downloaded from pinned commits of their authors' repositories and checked against SHA-256 hashes. They are not redistributed here.
@@ -19,23 +20,26 @@ git clone https://github.com/Logic06183/dlnmpy.git
 cd dlnmpy
 python3.11 -m venv .venv
 . .venv/bin/activate
-pip install -r paper/requirements.txt        # every Python package, pinned
+pip install --require-hashes -r paper/requirements.lock   # every package, pinned with hashes
 pip install --no-deps -e .                    # dlnmpy from this clone
+# (paper/requirements.txt lists the same top-level pins without the transitive set)
 
 pytest                                        # the unit tests against R fixtures
 
 cd examples                                   # the six published analyses
-for f in lancet2015_vs_r bmcmrm2013_vs_r statmed2014 leone2014 vicedo2019 biomet2017; do
+for f in lancet2015_vs_r bmcmrm2013_vs_r statmed2014 leone2014 vicedo2019 biomet2017 chap_ewars_vs_r; do
     python $f.py | tail -1                    # each exits non-zero on any failure
 done
 cd ..
 python tools/side_by_side.py | tail -1        # the five side-by-side analyses
 
-quarto render paper/manuscript.qmd            # HTML, PDF and DOCX; reruns all of the above
+bash tools/test_matrix.sh                     # optional: the tests across Python 3.9-3.13 and minimum versions
+
+quarto render paper/manuscript.qmd            # HTML, PDF and DOCX; reruns the analyses above, not pytest
 quarto render paper/manuscript.qmd --to pdf   # or one format at a time
 ```
 
-Each format reruns every computation, so rendering all three takes three times as long as one.
+Each format reruns every computation in the document, so rendering all three takes three times as long as one.
 
 On a machine with several cores, setting `OMP_NUM_THREADS=1` (and `OPENBLAS_NUM_THREADS=1`) avoids oversubscription when several scripts run at once. It does not change any result beyond the tolerances the scripts check.
 

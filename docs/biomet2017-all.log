@@ -1,3 +1,7 @@
+# Output of `python examples/biomet2017.py --all` (dlnmpy 0.8.5.dev0, Linux, 4 cores), committed 19 Oct 2026 as
+# .handoff/biomet2017_all_output.txt (e775fc9). Kept here as the record of the miners REML selection run
+# cited in Sections 5.3 and 8 of the paper, which the render does not repeat.
+
 Gasparrini et al. (2017) Biometrics, authors' commit 531c5c8
 reference: R version 4.3.3 (2024-02-29), dlnm 2.4.7, mgcv 1.9.1; dlnmpy 0.8.5.dev0
   ex1_gam1: (a) fit at mgcv's sp in 44.9s, edf(cb) 43.5512 vs R 43.5512

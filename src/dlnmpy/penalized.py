@@ -133,6 +133,11 @@ class PenalizedGLMResults:
     exog_names: list = field(default_factory=list)
     endog: np.ndarray | None = field(default=None, repr=False)
     exog: np.ndarray | None = field(default=None, repr=False)
+    #: how ``converged`` was decided: "fixed sp" (inner fit only), "optimiser"
+    #: (the smoothing-parameter search met its own stopping rule), "gradient
+    #: check" (it did not, but the gradient of the criterion is negligible),
+    #: or "failed"
+    convergence: str = ""
 
     def cov_params(self) -> pd.DataFrame:
         return pd.DataFrame(self.vcov, index=self.params.index, columns=self.params.index)
@@ -162,7 +167,7 @@ class PenalizedGLMResults:
                  f"observations: {self.nobs}   coefficients: {self.params.size}   total edf: {self.edf_total:.2f}",
                  "smoothing parameters: " + ", ".join(f"{n}={s:.4g}" for n, s in zip(self.penalty_names, self.sp)),
                  f"scale: {self.scale:.4f}   deviance: {self.deviance:.2f}   {self.method.upper()} score: {self.reml:.4f}",
-                 f"converged: {self.converged}"]
+                 f"converged: {self.converged}" + (f" ({self.convergence})" if self.convergence else "")]
         return "\n".join(lines)
 
     def __repr__(self):
@@ -222,7 +227,13 @@ def _start_rho(y, X, Slist, fam, w, off, p):
 
 
 def _pirls(y, X, S, fam, w, offset, beta0=None, maxit=100, tol=1e-10):
-    """Penalised IRLS for a fixed total penalty ``S``. Returns beta, W, dev."""
+    """Penalised IRLS for a fixed total penalty ``S``.
+
+    Returns beta, W, dev, mu, eta and ``ok``, which is True only when the
+    penalised deviance met the tolerance within ``maxit`` iterations and the
+    estimates are finite. Callers must pass ``ok`` on: a fit that ran out of
+    iterations is not a converged fit.
+    """
     n, p = X.shape
     if beta0 is None:
         mu = fam.initial_mu(y)
@@ -232,6 +243,7 @@ def _pirls(y, X, S, fam, w, offset, beta0=None, maxit=100, tol=1e-10):
         mu = fam.linkinv(eta)
     dev_old = np.inf
     beta = beta0
+    ok = False
     for it in range(maxit):
         mu_eta = fam.mu_eta(eta)
         var = fam.variance(mu)
@@ -246,11 +258,13 @@ def _pirls(y, X, S, fam, w, offset, beta0=None, maxit=100, tol=1e-10):
         pen = float(beta_new @ S @ beta_new)
         beta = beta_new
         if abs(dev + pen - dev_old) < tol * (abs(dev + pen) + 0.1):
+            ok = True
             break
         dev_old = dev + pen
     mu_eta = fam.mu_eta(eta)
     W = w * mu_eta ** 2 / fam.variance(mu)
-    return beta, W, dev, mu, eta
+    ok = bool(ok and np.all(np.isfinite(beta)) and np.isfinite(dev))
+    return beta, W, dev, mu, eta, ok
 
 
 def _logdet_plus_fixed_rank(S, rank):
@@ -282,7 +296,22 @@ def fit_pglm(y, X, penalties, family: str = "poisson", method: str = "reml", sp=
     method : {"reml", "ml"}
         Criterion for the smoothing parameters (ignored if ``sp`` is given).
     sp : array_like, optional
-        Fixed smoothing parameters; if given no outer optimisation is done.
+        Fixed smoothing parameters; if given no outer optimisation is done
+        and ``converged`` reports the inner penalised IRLS.
+    maxiter : int
+        Iteration limit of the BFGS stage of the smoothing-parameter search.
+        The Nelder-Mead stage that follows is limited to 2000 iterations.
+
+    Notes
+    -----
+    The smoothing parameters are selected with a general-purpose optimiser on
+    numerical derivatives, where mgcv uses Newton's method on analytic ones.
+    The fit given the smoothing parameters is checked against mgcv; the
+    selection itself is checked only on the models of Gasparrini et al.
+    (2017), and on flat or badly conditioned criteria it can stop at other
+    smoothing parameters with almost the same score. ``res.convergence``
+    says whether the search met its own stopping rule or was accepted on a
+    gradient check.
     """
     if isinstance(X, pd.DataFrame):
         exog_names = list(X.columns) if exog_names is None else exog_names
@@ -323,7 +352,7 @@ def fit_pglm(y, X, penalties, family: str = "poisson", method: str = "reml", sp=
 
     def fit_at(rho, log_phi=None):
         S = sum(np.exp(r) * Sk for r, Sk in zip(rho, Slist)) if nsp else np.zeros((p, p))
-        beta, W, dev, mu, eta = _pirls(y, X, S, fam, w, off, beta0=state["beta"])
+        beta, W, dev, mu, eta, inner_ok = _pirls(y, X, S, fam, w, off, beta0=state["beta"])
         state["beta"] = beta
         pen = float(beta @ S @ beta)
         XtWX = (X.T * W) @ X
@@ -345,7 +374,8 @@ def fit_pglm(y, X, penalties, family: str = "poisson", method: str = "reml", sp=
             phi = float(np.sum(w * (y - mu) ** 2 / fam.variance(mu)) / (n_ok - Mp))
         Dp = dev + pen
         crit = (Dp / (2 * phi) - fam.ls(y, w, phi)) + logdetA / 2 - logdetS / 2 - reml_ind * Mp / 2 * np.log(2 * np.pi * phi)
-        return crit, dict(beta=beta, W=W, dev=dev, mu=mu, eta=eta, S=S, A=A, phi=phi, pen=pen)
+        return crit, dict(beta=beta, W=W, dev=dev, mu=mu, eta=eta, S=S, A=A, phi=phi, pen=pen,
+                          inner_ok=inner_ok)
 
     if sp is not None:
         rho = np.log(np.atleast_1d(np.asarray(sp, dtype=float)))
@@ -357,10 +387,16 @@ def fit_pglm(y, X, penalties, family: str = "poisson", method: str = "reml", sp=
             phi0 = fit_at(rho)[1]["phi"]
             res = optimize.minimize_scalar(lambda lp: fit_at(rho, lp)[0], bracket=(np.log(phi0) - 1, np.log(phi0) + 1))
             crit, out = fit_at(rho, res.x)
-        converged = True
+        # With sp given there is no outer search, so convergence is that of
+        # the inner penalised IRLS (and, for an estimated scale, of the
+        # one-dimensional search for it). It used to be reported as True
+        # without looking at either.
+        converged = bool(out["inner_ok"] and (fam.scale_known or getattr(res, "success", True)))
+        how = "fixed sp"
     elif nsp == 0:
         crit, out = fit_at(np.array([]))
-        rho, converged = np.array([]), True
+        rho, converged = np.array([]), bool(out["inner_ok"])
+        how = "no penalty"
     else:
         rho0 = _start_rho(y, X, Slist, fam, w, off, p)
         # A trial value of the smoothing parameters can make the penalised
@@ -390,7 +426,9 @@ def fit_pglm(y, X, penalties, family: str = "poisson", method: str = "reml", sp=
         # accept a central-difference gradient that is negligible relative to the score
         h = 1e-4
         grad = np.array([(obj(res.x + h * e) - obj(res.x - h * e)) / (2 * h) for e in np.eye(res.x.size)])
-        converged = bool(np.isfinite(res.fun) and (res.success or np.max(np.abs(grad)) < 1e-6 * (1 + abs(res.fun))))
+        by_gradient = bool(np.max(np.abs(grad)) < 1e-6 * (1 + abs(res.fun)))
+        converged = bool(np.isfinite(res.fun) and (res.success or by_gradient))
+        how = "optimiser" if res.success else ("gradient check" if converged else "failed")
         if fam.scale_known:
             rho = res.x
             try:
@@ -403,6 +441,9 @@ def fit_pglm(y, X, penalties, family: str = "poisson", method: str = "reml", sp=
         else:
             rho = res.x[:-1]
             crit, out = fit_at(rho, res.x[-1])
+        converged = converged and bool(out["inner_ok"])
+        if not out["inner_ok"]:
+            how = "failed"
 
     A, W, beta, phi = out["A"], out["W"], out["beta"], out["phi"]
     Ainv = np.linalg.inv(A)
@@ -435,6 +476,12 @@ def fit_pglm(y, X, penalties, family: str = "poisson", method: str = "reml", sp=
             "covariance or the criterion are NaN and 'converged' is False. Supply "
             "'sp' explicitly, or rescale the design.",
             ConvergenceWarning, stacklevel=2)
+    elif not out["inner_ok"]:
+        # as mgcv warns when its inner P-IRLS fails to converge
+        warnings.warn(
+            "penalised IRLS did not converge at smoothing parameters "
+            f"{np.array2string(np.exp(rho), precision=3)}; 'converged' is False and the "
+            "coefficients are those of the last iteration.", ConvergenceWarning, stacklevel=2)
     elif not converged:
         # as mgcv warns when its outer iteration fails: the estimates are
         # finite but the smoothing parameters may not maximise the criterion
@@ -445,7 +492,7 @@ def fit_pglm(y, X, penalties, family: str = "poisson", method: str = "reml", sp=
     return PenalizedGLMResults(
         params=pd.Series(beta, index=exog_names), vcov=vcov, sp=np.exp(rho), scale=phi, reml_scale=reml_scale,
         edf=edf, deviance=out["dev"], reml=float(crit), method=method, family=fam.name, link=fam.link,
-        converged=converged, fitted_values=out["mu"], linear_predictor=out["eta"], nobs=n_ok,
+        converged=converged, convergence=how if converged else "failed", fitted_values=out["mu"], linear_predictor=out["eta"], nobs=n_ok,
         penalty_names=list(penalty_names), exog_names=list(exog_names), endog=y, exog=X)
 
 

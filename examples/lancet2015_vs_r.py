@@ -121,6 +121,7 @@ class Checker:
         self.n = 0
         self.fail = 0
         self.maxabs = 0.0
+        self.worst = None   # (group, R value, allowed difference) at the largest difference
         self.groups = {}
 
     def __call__(self, group, py, r, atol=0.0, rtol=0.0, scale=None):
@@ -137,11 +138,15 @@ class Checker:
         d = np.abs(py[both] - r[both])
         ref = (np.abs(r[both]) if scale is None
                else np.broadcast_to(np.abs(np.asarray(scale, dtype=float)).ravel(), r.shape)[both])
-        bad = int((~nan_ok).sum() + (d > atol + rtol * ref).sum())
+        allowed = atol + rtol * ref
+        bad = int((~nan_ok).sum() + (d > allowed).sum())
         worst = float(d.max()) if d.size else 0.0
         rel = float((d / np.maximum(ref, 1e-300)).max()) if d.size else 0.0
         self.n += py.size
         self.fail += bad
+        if d.size and worst > self.maxabs:
+            i = int(d.argmax())
+            self.worst = (group, float(r[both][i]), float(allowed[i]))
         self.maxabs = max(self.maxabs, worst)
         g = self.groups.setdefault(group, [0, 0.0, 0.0, 0])
         g[0] += py.size
@@ -338,8 +343,9 @@ def main() -> int:
         print(f"  {g:32s} {n:6d} {mx:13.2e} {rel:13.2e}  {bad:4d}")
     print(f"\n  runtime {time.perf_counter() - t0:.1f} s (first stage {t1 - t0:.1f} s, "
           f"meta-regression {t2 - t1:.1f} s, attributable {t3 - t2:.1f} s)")
-    print(f"lancet2015_vs_r: {chk.n} comparisons with R, max abs difference {chk.maxabs:.2e}, "
-          f"{chk.fail} failures")
+    g, rv, allowed = chk.worst
+    print(f"lancet2015_vs_r: {chk.n} comparisons with R, max abs difference {chk.maxabs:.2e} "
+          f"at [{g.strip()}], R value {rv:.6g}, allowed {allowed:.2e}, {chk.fail} failures")
     return 1 if chk.fail else 0
 
 
