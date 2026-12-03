@@ -9,7 +9,7 @@ dependencies:
   - scipy>=1.8
   - pandas>=1.4
   - statsmodels>=0.13
-  - matplotlib>=3.5
+  - matplotlib>=3.6
   - pytest
   - pip
   - pip:

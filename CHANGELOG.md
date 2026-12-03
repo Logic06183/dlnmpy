@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.8.6 (2026-12-03)
+
+The revision of the manuscript after the first review at the Journal of Reproducible Statistics (submission 466, minor revision). No number in the six reproduced analyses, the side-by-side comparisons or the Chicago table changes.
+
+**Fixed**
+
+- `fit_pglm`/`fit_pgam` with `sp=` reported `converged=True` without looking at the inner penalised IRLS, which stopped silently after 100 iterations, or at the one-dimensional search for the scale. The search path did not check the inner fit at the selected smoothing parameters either. `_pirls` now returns whether it met its tolerance, `converged` is False when it did not, and a `ConvergenceWarning` says so (D51, found by the journal's software review).
+- `mmt(x=list, from_=..., to=...)` raised `TypeError`: `x` was converted to an array only when a bound was missing.
+- `DLNM.summary()` swallowed any exception from the QAIC line. It now catches only the `ValueError` that `qaic` raises for non-Poisson families.
+
+**Changed**
+
+- `PenalizedGLMResults.convergence` records how `converged` was decided: "fixed sp", "optimiser", "gradient check" (the search did not meet its own stopping rule but the gradient of the criterion is negligible) or "failed". `summary()` prints it. The `fit_pglm` docstring states that `maxiter` limits the BFGS stage only and that smoothing-parameter selection is checked against mgcv only on the models of Gasparrini et al. (2017).
+- `crossbasis` warns when it receives a 2-D table with a date index, which is almost always one series per location passed by mistake and would be read as exposure histories.
+- `examples/lancet2015_vs_r.py` and `examples/leone2014.py` name, on their last line, the quantity behind the largest absolute difference, the R value there and the difference the tolerance allowed.
+- The `fit_clogit` docstring says that the step-halving Newton method runs only as a fallback.
+
+**Added**
+
+- `tools/test_matrix.sh`: the test suite in fresh environments for Python 3.9 to 3.13, at the minimum versions in `pyproject.toml`, and with the core dependencies only. Its log is `docs/test-matrix.log`. GitHub Actions still does not run for this repository.
+- `tools/api_coverage.py`: which public functions the independent checks call.
+- `paper/requirements.lock`: the paper environment locked with hashes. `paper/requirements.txt` no longer pins dlnmpy, which is installed from the clone.
+- Tests: `tests/test_fixes_0_8_6.py` (D51, a behavioural test for D36, the three fixes above) and `tests/test_docs_counts.py` (the fixture counts quoted in the README and the paper). `test_logc_link_is_not_reported_as_a_log_link` skips on statsmodels 0.13, which has no `LogC` link.
+- `docs/biomet2017-all.log`: the output of the miners REML selection run cited in the paper.
+
+**Documentation and packaging**
+
+- README: fixture and test counts (36 basis specifications, 12 cross-bases), the citation note (the paper is under review), the module layout and `tools/`. `environment.yml` requires matplotlib 3.6, as `pyproject.toml` does. The `.handoff/` notes are no longer in the repository. `REPRODUCE.md` lists the CHAP-EWARS check and the lock file, and says that rendering does not rerun pytest.
+
 ## 0.8.5 (2026-12-01)
 
 The manuscript submitted to the Journal of Reproducible Statistics, with Geir Kjetil Sandve as second author.
