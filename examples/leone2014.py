@@ -111,6 +111,7 @@ class Checker:
         self.n = 0
         self.fail = 0
         self.maxabs = 0.0
+        self.worst = None   # (group, R value, allowed difference) at the largest difference
         self.groups = {}
 
     def __call__(self, group, py, r, atol=0.0, rtol=0.0):
@@ -122,11 +123,15 @@ class Checker:
         nan_ok = np.isnan(py) == np.isnan(r)
         both = ~np.isnan(py) & ~np.isnan(r)
         d = np.abs(py[both] - r[both])
-        bad = int((~nan_ok).sum() + (d > atol + rtol * np.abs(r[both])).sum())
+        allowed = atol + rtol * np.abs(r[both])
+        bad = int((~nan_ok).sum() + (d > allowed).sum())
         worst = float(d.max()) if d.size else 0.0
         rel = float((d / np.maximum(np.abs(r[both]), 1e-300)).max()) if d.size else 0.0
         self.n += py.size
         self.fail += bad
+        if d.size and worst > self.maxabs:
+            i = int(d.argmax())
+            self.worst = (group, float(r[both][i]), float(allowed[i]))
         self.maxabs = max(self.maxabs, worst)
         g = self.groups.setdefault(group, [0, 0.0, 0.0, 0])
         g[0] += py.size
@@ -280,8 +285,9 @@ def main() -> int:
               f"returned {int((flip < 0).sum())} of {flip.size} eigenvectors with the opposite "
               f"sign to R's eigen(), so the same deviates map to different coefficient draws.")
     print(f"\n  runtime {time.perf_counter() - t0:.1f} s")
-    print(f"leone2014: {chk.n} comparisons with R, max abs difference {chk.maxabs:.2e}, "
-          f"{chk.fail} failures")
+    g, rv, allowed = chk.worst
+    print(f"leone2014: {chk.n} comparisons with R, max abs difference {chk.maxabs:.2e} "
+          f"at [{g.strip()}], R value {rv:.6g}, allowed {allowed:.2e}, {chk.fail} failures")
     return 1 if chk.fail else 0
 
 
