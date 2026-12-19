@@ -27,3 +27,6 @@ paper/REVIEW-RECORD.md
 examples/chap_ewars/
 goals/
 .handoff/
+
+# MkDocs build output
+site/

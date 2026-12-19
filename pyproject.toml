@@ -29,10 +29,12 @@ dependencies = ["numpy>=1.22", "scipy>=1.8", "pandas>=1.4"]
 models = ["statsmodels>=0.13"]
 plot = ["matplotlib>=3.6"]
 twostage = ["mixmetapy>=0.1.0"]
+docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.26", "statsmodels>=0.13", "matplotlib>=3.6"]
 dev = ["pytest>=7", "statsmodels>=0.13", "matplotlib>=3.6", "mixmetapy>=0.1.0", "ruff==0.16.5"]
 
 [project.urls]
 Homepage = "https://github.com/Logic06183/dlnmpy"
+Documentation = "https://logic06183.github.io/dlnmpy/"
 "R package" = "https://github.com/gasparrini/dlnm"
 
 [tool.setuptools.packages.find]

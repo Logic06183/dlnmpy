@@ -441,8 +441,11 @@ def plot_overall_risk(pred, x=None, mmt=None, percentiles=(1, 10, 50, 90, 99), h
     ax : Axes, optional
         Draw on this axis (then no histogram panel is added).
 
-    Returns the curve axis; with ``hist`` the histogram axis is available as
-    ``ax.hist_ax``.
+    Returns
+    -------
+    Axes
+        The curve axis. With ``hist``, the histogram axis is available as
+        ``ax.hist_ax``.
     """
     plt = _mpl()
     z = _z(pred, ci_level)
