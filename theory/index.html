@@ -1,0 +1,1497 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Distributed lag non-linear models (DLNMs) in Python, checked against R">
+      
+      
+        <meta name="author" content="Craig Parker">
+      
+      
+        <link rel="canonical" href="https://logic06183.github.io/dlnmpy/theory/">
+      
+      
+        <link rel="prev" href="../penalized/">
+      
+      
+        <link rel="next" href="../porting-guide/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>The method as a specification - dlnmpy</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#distributed-lag-non-linear-models-a-language-neutral-specification" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="dlnmpy" class="md-header__button md-logo" aria-label="dlnmpy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            dlnmpy
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              The method as a specification
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="deep-orange"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="deep-orange"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Logic06183/dlnmpy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Logic06183/dlnmpy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="dlnmpy" class="md-nav__button md-logo" aria-label="dlnmpy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    dlnmpy
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Logic06183/dlnmpy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Logic06183/dlnmpy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coming-from-r/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coming from R
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../r-to-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R to Python mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation against R
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../penalized/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Penalised DLNMs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The method as a specification
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The method as a specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-basis-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Basis functions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-cross-basis-construction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Cross-basis construction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-prediction-crosspred" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Prediction (crosspred)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-reduction-crossreduce" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Reduction (crossreduce)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-exposure-histories-exphist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Exposure histories (exphist)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-penalties-cbpen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Penalties (cbpen)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-conventions-that-matter-for-numerical-equivalence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Conventions that matter for numerical equivalence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-attributable-risk-gasparrini-leone-2014" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Attributable risk (Gasparrini &amp; Leone 2014)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-minimum-mortality-exposure-tobias-armstrong-gasparrini-2017" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Minimum mortality exposure (Tobías, Armstrong &amp; Gasparrini 2017)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. Minimum mortality exposure (Tobías, Armstrong &amp; Gasparrini 2017)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-simulated-intervals-condition-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the simulated intervals condition on
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-multivariate-meta-analysis-gasparrini-armstrong-kenward-2012" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Multivariate meta-analysis (Gasparrini, Armstrong &amp; Kenward 2012)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-penalised-dlnms-gasparrini-et-al-2017-wood-2011" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Penalised DLNMs (Gasparrini et al. 2017; Wood 2011)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../porting-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Porting to another language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../defects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Defect ledger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One-call workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/bases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bases and cross-bases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/predict/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prediction and reduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model fitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/attribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attributable risk and the MMT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/uncertainty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uncertainty and model choice
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/twostage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-stage designs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/plot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-basis-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Basis functions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-cross-basis-construction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Cross-basis construction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-prediction-crosspred" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Prediction (crosspred)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-reduction-crossreduce" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Reduction (crossreduce)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-exposure-histories-exphist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Exposure histories (exphist)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-penalties-cbpen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Penalties (cbpen)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-conventions-that-matter-for-numerical-equivalence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Conventions that matter for numerical equivalence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-attributable-risk-gasparrini-leone-2014" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Attributable risk (Gasparrini &amp; Leone 2014)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-minimum-mortality-exposure-tobias-armstrong-gasparrini-2017" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Minimum mortality exposure (Tobías, Armstrong &amp; Gasparrini 2017)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. Minimum mortality exposure (Tobías, Armstrong &amp; Gasparrini 2017)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-simulated-intervals-condition-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the simulated intervals condition on
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-multivariate-meta-analysis-gasparrini-armstrong-kenward-2012" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Multivariate meta-analysis (Gasparrini, Armstrong &amp; Kenward 2012)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-penalised-dlnms-gasparrini-et-al-2017-wood-2011" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Penalised DLNMs (Gasparrini et al. 2017; Wood 2011)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="distributed-lag-non-linear-models-a-language-neutral-specification">Distributed lag non-linear models: a language-neutral specification<a class="headerlink" href="#distributed-lag-non-linear-models-a-language-neutral-specification" title="Permanent link">&para;</a></h1>
+<p>This document states what the software computes, precisely enough that an implementation in any language can be written from it and checked against the fixtures in <code>tests/fixtures/</code>. Notation follows Gasparrini, Armstrong &amp; Kenward (2010) and Gasparrini (2014), with the column ordering used by the R package since version 2.2.4.</p>
+<h2 id="1-the-model">1. The model<a class="headerlink" href="#1-the-model" title="Permanent link">&para;</a></h2>
+<p>For observations <code>t = 1..n</code> with outcome <code>y_t</code>, exposure series <code>x_t</code> and lags <code>l = l0..L</code>, a DLNM is a generalised linear (or similar) model</p>
+<div class="highlight"><pre><span></span><code>g(E[y_t]) = alpha + s(x_t, ...; eta) + sum_k gamma_k z_tk
+</code></pre></div>
+<p>where <code>s</code> is the exposure-lag-response function</p>
+<div class="highlight"><pre><span></span><code>s(x, t; eta) = sum_{l=l0}^{L} f.w(x_{t-l}, l)
+</code></pre></div>
+<p><code>f.w(x, l)</code> is a bi-dimensional function: <code>f</code> describes the exposure-response shape at a given lag and <code>w</code> the lag-response shape at a given exposure. Both are represented with basis functions. With <code>R(x)</code> an <code>n x vx</code> basis matrix for the predictor space and <code>C</code> an <code>(L-l0+1) x vl</code> basis matrix for the lag space (rows correspond to lags <code>l0..L</code>), the <em>cross-basis</em> is</p>
+<div class="highlight"><pre><span></span><code>W = [ Q_1 C | Q_2 C | ... | Q_vx C ]           (n x vx*vl)
+</code></pre></div>
+<p>where <code>Q_v</code> is the <code>n x (L-l0+1)</code> matrix whose column <code>l</code> holds the values of the <code>v</code>-th predictor basis at time <code>t-l</code>, that is <code>Q_v[t, l] = R(x_{t-l})[v]</code>. The model is then linear in <code>W</code> with coefficient vector <code>eta</code> of length <code>vx*vl</code>, ordered with the lag index varying fastest: <code>v1.l1, v1.l2, ..., v1.lvl, v2.l1, ...</code>.</p>
+<p>If instead of a time series the data are a matrix of exposure histories (rows = observations, columns = exposures at lags <code>l0..L</code>), <code>Q_v</code> is obtained by applying the <code>v</code>-th predictor basis to every cell of that matrix.</p>
+<p>When a grouping variable is supplied, lags are computed within groups: the first <code>L</code> rows of each group are missing (NaN) and do not borrow from the previous group.</p>
+<h2 id="2-basis-functions">2. Basis functions<a class="headerlink" href="#2-basis-functions" title="Permanent link">&para;</a></h2>
+<p>Every basis function maps a vector <code>x</code> to a matrix and returns the attributes needed to apply the identical transformation to new values. Missing <code>x</code> give rows of NaN.</p>
+<p><strong>lin</strong>: <code>[x]</code>, or <code>[1, x]</code> with intercept.</p>
+<p><strong>poly</strong> (degree <code>d</code>, scale <code>s</code>, default <code>s = max|x|</code>): columns <code>(x/s)^k</code> for <code>k = 1..d</code>, or <code>k = 0..d</code> with intercept.</p>
+<p><strong>strata</strong> (breaks <code>b_1 &lt; ... &lt; b_m</code>, reference <code>ref</code>): indicators of the left-closed intervals <code>[min-0.0001, b_1), [b_1, b_2), ..., [b_m, max+0.0001)</code>. The <code>ref</code>-th indicator (1-based) is dropped unless <code>ref = 0</code>, and with intercept a column of ones is prepended. Without explicit breaks, <code>df - intercept</code> breaks are placed at the quantiles <code>k/(df-intercept+1)</code> (R type 7 quantiles). With <code>df = 1</code> and intercept, the basis is a single column of ones.</p>
+<p><strong>thr</strong> (threshold values, side): <code>h</code> (high) gives <code>max(x - t, 0)</code>, <code>l</code> (low) gives <code>-min(x - t, 0)</code> and <code>d</code> (double) gives the two columns <code>-min(x - t_1, 0)</code> and <code>max(x - t_2, 0)</code>. The default threshold is the median of <code>x</code>. The default side is <code>d</code> if two thresholds are given, and <code>h</code> otherwise.</p>
+<p><strong>integer</strong> (values): one indicator column per value. The first column is dropped unless intercept, and <code>x</code> outside the values gives NaN.</p>
+<p><strong>ns</strong> (natural cubic spline, <code>splines::ns</code>): with boundary knots <code>B = (b_l, b_r)</code> (default range of <code>x</code>) and interior knots <code>k</code> (default: quantiles at <code>1/(m+1), ..., m/(m+1)</code> with <code>m = df - 1 - intercept</code>), form the cubic B-spline basis on the augmented knot sequence <code>sort(c(rep(B, 4), k))</code>, drop the first column unless intercept, then impose linearity beyond the boundary knots by projecting out the second-derivative constraints: with <code>D</code> the <code>2 x p</code> matrix of second derivatives of the B-spline basis at the boundary knots, take the full QR decomposition <code>D' = Q R</code> and use <code>basis %*% Q[, 3:p]</code>. Values outside the boundary knots are extrapolated linearly from the boundary (value and first derivative at the boundary knot). The result has <code>df</code> columns.</p>
+<p><strong>bs</strong> (B-spline, <code>splines::bs</code>, degree <code>d</code>, order <code>o = d+1</code>): the basis is cubic by default. Interior knots are placed as for ns with <code>m = df - o + (1 - intercept)</code>, the augmented knots are <code>sort(c(rep(B, o), k))</code>, and the first column is dropped unless intercept. Values outside the boundary knots are extrapolated by a Taylor expansion of degree <code>d</code> around a pivot at <code>(3/4) b + (1/4) k_o</code> (left) or <code>(3/4) b + (1/4) k_{n-o}</code> (right), where the <code>k</code>'s are elements of the augmented sequence.</p>
+<p><strong>ps</strong> (P-spline): B-spline basis of degree <code>d</code> on <code>nik + 2d</code> equally spaced knots, <code>nik = df - d + 2 - intercept</code>, spanning <code>[min(x) - 0.001 range, max(x) + 0.001 range]</code> extended by <code>d</code> knot intervals on each side. Values outside the outer knots give zero, and the first column is dropped unless intercept. The penalty matrix is <code>S = D' D</code> with <code>D</code> the <code>diff</code>-th order difference matrix of size <code>(p+1) x (p+1)</code> (<code>p+1</code> being the number of columns before dropping the first), symmetrised, with the first row and column removed when the intercept is dropped.</p>
+<p><strong>cr</strong> (cubic regression spline, mgcv): with knots <code>x_1 &lt; ... &lt; x_k</code> (default: quantiles of the unique values of <code>x</code> at <code>0, 1/(k-1), ..., 1</code>), the spline is parameterised by its values at the knots. Let <code>h_j = x_{j+1} - x_j</code>, <code>D</code> the <code>(k-2) x k</code> second-difference matrix with rows <code>(1/h_j, -1/h_j - 1/h_{j+1}, 1/h_{j+1})</code> and <code>B</code> the <code>(k-2) x (k-2)</code> tridiagonal matrix with diagonal <code>(h_j + h_{j+1})/3</code> and off-diagonals <code>h_{j+1}/6</code>. Then <code>F = [0; B^-1 D; 0]'</code> maps knot values to second derivatives at the knots and the basis on <code>x in [x_j, x_{j+1}]</code> is <code>c_j^- F[:, j] + c_j^+ F[:, j+1] + a^- e_j + a^+ e_{j+1}</code> with <code>a^- = (x_{j+1} - x)/h_j</code>, <code>a^+ = (x - x_j)/h_j</code>, <code>c^- = ((x_{j+1}-x)^3/h_j - h_j (x_{j+1}-x))/6</code>, <code>c^+ = ((x-x_j)^3/h_j - h_j (x-x_j))/6</code> (Wood 2006, s4.1.2). Beyond the outer knots the spline is linear. The wiggliness penalty is <code>S = D' B^-1 D</code>. The first column is dropped unless intercept, as is the first row/column of <code>S</code>.</p>
+<p>B-spline evaluation follows de Boor's recursion exactly as implemented in R's <code>splines.c</code> (<code>spline_basis</code>), including the treatment of <code>x</code> equal to the last knot (assigned to the last interval).</p>
+<h2 id="3-cross-basis-construction">3. Cross-basis construction<a class="headerlink" href="#3-cross-basis-construction" title="Permanent link">&para;</a></h2>
+<p>Inputs: <code>x</code> (vector, or matrix with <code>L-l0+1</code> columns), <code>lag = (l0, L)</code> (a scalar <code>L</code> means <code>(0, L)</code> and a negative scalar <code>-L</code> means <code>(-L, 0)</code>), <code>argvar</code>, <code>arglag</code>, optional <code>group</code>.</p>
+<ol>
+<li>Predictor basis: <code>R = fun_var(as.vector(x), argvar)</code>. For a matrix <code>x</code>, the vector is the column-major flattening.</li>
+<li>Lag basis: if <code>arglag</code> is empty or <code>l0 = L</code>, use <code>strata(df=1, intercept=TRUE)</code> (a column of ones, i.e. a moving sum). Otherwise <code>C = fun_lag(seq(l0, L), arglag)</code>. The argument <code>intercept = TRUE</code> is added when the function accepts it and it was not specified, and centring is never applied to the lag basis.</li>
+<li>For each predictor basis column <code>v</code>, form <code>Q_v</code> (lagged copies for a series, or a reshape for a matrix) and set <code>W[:, vl*(v-1) + l] = Q_v C[:, l]</code>.</li>
+<li>Store <code>df = (vx, vl)</code>, <code>range(x)</code>, <code>lag</code>, and the attributes of both bases (only the arguments that the basis function accepts, as R does through <code>formals()</code>), plus the centring value <code>cen</code> if one was supplied for the predictor.</li>
+</ol>
+<h2 id="4-prediction-crosspred">4. Prediction (<code>crosspred</code>)<a class="headerlink" href="#4-prediction-crosspred" title="Permanent link">&para;</a></h2>
+<p>Inputs: the cross-basis (with its attributes), the coefficients <code>eta</code> and covariance <code>V</code> of its columns, the link, a grid of predictor values <code>at</code> (or <code>from</code>/<code>to</code>/<code>by</code>), a lag range (default the fitted one) and lag step <code>bylag</code>, a centring value <code>cen</code>, and the confidence level.</p>
+<p><strong>Grid.</strong> If <code>at</code> is not given, set <code>lo = from or range[1]</code> and <code>hi = to or range[2]</code>, and compute <code>pretty(c(lo, hi), n)</code> with <code>n = 50</code> if <code>by</code> is missing, else <code>max(1, diff(range)/by)</code>. Keep values within <code>[lo, hi]</code>. If <code>by</code> is given, return <code>seq(min(pretty), hi, by)</code>. R's <code>pretty</code> is reproduced exactly (<code>src/appl/pretty.c</code>). If <code>at</code> is a vector it is sorted and de-duplicated. If <code>at</code> is a matrix of exposure histories it must have <code>L-l0+1</code> columns and <code>bylag = 1</code>.</p>
+<p><strong>Centring.</strong> For <code>lin</code>, <code>strata</code>, <code>thr</code>, <code>integer</code> the value is used only if numeric (logical values are ignored). For other functions, <code>cen = NULL</code> or <code>TRUE</code> gives the automatic value <code>median(pretty(range))</code>, and <code>FALSE</code> disables centring. Centring is always disabled when the predictor basis contains an intercept. Centring is applied marginally to the predictor basis: <code>R_c(x) = R(x) - R(cen)</code>.</p>
+<p><strong>Lag-specific effects.</strong> Let <code>predvar</code> be the grid (length <code>nv</code>) and <code>predlag = seq(l0, L, bylag)</code> (length <code>nl</code>). Form <code>varvec = rep(predvar, nl)</code> (or the column-major flattening of the matrix <code>at</code>) and <code>lagvec = rep(predlag, each = nv)</code>. Then</p>
+<div class="highlight"><pre><span></span><code>Xpred = rowwise_tensor( R_c(varvec), C(lagvec) )        (nv*nl x vx*vl)
+</code></pre></div>
+<p>with the row-wise tensor product ordering columns as in the cross-basis (lag index fastest). Then</p>
+<div class="highlight"><pre><span></span><code>matfit = reshape(Xpred eta, nv, nl)
+matse  = reshape( sqrt( rowSums( (Xpred V) * Xpred ) ), nv, nl )
+</code></pre></div>
+<p><strong>Overall cumulative effects.</strong> Recompute <code>Xpred</code> for the integer lags <code>seq(l0, L)</code> and sum the <code>nv x p</code> blocks over lags to get <code>Xall</code>, then <code>allfit = Xall eta</code>, <code>allse = sqrt(rowSums((Xall V) * Xall))</code>. If cumulative effects are requested, the partial sums after each lag give <code>cumfit</code>/<code>cumse</code> (integer lags only).</p>
+<p><strong>Intervals.</strong> With <code>z = Phi^{-1}(1 - (1 - level)/2)</code>, the limits are <code>low = fit - z se</code> and <code>high = fit + z se</code>. For log and logit links the exponentiated quantities are reported as relative risks (odds ratios).</p>
+<p>For a one-dimensional basis (<code>onebasis</code>) the same applies with <code>lag = (0, 0)</code> and <code>Xpred = R_c(varvec)</code>.</p>
+<h2 id="5-reduction-crossreduce">5. Reduction (<code>crossreduce</code>)<a class="headerlink" href="#5-reduction-crossreduce" title="Permanent link">&para;</a></h2>
+<p>Given <code>eta</code> (length <code>vx*vl</code>) and <code>V</code>, define a transformation <code>M</code> such that <code>theta = M eta</code> are the coefficients of a one-dimensional basis:</p>
+<ul>
+<li>For the overall cumulative exposure-response, <code>M = I_vx (x) (1' C)</code>, where <code>1' C</code> is the column sum of the lag basis over the integer lags (a <code>1 x vl</code> row). The new basis is <code>R_c(at)</code> (<code>vx</code> columns).</li>
+<li>For the lag-specific exposure-response at lag <code>l*</code>, <code>M = I_vx (x) C(l*)</code> and the new basis is <code>R_c(at)</code>.</li>
+<li>For the predictor-specific lag-response at <code>x*</code>, <code>M = R_c(x*) (x) I_vl</code> and the new basis is <code>C(seq(l0, L, bylag))</code> (<code>vl</code> columns).</li>
+</ul>
+<p><code>(x)</code> is the Kronecker product. Then <code>theta = M eta</code>, <code>V_theta = M V M'</code>, <code>fit = basis theta</code>, <code>se = sqrt(rowSums((basis V_theta) * basis))</code>. The reduced fit for the overall cumulative summary equals <code>allfit</code> from <code>crosspred</code> exactly.</p>
+<h2 id="6-exposure-histories-exphist">6. Exposure histories (<code>exphist</code>)<a class="headerlink" href="#6-exposure-histories-exphist" title="Permanent link">&para;</a></h2>
+<p>Given an exposure profile <code>e_1..e_m</code> at integer times and requested times <code>t</code>, the row for <code>t</code> holds <code>e_{t-l0}, e_{t-l0-1}, ..., e_{t-L}</code>, padding with <code>fill</code> where the index falls outside <code>1..m</code>.</p>
+<h2 id="7-penalties-cbpen">7. Penalties (<code>cbpen</code>)<a class="headerlink" href="#7-penalties-cbpen" title="Permanent link">&para;</a></h2>
+<p>For <code>ps</code> (or <code>cr</code>) bases with penalty matrices <code>S_var</code> (<code>vx x vx</code>) and <code>S_lag</code> (<code>vl x vl</code>), the cross-basis penalties are <code>S_var (x) I_vl</code> and <code>I_vx (x) S_lag</code>, each divided by its largest eigenvalue. Additional lag penalties are <code>I_vx (x) S</code> with <code>S</code> likewise rescaled. Ranks are the numbers of eigenvalues above <code>10 * eps * max eigenvalue</code>.</p>
+<h2 id="8-conventions-that-matter-for-numerical-equivalence">8. Conventions that matter for numerical equivalence<a class="headerlink" href="#8-conventions-that-matter-for-numerical-equivalence" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Quantiles are R type 7 (linear interpolation between order statistics), NaN removed.</li>
+<li><code>median</code> is the mean of the two central order statistics.</li>
+<li><code>pretty</code> follows <code>R_pretty</code> with <code>n = 5</code>, <code>min.n = n %/% 3</code>, <code>shrink.sml = 0.75</code>, <code>high.u.bias = 1.5</code>, <code>u5.bias = 0.5 + 1.5 * high.u.bias</code>. Non-integer <code>n</code> is truncated.</li>
+<li><code>seq(from, to, by)</code> uses <code>floor((to - from)/by + 1e-10)</code> steps.</li>
+<li>Columns are named <code>v{i}.l{j}</code> with 1-based indices.</li>
+<li>Lag basis values for non-integer lags are obtained by evaluating the lag basis function at those lags (splines and polynomials interpolate, <code>strata</code> steps, and <code>integer</code> is not allowed).</li>
+</ul>
+<h2 id="9-attributable-risk-gasparrini-leone-2014">9. Attributable risk (Gasparrini &amp; Leone 2014)<a class="headerlink" href="#9-attributable-risk-gasparrini-leone-2014" title="Permanent link">&para;</a></h2>
+<p>With the fitted cross-basis coefficients <code>eta</code> and a counterfactual reference <code>x0</code> (typically the MMT), the risk on day <code>t</code> relative to <code>x0</code> is <code>RR_t = exp(sum_l [f.w(x_{t-l}, l) - f.w(x0, l)])</code> (backward perspective: the risk at <code>t</code> attributable to exposures over the past <code>L</code> lags). The attributable fraction is <code>AF_t = 1 - 1/RR_t = 1 - exp(-eta' Xall_t)</code> where <code>Xall_t</code> is the centred cross-basis row summed over lags, and the attributable number <code>AN_t = AF_t n_t</code> with <code>n_t</code> the observed cases. The totals are <code>AF = sum AN_t / sum n_t</code> over days with complete lagged exposure and <code>AN = AF * total cases</code>. The forward perspective attributes the exposure on day <code>t</code> to cases over the following <code>L</code> days, using the mean of future cases in place of <code>n_t</code>. Restricting <code>x</code> to a range (cold, heat, extreme) sets exposures outside it to <code>x0</code>, so they contribute no risk. Because <code>AF = 1 - exp(-sum)</code>, components do not add exactly. Empirical intervals come from <code>nsim</code> draws <code>eta* ~ N(eta, V)</code> pushed through the same formula. The draws use the eigen square root of <code>V</code>.</p>
+<h2 id="10-minimum-mortality-exposure-tobias-armstrong-gasparrini-2017">10. Minimum mortality exposure (Tobías, Armstrong &amp; Gasparrini 2017)<a class="headerlink" href="#10-minimum-mortality-exposure-tobias-armstrong-gasparrini-2017" title="Permanent link">&para;</a></h2>
+<p>The MMT is the <code>x</code> in a grid (by default the 1st to 99th percentiles at step 0.1) minimising the overall cumulative curve <code>Xall(x) eta</code>. Its uncertainty is the empirical distribution of the minimiser over draws <code>eta* ~ N(eta, V)</code>.</p>
+<h3 id="what-the-simulated-intervals-condition-on">What the simulated intervals condition on<a class="headerlink" href="#what-the-simulated-intervals-condition-on" title="Permanent link">&para;</a></h3>
+<p>The intervals of sections 9 and 10 carry the uncertainty of the cross-basis coefficients only. The dispersion, the confounder terms and the model specification are held fixed. Attributable numbers are computed relative to the point estimate of the MMT, as in the authors' code, so the uncertainty of the reference is not propagated into them. With BLUPs from a meta-analysis (section 11), the between-location covariance <code>Psi</code> is treated as known. For a penalised fit (section 12), <code>V</code> is the Bayesian covariance conditional on the smoothing parameters (mgcv's <code>Vp</code>, without the correction <code>Vc</code> for smoothing-parameter uncertainty). The MMT is restricted to the grid, so its interval cannot extend beyond the search range and piles up at a boundary when the minimum lies near it. Each limit also has Monte Carlo error, which falls as <code>1/sqrt(nsim)</code>. Report it, for example as the spread of the limits over a few seeds, and round the limits accordingly.</p>
+<h2 id="11-multivariate-meta-analysis-gasparrini-armstrong-kenward-2012">11. Multivariate meta-analysis (Gasparrini, Armstrong &amp; Kenward 2012)<a class="headerlink" href="#11-multivariate-meta-analysis-gasparrini-armstrong-kenward-2012" title="Permanent link">&para;</a></h2>
+<p>This has been implemented in the separate package mixmetapy since 0.8.0. The specification stays here because it is the second stage of the design.</p>
+<p>Location <code>i</code> supplies reduced coefficients <code>y_i</code> (k-vector) with covariance <code>S_i</code>. The model is <code>y_i ~ N(X_i beta, S_i + Psi)</code>, <code>X_i = x_i' (x) I_k</code>, with <code>Psi</code> the between-location covariance. Writing <code>Sigma_i = S_i + Psi</code> with Cholesky factor <code>U_i</code> (<code>Sigma_i = U_i' U_i</code>), the GLS estimate is <code>beta = (sum X_i' Sigma_i^-1 X_i)^-1 sum X_i' Sigma_i^-1 y_i</code>, computed by stacking <code>U_i^-T X_i</code> and <code>U_i^-T y_i</code> and solving least squares. The REML log-likelihood is</p>
+<div class="highlight"><pre><span></span><code>l_R(Psi) = c - sum_i log|U_i| - 1/2 log|sum_i X_i' Sigma_i^-1 X_i| - 1/2 sum_i r_i' Sigma_i^-1 r_i
+</code></pre></div>
+<p>with <code>r_i = y_i - X_i beta(Psi)</code> and <code>c = -(n - p k)/2 log(2 pi) + log|chol(sum X_i'X_i)|</code>. ML drops the middle term and uses <code>c = -n/2 log(2 pi)</code>. <code>Psi</code> is parameterised through its Cholesky factor (unstructured), log variances (diagonal) or one log variance (identity), and maximised numerically. The BLUPs are <code>y_i^ = X_i beta + Psi Sigma_i^-1 (y_i - X_i beta)</code>, with covariance <code>X_i V_beta X_i' + Psi - Psi Sigma_i^-1 Psi</code>. Cochran's Q is the GLS residual sum of squares with <code>Psi = 0</code>, on <code>n - pk</code> degrees of freedom, and <code>I^2 = max((Q - df)/Q, 0)</code>.</p>
+<h2 id="12-penalised-dlnms-gasparrini-et-al-2017-wood-2011">12. Penalised DLNMs (Gasparrini et al. 2017; Wood 2011)<a class="headerlink" href="#12-penalised-dlnms-gasparrini-et-al-2017-wood-2011" title="Permanent link">&para;</a></h2>
+<p>For <code>ps</code>/<code>cr</code> bases the penalty on the cross-basis coefficients is <code>sum_k lambda_k eta' S_k eta</code> with <code>S_var (x) I</code> and <code>I (x) S_lag</code> (each rescaled by its largest eigenvalue), plus optional extra lag penalties. For fixed <code>lambda</code>, penalised IRLS solves <code>(X'WX + S_lambda) eta = X'W z</code> to convergence of the penalised deviance. The smoothing parameters minimise the Laplace-approximate negative REML</p>
+<div class="highlight"><pre><span></span><code>V(rho) = D_p/(2 phi) - l_s(phi) + 1/2 log|X'WX + S_rho| - 1/2 log|S_rho|_+ - M_p/2 log(2 pi phi)
+</code></pre></div>
+<p>with <code>D_p</code> the penalised deviance, <code>l_s</code> the saturated log-likelihood, <code>|.|_+</code> the generalised determinant over the fixed rank of the total penalty, and <code>M_p</code> the null-space dimension. For quasi families <code>log phi</code> is optimised jointly and <code>l_s</code> takes the extended quasi-likelihood form. ML replaces <code>log|X'WX + S_rho|</code> by the log determinant of the Hessian projected onto the range space of the penalty and drops the <code>M_p</code> term. The posterior covariance is <code>(X'WX + S)^-1 phi</code>, effective degrees of freedom are the diagonal of <code>(X'WX + S)^-1 X'WX</code>, and the reported scale for quasi families is the Fletcher-corrected Pearson estimate, all as in <code>mgcv</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../penalized/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Penalised DLNMs">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Penalised DLNMs
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../porting-guide/" class="md-footer__link md-footer__link--next" aria-label="Next: Porting to another language">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Porting to another language
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      dlnmpy is released under GPL-2.0-or-later
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "content.code.copy", "content.tabs.link", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

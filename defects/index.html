@@ -1,0 +1,2088 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Distributed lag non-linear models (DLNMs) in Python, checked against R">
+      
+      
+        <meta name="author" content="Craig Parker">
+      
+      
+        <link rel="canonical" href="https://logic06183.github.io/dlnmpy/defects/">
+      
+      
+        <link rel="prev" href="../porting-guide/">
+      
+      
+        <link rel="next" href="../api/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Defect ledger - dlnmpy</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#defect-ledger-010-to-086" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="dlnmpy" class="md-header__button md-logo" aria-label="dlnmpy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            dlnmpy
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Defect ledger
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="deep-orange"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="deep-orange"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Logic06183/dlnmpy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Logic06183/dlnmpy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="dlnmpy" class="md-nav__button md-logo" aria-label="dlnmpy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    dlnmpy
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Logic06183/dlnmpy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Logic06183/dlnmpy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coming-from-r/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coming from R
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../r-to-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R to Python mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation against R
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../penalized/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Penalised DLNMs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The method as a specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../porting-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Porting to another language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Defect ledger
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Defect ledger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#counting-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counting rule
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ledger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ledger
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#excluded-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Excluded items
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changelog-issues-found-while-checking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CHANGELOG issues found while checking
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One-call workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/bases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bases and cross-bases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/predict/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prediction and reduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model fitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/attribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attributable risk and the MMT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/uncertainty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uncertainty and model choice
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/twostage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-stage designs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/plot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#counting-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counting rule
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ledger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ledger
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#excluded-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Excluded items
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changelog-issues-found-while-checking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CHANGELOG issues found while checking
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="defect-ledger-010-to-086">Defect ledger, 0.1.0 to 0.8.6<a class="headerlink" href="#defect-ledger-010-to-086" title="Permanent link">&para;</a></h1>
+<p>This ledger is built from <code>CHANGELOG.md</code> (0.1.0 to 0.8.4), with each entry checked against <code>git log -p</code> (tags v0.7.0 to v0.8.3, and the untagged commits before them) and the <code>tests/</code> directory. It is current as of 13 October 2026 and was updated on 19 October 2026.</p>
+<h2 id="counting-rule">Counting rule<a class="headerlink" href="#counting-rule" title="Permanent link">&para;</a></h2>
+<p>A defect is a behaviour that gave a wrong number, crashed, hung, or rejected valid input that R accepts, and which was then changed. Pure additions (new functions, exports, features), documentation-only changes, refactors with no behaviour change, and changes the CHANGELOG itself describes as fidelity with no observed effect are excluded. The excluded items are listed in their own section below, with the reason for each.</p>
+<p>Silent? is yes when the result was wrong with no error or warning at the point of the call, and no when the call crashed, raised an error, hung or refused the input.</p>
+<p>Port / layer is port for a function that exists in R <code>dlnm</code> or in the published <code>attrdl.R</code>, <code>findmin.R</code> or <code>mixmeta</code>. It is layer for fitting wrappers, the <code>dlnm()</code> workflow, plotting, uncertainty helpers, I/O and DataFrame interop. Plotting is classed as layer, even where it mirrors <code>plot.crosspred</code>.</p>
+<p>Regression test names a test in <code>tests/</code> that targets the behaviour. "none found" means no such test exists in this repository.</p>
+<h2 id="ledger">Ledger<a class="headerlink" href="#ledger" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Release fixed</th>
+<th>Module / function</th>
+<th>Description</th>
+<th>Silent?</th>
+<th>How found</th>
+<th>Port / layer</th>
+<th>Regression test</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D01</td>
+<td>0.4.1</td>
+<td><code>uncertainty.qaic</code> (and <code>model_grid</code>)</td>
+<td>Used statsmodels' <code>results.llf</code>, which is divided by the dispersion for quasi families, so QAIC was out by about 4700 and the <code>model_grid</code> ranking reversed</td>
+<td>yes</td>
+<td>other (not stated)</td>
+<td>layer</td>
+<td><code>test_uncertainty.py::test_qaic_matches_r</code>, <code>::test_model_grid_ranking_matches_r</code></td>
+<td>Neither the CHANGELOG nor commit 400bf01 says how it was found. The commit says the previous test restated the implementation.</td>
+</tr>
+<tr>
+<td>D02</td>
+<td>0.4.2</td>
+<td><code>core</code> basis <code>to_dataframe()</code></td>
+<td>Dropped the pandas index, so <code>data.join(cb.to_dataframe())</code> on filtered or grouped data was all-NaN with the row count unchanged</td>
+<td>yes</td>
+<td>reproduction of Gasparrini et al. 2015 <em>Lancet</em></td>
+<td>layer</td>
+<td><code>test_model.py::test_to_dataframe_keeps_the_input_index</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D03</td>
+<td>0.4.2</td>
+<td><code>model.extract_coef_vcov</code> / <code>crosspred</code> (coefficient name matching)</td>
+<td>Basis <code>cb</code> also matched the columns of a second basis <code>cb2</code>, so <code>crosspred</code> raised "found 4 coefficients matching basis 'cb'"</td>
+<td>no</td>
+<td>reproduction of Gasparrini et al. 2015 <em>Lancet</em></td>
+<td>port</td>
+<td><code>test_model.py::test_basis_name_is_not_a_prefix_match</code></td>
+<td>Classed as port because it is the coefficient lookup inside <code>crosspred(model=)</code>.</td>
+</tr>
+<tr>
+<td>D04</td>
+<td>0.5.0</td>
+<td><code>model.fit_glm</code></td>
+<td><code>offset</code>, <code>exposure</code>, <code>freq_weights</code>, <code>var_weights</code> were passed to <code>GLM.fit()</code> and silently discarded</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_model.py::test_fit_glm_offset_and_weights_reach_the_model</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D05</td>
+<td>0.5.0</td>
+<td><code>crossbasis</code> (<code>argvar</code> <code>cen</code>)</td>
+<td>Centring value in <code>argvar</code> was discarded, so later <code>crosspred</code>/<code>crossreduce</code> centred on the automatic value (RR 1.343 vs R 1.166)</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_predict.py::test_argvar_cen_is_kept_by_crossbasis</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D06</td>
+<td>0.5.0</td>
+<td><code>basis.strata</code></td>
+<td>Tied quantile breaks gave an empty stratum and a rank-deficient basis; values outside the edges gave zero rows where R gives NA</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_basis.py::test_strata_rejects_tied_breaks_and_is_na_outside_the_edges</code></td>
+<td>Two behaviours in one CHANGELOG bullet, counted once.</td>
+</tr>
+<tr>
+<td>D07</td>
+<td>0.5.0</td>
+<td><code>plot(..., "slices", cumul=True)</code></td>
+<td>Lag looked up on <code>predlag</code> instead of integer lags, so with <code>bylag != 1</code> the wrong lag was drawn (lag 2 drew lag 10)</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_plot.py::test_cumulative_slices_use_integer_lags</code></td>
+<td><code>lag &gt;= 4</code> raised <code>IndexError</code> in the same case; the main case was silent. Mirrors <code>plot.crosspred</code>.</td>
+</tr>
+<tr>
+<td>D08</td>
+<td>0.5.0</td>
+<td><code>model.get_link</code> (used by <code>crosspred</code>)</td>
+<td><code>cloglog</code> and <code>loglog</code> were reported as <code>log</code>, so <code>crosspred</code> exponentiated and reported RRs</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_model.py::test_get_link_compound_names</code></td>
+<td>Port of dlnm's internal <code>getlink</code>.</td>
+</tr>
+<tr>
+<td>D09</td>
+<td>0.5.0</td>
+<td><code>mkcen</code></td>
+<td><code>cen=np.True_</code>/<code>np.False_</code> were coerced to 1.0/0.0</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_predict.py::test_numpy_boolean_cen</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D10</td>
+<td>0.5.0</td>
+<td><code>basis.bs</code></td>
+<td>Refused data whose interior knots all coincide with a boundary knot, which <code>splines::bs</code> accepts with a warning</td>
+<td>no</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_basis.py::test_bs_warns_where_ns_stops_on_tied_boundary_knots</code></td>
+<td>CHANGELOG lists under "Divergences from R".</td>
+</tr>
+<tr>
+<td>D11</td>
+<td>0.5.0</td>
+<td><code>basis.thr</code> (default threshold)</td>
+<td>Default threshold dropped NaN; R's <code>median(x)</code> without <code>na.rm</code> gives NA, so results differed from R on the same input</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_basis.py::test_thr_default_threshold_propagates_na_as_in_r</code></td>
+<td>Borderline: the old number was arguably more useful, but it was not R's. CHANGELOG lists under "Divergences from R" with a behaviour-change flag.</td>
+</tr>
+<tr>
+<td>D12</td>
+<td>0.5.0</td>
+<td><code>plot.summary_figure</code></td>
+<td><code>var=[one value]</code> raised <code>AttributeError</code></td>
+<td>no</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_plot.py::test_overlay_legend_title_and_single_value</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D13</td>
+<td>0.6.0</td>
+<td><code>PenalizedGLMResults.edf_by</code></td>
+<td>Prefix match summed the edf of <code>cb</code> and <code>cb_o3</code> (38.1 vs 9.4)</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_fixes_0_6.py::test_penalty_prefix_does_not_capture_a_longer_basis_name</code></td>
+<td>Same root cause as D14; one CHANGELOG bullet, split because one is silent and one is not.</td>
+</tr>
+<tr>
+<td>D14</td>
+<td>0.6.0</td>
+<td><code>penalized.fit_pgam</code> (penalty placement)</td>
+<td>Same prefix match placed penalties on the wrong columns and failed with a shape error</td>
+<td>no</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_fixes_0_6.py::test_penalty_prefix_does_not_capture_a_longer_basis_name</code></td>
+<td>See D13.</td>
+</tr>
+<tr>
+<td>D15</td>
+<td>0.6.0</td>
+<td><code>uncertainty.qaic</code></td>
+<td>Raised <code>AttributeError</code> on a penalised fit</td>
+<td>no</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_fixes_0_6.py::test_qaic_accepts_penalised_fits</code></td>
+<td>Borderline: R has no <code>qaic</code>, and the fix also defines new behaviour (edf as parameter count). CHANGELOG lists it as a fix.</td>
+</tr>
+<tr>
+<td>D16</td>
+<td>0.6.0</td>
+<td><code>penalized.fit_pgam(offset=)</code></td>
+<td>Full-length offset was misaligned after rows with missing values were dropped</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_penalized_guards.py::test_d16_full_length_offset_follows_the_rows_dropped_for_missing_values</code> (added 0.8.5)</td>
+<td>Code change confirmed in 7c3ef8e (<code>penalized.py</code>); no test touches <code>fit_pgam</code> with an offset and missing rows.</td>
+</tr>
+<tr>
+<td>D17</td>
+<td>0.6.0</td>
+<td><code>meta.MixMeta.qtest</code></td>
+<td>p-value computed as <code>1 - cdf</code>, rounding to exactly 0 for large Q</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td>none found</td>
+<td>Test <code>test_qtest_pvalue_is_not_rounded_to_zero</code> was added in 7c3ef8e and removed in ccd3899 (0.8.0) when the meta-analysis moved to mixmetapy.</td>
+</tr>
+<tr>
+<td>D18</td>
+<td>0.6.1</td>
+<td><code>workflow.dlnm(time=)</code></td>
+<td>A date column was read as nanoseconds, the seasonal spline asked for 8.5e12 df and the OS killed the process with no traceback</td>
+<td>no</td>
+<td>user run</td>
+<td>layer</td>
+<td><code>test_workflow.py::test_datetime_time_column_matches_day_index</code> (also <code>::test_time_index_converts_datetimes_to_days</code>, <code>::test_object_dtype_dates_are_understood</code>, <code>::test_absurd_df_per_year_raises_rather_than_exhausting_memory</code>)</td>
+<td>"Running the published 0.6.0 wheel through a full Chicago analysis in a notebook". Who ran it is not stated.</td>
+</tr>
+<tr>
+<td>D19</td>
+<td>0.7.0</td>
+<td><code>model.fit_glm(exposure=)</code></td>
+<td>Aliased-column refit passed the stored <code>log(exposure)</code> back as <code>exposure</code>, logging it twice (intercept 2.17 vs R -9.98)</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_fixes_0_7.py::test_exposure_is_not_logged_twice_on_the_aliased_refit</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D20</td>
+<td>0.7.0</td>
+<td><code>uncertainty.bootstrap_ci</code></td>
+<td>Centred the draws of an uncentred (<code>cen=False</code>) prediction, so the estimate fell outside its own interval</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_fixes_0_7.py::test_bootstrap_ci_keeps_an_uncentred_prediction_uncentred</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D21</td>
+<td>0.7.0</td>
+<td><code>workflow.DLNM.rr_at</code>, <code>.summary</code></td>
+<td>Exponentiated for any link (Gaussian "RR" of 8e9 for an effect of 26)</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_fixes_0_7.py::test_dlnm_reports_an_additive_effect_for_a_gaussian_model</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D22</td>
+<td>0.7.0</td>
+<td><code>attribution.attrdl</code>, <code>attr_table</code></td>
+<td>On a <code>group=</code> cross-basis, lagged exposures were formed across group boundaries</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_fixes_0_7.py::test_attrdl_lags_within_groups</code></td>
+<td>Port because <code>attrdl</code> is; the <code>group</code> argument itself is a Python extension and <code>attr_table</code> is layer.</td>
+</tr>
+<tr>
+<td>D23</td>
+<td>0.7.0</td>
+<td><code>attribution.attr_table</code></td>
+<td>With a reference beyond the 2.5th/97.5th percentile the cold ranges ran backwards (silently 0) or straddled the heat side</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_fixes_0_7.py::test_attr_table_components_never_straddle_the_reference</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D24</td>
+<td>0.7.0</td>
+<td><code>uncertainty.qaic</code></td>
+<td>Returned a Poisson-likelihood value for Gaussian or quasi-binomial fits</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_fixes_0_7.py::test_qaic_refuses_non_poisson_families</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D25</td>
+<td>0.7.0</td>
+<td><code>crossreduce(type="lag"/"var")</code></td>
+<td>A vector <code>value</code> silently used its first element; R stops</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_fixes_0_7.py::test_crossreduce_refuses_a_vector_value</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D26</td>
+<td>0.7.0</td>
+<td><code>basis.cr</code>, <code>cbpen</code></td>
+<td><code>cr</code> with fewer than three knots gave a one-column basis and zero penalty, and <code>cbpen</code> produced an all-NaN penalty with no error</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_fixes_0_7.py::test_cr_needs_three_knots_and_poly_a_positive_degree</code>, <code>::test_cbpen_refuses_a_zero_penalty</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D27</td>
+<td>0.7.0</td>
+<td><code>basis.poly</code></td>
+<td><code>degree=0</code> returned a basis with no columns</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_fixes_0_7.py::test_cr_needs_three_knots_and_poly_a_positive_degree</code></td>
+<td>CHANGELOG does not say what R does or whether a downstream call would have failed; classed silent because the call itself raised nothing.</td>
+</tr>
+<tr>
+<td>D28</td>
+<td>0.7.0</td>
+<td><code>crossbasis(group=)</code></td>
+<td>Missing group label left rows all-NaN and reported the wrong group count; wrong-length <code>group</code> not checked</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td><code>test_fixes_0_7.py::test_group_with_missing_labels_is_refused</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D29</td>
+<td>0.7.0</td>
+<td><code>model.fit_clogit</code></td>
+<td>Failed with <code>MissingDataError</code> on the NaN rows every time-series cross-basis has; <code>clogit</code> drops them</td>
+<td>no</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_fixes_0_7.py::test_fit_clogit_drops_rows_with_missing_values</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D30</td>
+<td>0.7.0</td>
+<td><code>penalized.fit_pglm(sp=)</code></td>
+<td>A scalar <code>sp</code> with one penalty failed on a 0-d array</td>
+<td>no</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_fixes_0_7.py::test_fit_pglm_accepts_a_scalar_sp</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D31</td>
+<td>0.7.0</td>
+<td><code>meta.MixMeta.converged</code></td>
+<td>Never <code>False</code>: tested whether the objective was finite, not the optimiser status</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>port</td>
+<td>none found</td>
+<td>No test added in e66f671; meta tests later moved to mixmetapy.</td>
+</tr>
+<tr>
+<td>D32</td>
+<td>0.7.0</td>
+<td><code>PenalizedGLMResults.converged</code></td>
+<td>Never <code>False</code>, same cause as D31</td>
+<td>yes</td>
+<td>audit against R</td>
+<td>layer</td>
+<td><code>test_penalized_guards.py::test_d32_converged_is_false_when_the_search_fails</code> (added 0.8.5)</td>
+<td>Refined in f5e5717 (gradient check for Nelder-Mead). <code>test_penalized.py::test_smoothing_parameter_selection</code> only asserts <code>converged</code> is true. The fix was incomplete: see D36.</td>
+</tr>
+<tr>
+<td>D33</td>
+<td>0.8.1</td>
+<td><code>model.fit_clogit</code></td>
+<td>All-NaN coefficients with no error on large-valued designs (statsmodels' Newton overflows); surfaced later as an unrelated <code>crosspred</code> error</td>
+<td>yes</td>
+<td>reproduction of Gasparrini 2014 <em>Stat Med</em></td>
+<td>layer</td>
+<td><code>test_fixes_0_7.py::test_clogit_survives_a_large_valued_design</code></td>
+<td>Test lives in the 0.7 fixes file.</td>
+</tr>
+<tr>
+<td>D34</td>
+<td>0.8.1</td>
+<td><code>model.fit_clogit</code> (covariance)</td>
+<td>Score differenced at a fixed 1e-4 step, so SEs and CIs were up to 5e-3 out when coefficients are small</td>
+<td>yes</td>
+<td>reproduction of Gasparrini 2014 <em>Stat Med</em></td>
+<td>layer</td>
+<td><code>test_fixes_0_7.py::test_clogit_covariance_step_follows_the_coefficient_scale</code></td>
+<td>CHANGELOG ties it to the same model as D33 by implication, not explicitly.</td>
+</tr>
+<tr>
+<td>D35</td>
+<td>0.8.1</td>
+<td>basis argument handling (<code>onebasis</code>, <code>crossbasis</code>, <code>ns</code>, <code>bs</code>)</td>
+<td><code>Bound=</code> (R partial match of <code>Boundary.knots</code>) raised <code>TypeError</code></td>
+<td>no</td>
+<td>reproduction of Gasparrini &amp; Leone 2014 <em>BMC MRM</em> and/or Vicedo-Cabrera et al. 2019 <em>Epidemiology</em></td>
+<td>port</td>
+<td><code>test_fixes_0_7.py::test_boundary_knots_accepts_r_partial_matching</code></td>
+<td>CHANGELOG lists it under "Changed" as a rough edge. Commit e091d7a names both papers without saying which one hit it.</td>
+</tr>
+<tr>
+<td>D36</td>
+<td>0.8.2</td>
+<td><code>penalized.fit_pgam</code> / <code>fit_pglm</code></td>
+<td>Returned all-NaN coefficients, covariance and criterion with <code>converged=True</code> after sp ran to ~1e19</td>
+<td>yes</td>
+<td>reproduction of Gasparrini et al. 2017 <em>Biometrics</em></td>
+<td>layer</td>
+<td><code>test_penalized.py::test_pgam_never_reports_convergence_on_a_nonfinite_fit</code>, <code>test_fixes_0_8_6.py::test_d36_a_nonfinite_fit_never_reports_convergence</code> (added 0.8.6)</td>
+<td>The 0.8.6 test is behavioural: it forces a non-finite fit and asserts <code>converged is False</code>. The earlier test is weak: half of it asserts source text via <code>inspect.getsource</code>, and the behavioural half passes without checking anything if the fit is finite or raises <code>LinAlgError</code>.</td>
+</tr>
+<tr>
+<td>D37</td>
+<td>0.8.2</td>
+<td><code>penalized</code> starting values (<code>_start_rho</code>)</td>
+<td>Start taken from an unpenalised fit that diverges when only the penalty makes the model estimable; search aborted with a bare <code>LinAlgError</code></td>
+<td>no</td>
+<td>reproduction of Gasparrini et al. 2017 <em>Biometrics</em></td>
+<td>layer</td>
+<td><code>test_penalized.py::test_pgam_starts_when_the_unpenalised_fit_diverges</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D38</td>
+<td>0.8.2</td>
+<td><code>penalized</code> smoothing-parameter search</td>
+<td>A trial sp making the penalised information singular aborted the whole search</td>
+<td>no</td>
+<td>reproduction of Gasparrini et al. 2017 <em>Biometrics</em></td>
+<td>layer</td>
+<td><code>test_penalized_guards.py::test_d38_a_singular_trial_point_does_not_abort_the_search</code> (added 0.8.5)</td>
+<td>Only tolerated, not targeted, by the <code>except LinAlgError</code> branch of the D36 test.</td>
+</tr>
+<tr>
+<td>D39</td>
+<td>0.8.4</td>
+<td><code>attribution.simulate_coef(normals=)</code></td>
+<td>Did not reproduce R's draws from R's normals, because eigenvector signs differ between LAPACK routines; <code>eigvecs=</code> added and signs now fixed deterministically</td>
+<td>yes</td>
+<td>reproduction of Gasparrini &amp; Leone 2014 <em>BMC MRM</em></td>
+<td>layer</td>
+<td><code>test_fixes_0_8_4.py::test_simulate_coef_sign_does_not_depend_on_eigensolver</code>, <code>::test_simulate_coef_eigvecs_reproduces_mvrnorm_construction</code></td>
+<td>Classed as uncertainty helper; it is the <code>mvrnorm</code> step of <code>attrdl.R</code> and also feeds <code>attrdl</code>, <code>findmin</code>, <code>attr_table</code> and <code>bootstrap</code>. The tests check sign invariance and the mvrnorm construction, not R's actual draws; the R comparison is in <code>examples/leone2014.py</code>. Both tests fail on 0.8.3 and pass on 0.8.4.</td>
+</tr>
+<tr>
+<td>D40</td>
+<td>0.8.4</td>
+<td><code>model.fit_clogit</code> (step-halving path)</td>
+<td>Lost the parameter names, so <code>crosspred(name=)</code> failed</td>
+<td>no</td>
+<td>reproduction of Gasparrini 2014 <em>Stat Med</em></td>
+<td>layer</td>
+<td><code>test_fixes_0_8_4.py::test_fit_clogit_keeps_names_on_step_halving_path</code></td>
+<td>Regression introduced by the D33 fix in 0.8.1 (<code>res.params = b</code> in 3c6c74f). Fails on 0.8.3, passes on 0.8.4.</td>
+</tr>
+<tr>
+<td>D41</td>
+<td>0.8.4</td>
+<td><code>core.normalise_args</code> (basis arguments)</td>
+<td><code>int=</code> (R partial match of <code>intercept</code>) was rejected</td>
+<td>no</td>
+<td>reproduction of Gasparrini 2014 <em>Stat Med</em> and Gasparrini et al. 2017 <em>Biometrics</em></td>
+<td>port</td>
+<td><code>test_fixes_0_8_4.py::test_int_is_partial_match_for_intercept</code></td>
+<td>Fails on 0.8.3, passes on 0.8.4.</td>
+</tr>
+<tr>
+<td>D42</td>
+<td>0.8.5</td>
+<td><code>CrossPred._var_index</code>, <code>_lag_index</code> (<code>slice_var</code>, plots, <code>DLNM.rr_at</code>)</td>
+<td>Matched prediction values with <code>np.isclose</code> at rtol 1e-5, so on a fine grid of large values the neighbouring row was used</td>
+<td>yes</td>
+<td>statistical review for the manuscript</td>
+<td>layer</td>
+<td><code>test_fixes_0_8_5.py::test_prediction_lookup_picks_the_exact_row_on_a_fine_grid_of_large_values</code></td>
+<td>R looks predictions up by name, exactly.</td>
+</tr>
+<tr>
+<td>D43</td>
+<td>0.8.5</td>
+<td><code>model.get_link</code> (used by <code>crosspred</code>)</td>
+<td>statsmodels' <code>LogC</code> link was reported as <code>log</code>, so <code>crosspred</code> exponentiated it into a "relative risk"</td>
+<td>yes</td>
+<td>statistical review for the manuscript</td>
+<td>port</td>
+<td><code>test_fixes_0_8_5.py::test_logc_link_is_not_reported_as_a_log_link</code></td>
+<td>Same function as D08.</td>
+</tr>
+<tr>
+<td>D44</td>
+<td>0.8.5</td>
+<td><code>attribution.attr_table</code>, <code>DLNM.attributable</code></td>
+<td>Accepted a model without a log or logit link and returned meaningless fractions (AF -23,826 for a Gaussian model); <code>attrdl</code> refuses</td>
+<td>yes</td>
+<td>statistical review for the manuscript</td>
+<td>layer</td>
+<td><code>test_fixes_0_8_5.py::test_attr_table_refuses_a_model_without_a_log_or_logit_link</code></td>
+<td></td>
+</tr>
+<tr>
+<td>D45</td>
+<td>0.8.5</td>
+<td><code>model.fit_glm</code> (dispersion)</td>
+<td>Rows with zero prior weight counted in the residual df, so the quasi dispersion and SEs were too small (13% with a quarter of rows at weight zero)</td>
+<td>yes</td>
+<td>statistical review for the manuscript</td>
+<td>layer</td>
+<td><code>test_fixes_0_8_5.py::test_fit_glm_dispersion_does_not_count_rows_with_zero_prior_weight</code></td>
+<td>R: <code>glm.fit</code>'s <code>n.ok</code>.</td>
+</tr>
+<tr>
+<td>D46</td>
+<td>0.8.5</td>
+<td><code>model.fit_glm</code> (aliasing)</td>
+<td>Aliasing tested at <code>lm.fit</code>'s 1e-7, where <code>glm.fit</code> uses 1e-11 on the weighted design, so near-collinear columns R keeps were dropped</td>
+<td>yes</td>
+<td>statistical review for the manuscript</td>
+<td>layer</td>
+<td><code>test_fixes_0_8_5.py::test_fit_glm_aliasing_uses_glm_fit_tolerance</code></td>
+<td>No stored comparison with R reached the affected range.</td>
+</tr>
+<tr>
+<td>D47</td>
+<td>0.8.5</td>
+<td><code>model.fit_clogit</code> (step-halving path)</td>
+<td>On separated data returned a non-stationary point with no warning</td>
+<td>yes</td>
+<td>statistical review for the manuscript</td>
+<td>layer</td>
+<td><code>test_fixes_0_8_5.py::test_fit_clogit_reports_non_convergence_on_separated_data</code></td>
+<td><code>coxph</code> warns that a coefficient may be infinite.</td>
+</tr>
+<tr>
+<td>D48</td>
+<td>0.8.5</td>
+<td><code>attribution.attr_table</code>, <code>DLNM.attributable</code> (moderate ranges)</td>
+<td>Days exactly at the 2.5th/97.5th percentile counted in both the extreme and the moderate component (moderate heat about 60% too high for Chicago)</td>
+<td>yes</td>
+<td>statistical review for the manuscript</td>
+<td>layer</td>
+<td><code>test_fixes_0_8_5.py::test_attr_table_extreme_and_moderate_ranges_partition_the_days</code></td>
+<td>The authors' paired <code>attrdl.R</code> calls double-count the same way.</td>
+</tr>
+<tr>
+<td>D49</td>
+<td>0.8.5</td>
+<td><code>penalized.fit_pglm</code> (scale)</td>
+<td>Rows with zero prior weight counted in the REML starting scale and the Fletcher scale, and in its correction, so the scale and SEs were too small (about 14% with a quarter of rows at weight zero)</td>
+<td>yes</td>
+<td>statistical review for the manuscript</td>
+<td>layer</td>
+<td><code>test_fixes_0_8_5.py::test_fit_pgam_scale_does_not_count_rows_with_zero_prior_weight</code></td>
+<td>Same error as D45, in the penalised fitter.</td>
+</tr>
+<tr>
+<td>D50</td>
+<td>0.8.5</td>
+<td><code>workflow.dlnm</code> (design join)</td>
+<td>A repeated data-frame index (stacked per-location frames) joined every row sharing a label: three times the rows, SEs 1.24 times too small, RR 1.77 instead of 2.05</td>
+<td>yes</td>
+<td>statistical review for the manuscript</td>
+<td>layer</td>
+<td><code>test_fixes_0_8_5.py::test_dlnm_with_a_repeated_index_fits_each_row_once</code></td>
+<td><code>design_matrix</code> now also warns about the same trap in user code.</td>
+</tr>
+<tr>
+<td>D51</td>
+<td>0.8.6</td>
+<td><code>penalized.fit_pglm(sp=)</code>, <code>fit_pgam(sp=)</code></td>
+<td>With the smoothing parameters given, <code>converged</code> was set to True without checking the inner penalised IRLS, which stops silently after 100 iterations, or the search for the scale. The search path did not check the inner fit at the selected sp either</td>
+<td>yes</td>
+<td>software review of the manuscript (JRepStat submission 466)</td>
+<td>layer</td>
+<td><code>test_fixes_0_8_6.py::test_sp_path_reports_an_inner_fit_that_ran_out_of_iterations</code>, <code>::test_search_path_also_checks_the_inner_fit_at_the_selected_sp</code></td>
+<td>No affected fit was seen in the reproductions: the London models of Gasparrini et al. 2017 converge in the inner loop. Same family as D32 and D36.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<p>The ledger lists 51 defects: 41 fixed in releases 0.4.1 to 0.8.4, 9 fixed in 0.8.5 and 1 in 0.8.6. The counts after the table are for the 41 released fixes. The nine 0.8.5 defects (D42 to D50) were all silent, eight in the layers and one in a ported function, were all found by a statistical review of the package for the manuscript, and all have a targeted regression test. D51, fixed in 0.8.6, was silent, in the layers, found by the journal's software review of the manuscript, and has targeted tests.</p>
+<p>Their distribution by release is:</p>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>Defects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1.0, 0.2.0, 0.3.0, 0.3.1, 0.3.2, 0.4.0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0.4.2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>9</td>
+</tr>
+<tr>
+<td>0.5.1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>5</td>
+</tr>
+<tr>
+<td>0.6.1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>14</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0.8.1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0.8.2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0.8.3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0.8.4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0.8.5</td>
+<td>9</td>
+</tr>
+<tr>
+<td>0.8.6</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Of the 41, 28 were silent and 13 were not.</p>
+<p>By location, 16 are in ported functions and 25 in the layers.</p>
+<p>The defects were found as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Defects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>audit against R (0.5.0, 0.6.0, 0.7.0)</td>
+<td>28</td>
+</tr>
+<tr>
+<td>reproduction of a published paper</td>
+<td>11 (Lancet 2015: 2; Stat Med 2014: 4, one shared with Biometrics 2017; Biometrics 2017: 3; Leone 2014: 1; Leone 2014 or Vicedo-Cabrera 2019: 1)</td>
+</tr>
+<tr>
+<td>user run</td>
+<td>1</td>
+</tr>
+<tr>
+<td>other / not stated</td>
+<td>1</td>
+</tr>
+<tr>
+<td>unit fixture</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Of the port defects, 13 came from the audits and 3 from reproductions (D03, D35, D41). Two of those three are R partial-argument matching.</p>
+<p>Of the 41 defects, 39 now have a targeted regression test in <code>tests/</code>. The tests for D16, D32 and D38 were added for 0.8.5. D17 and D31 are in the meta-analysis code, which moved to mixmetapy in 0.8.0 (D17's test was removed with it). D36's test is weak.</p>
+<p>Some calls are borderline, in case a stricter or looser count is wanted. D11, D15, D27 and the convergence-flag entries D31/D32 are included but arguable, and dropping all five gives 36. On the other side, the matplotlib 3.5 crash, the <code>dlnm(group=)</code> model change and the <code>__version__</code> drift are excluded but arguable (see below), and adding all three gives 44.</p>
+<h2 id="excluded-items">Excluded items<a class="headerlink" href="#excluded-items" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>Item</th>
+<th>Why excluded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1.0, 0.2.0, 0.3.0, 0.3.2, 0.4.0</td>
+<td>Initial port, <code>attrdl</code>/<code>findmin</code>/<code>mmt</code>/<code>attr_table</code>, mixmeta port, <code>simulate_cities</code>, <code>cr</code>, penalised fitting, themes, uncertainty module</td>
+<td>Additions</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td><code>contour</code>/<code>3d</code> <code>ylab</code>/<code>zlab</code> follow R</td>
+<td>Axis labels only, no wrong number</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td><code>ns</code>/<code>bs</code> warn when <code>df</code> is too small</td>
+<td>Adds a warning; values unchanged</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>"R-consistent labels"</td>
+<td>Labels only</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td><code>overlay_slices</code> legend titled with the x-axis label</td>
+<td>Wrong label text, not a wrong number</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td><code>simulate_coef</code> exported</td>
+<td>Addition</td>
+</tr>
+<tr>
+<td>0.5.1</td>
+<td>Spurious numpy 2.0.x <code>RuntimeWarning</code>s silenced</td>
+<td>CHANGELOG says values never affected</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td><code>overlay_slices(labels=)</code> too few labels</td>
+<td>Input was invalid before and after; only the error message changed</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td><code>bootstrap_ci</code> exported; workflow, figures, <code>to_dataframe</code>, <code>percentile_knots</code>/<code>percentile_of</code></td>
+<td>Additions</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td><code>mkat</code> passes <code>min.n</code> to <code>pretty()</code></td>
+<td>CHANGELOG: fidelity, no observed effect</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td><code>ps(df=4)</code> refused at construction</td>
+<td>R also fails (later, in <code>crosspred</code>); not a defect in the port</td>
+</tr>
+<tr>
+<td>0.6.1</td>
+<td>Seasonal-spline df guard</td>
+<td>Safeguard added alongside D18</td>
+</tr>
+<tr>
+<td>0.6.1</td>
+<td><code>__version__</code> hardcoded and drifted</td>
+<td>Package metadata, not a computed result. Arguable. See CHANGELOG issues: the fix is not in the 0.6.1 commit</td>
+</tr>
+<tr>
+<td>0.6.1</td>
+<td><code>basis.py</code> identical branches; <code>ruff</code> pinned</td>
+<td>Refactor with no behaviour change; tooling</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td><code>mixmeta</code> with a missing outcome</td>
+<td>Still refused; only the error message changed (see CHANGELOG issues)</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td><code>DLNM.figure()</code> missing the MMT band on a fresh fit</td>
+<td>Display omission, no wrong number. Arguable</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td><code>DLNM.mmt()</code> caching</td>
+<td>Same values before and after; caching and state</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td><code>CenteringWarning</code></td>
+<td>Addition</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td><code>dlnm(group=)</code> now fits per-group intercept and seasonality</td>
+<td>CHANGELOG lists it as "Changed". The old pooled model was arguably misspecified. Arguable</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td><code>fit_glm</code> dispersion with <code>freq_weights</code></td>
+<td>Documentation only</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>CI, test skips, README, citation</td>
+<td>Tooling and docs</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>Meta-analysis moved to mixmetapy</td>
+<td>Refactor; CHANGELOG says no numerical change</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>Matplotlib minimum raised to 3.6 (<code>summary_figure</code> crashed on 3.5)</td>
+<td>Addressed by a dependency floor, not a code change. Arguable</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>Version-independent tests; <code>.gitlab-ci.yml</code></td>
+<td>Tests and tooling</td>
+</tr>
+<tr>
+<td>0.8.0 (not in CHANGELOG)</td>
+<td>ab2e977: sdist missing <code>conftest.py</code> and fixtures; clearer error when <code>mixmetapy</code> is shadowed</td>
+<td>Packaging; error message only</td>
+</tr>
+<tr>
+<td>0.8.1</td>
+<td><code>simulate_coef(normals=)</code></td>
+<td>Addition. Its claim to match R was wrong, which is D39</td>
+</tr>
+<tr>
+<td>0.8.2</td>
+<td>README and <code>docs/penalized.md</code> no longer claim 1e-4 agreement with mgcv end to end</td>
+<td>Documentation</td>
+</tr>
+<tr>
+<td>0.8.3</td>
+<td>Citation and Zenodo metadata</td>
+<td>Metadata</td>
+</tr>
+<tr>
+<td>0.8.5</td>
+<td><code>model_grid</code> warns when the candidate fits used different numbers of rows</td>
+<td>A safeguard. The criteria it ranked were computed correctly, only not comparable</td>
+</tr>
+</tbody>
+</table>
+<h2 id="changelog-issues-found-while-checking">CHANGELOG issues found while checking<a class="headerlink" href="#changelog-issues-found-while-checking" title="Permanent link">&para;</a></h2>
+<ol>
+<li>0.8.0 is headed "(unreleased)", but tag <code>v0.8.0</code> exists on ab2e977 with <code>version = "0.8.0"</code>, and that commit's message refers to "the 0.8.0 sdist". The entry has no date.</li>
+<li>0.5.0 says "the pre-0.5.0 implementation would have reversed its published conclusion" (Gasparrini &amp; Armstrong 2013). The QAIC fix shipped in 0.4.1 (400bf01), and commit 99f999c itself calls the reproduction "a direct test of the fix in 0.4.1". It should read pre-0.4.1.</li>
+<li>The 0.6.1 <code>__version__</code> fix is not in 0.6.1. The 0.6.1 release commit (8534dcf) still hardcodes <code>__version__ = "0.6.0"</code> against <code>pyproject.toml</code> 0.6.1. The fix is in 01a475d, made afterwards, whose message says "the 0.6.1 wheel reported 0.6.0". It first shipped in 0.7.0. There is no <code>v0.6.1</code> tag to confirm what was uploaded.</li>
+<li>0.6.0 says "the defects below were all in the Python-only layers", but the <code>qtest</code> p-value (D17) is in the mixmeta port.</li>
+<li>0.7.0 says "everything below is in the Python layers", but six of its fourteen defects are in ported functions: <code>attrdl</code> (D22), <code>crossreduce</code> (D25), <code>cr</code>/<code>cbpen</code> (D26), <code>poly</code> (D27), <code>crossbasis(group=)</code> (D28) and <code>MixMeta</code> (D31). The claim that the numerical core needed no change holds only if "core" means the R-validated fixture paths.</li>
+<li>0.7.0 says <code>converged</code> "now reports the optimiser's own status". For penalised fits this was incomplete: the objective mapped NaN to 1e100, so an all-NaN fit could still report <code>converged=True</code>, which 0.8.2 fixed (D36).</li>
+<li>0.8.1 says "found by reproducing four more landmark papers" but names three (Stat Med 2014, Leone 2014, Vicedo-Cabrera 2019). The fourth, Biometrics 2017, is the subject of 0.8.2.</li>
+<li>0.8.1 calls <code>Bound=</code> a "rough edge" under "Changed". It raised <code>TypeError</code> on valid R input, which is a defect under this ledger's rule (D35).</li>
+<li>0.8.1 says that with <code>simulate_coef(normals=)</code> you can "feed in R's draws and the two languages agree without Monte Carlo noise". That was not true in general, because eigenvector signs differ between LAPACK builds (D39).</li>
+<li>0.8.1 reports Stat Med 2014 agreeing on 197 quantities, yet the step-halving path it added dropped the parameter names, so <code>crosspred(name=)</code> failed on exactly the model that needed it (D40). The 0.8.1 reproduction presumably worked around this. That cannot be checked from the repository.</li>
+</ol>
+<p>For the 0.8.4 entry, note that fixing eigenvector signs in <code>_coefsim_from_normals</code> changes seeded Monte Carlo output from <code>attrdl(sim=True)</code>, <code>findmin</code> (and so <code>mmt</code>), <code>attr_table</code> and <code>uncertainty.bootstrap</code> relative to 0.8.3 for the same seed, wherever numpy returned an eigenvector whose largest entry was negative. The results are statistically equivalent but not bit-identical, and the CHANGELOG should say so.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../porting-guide/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Porting to another language">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Porting to another language
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../api/" class="md-footer__link md-footer__link--next" aria-label="Next: Overview">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Overview
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      dlnmpy is released under GPL-2.0-or-later
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "content.code.copy", "content.tabs.link", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
