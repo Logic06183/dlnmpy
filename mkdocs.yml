@@ -1,0 +1,97 @@
+site_name: dlnmpy
+site_description: Distributed lag non-linear models (DLNMs) in Python, checked against R
+site_author: Craig Parker
+site_url: https://logic06183.github.io/dlnmpy/
+repo_url: https://github.com/Logic06183/dlnmpy
+repo_name: Logic06183/dlnmpy
+edit_uri: edit/main/docs/
+copyright: dlnmpy is released under GPL-2.0-or-later
+
+docs_dir: docs
+exclude_docs: |
+  *.log
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - content.tabs.link
+    - search.suggest
+    - search.highlight
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Coming from R: coming-from-r.md
+  - Guides:
+      - R to Python mapping: r-to-python.md
+      - Validation against R: validation.md
+      - Penalised DLNMs: penalized.md
+      - The method as a specification: theory.md
+      - Porting to another language: porting-guide.md
+      - Defect ledger: defects.md
+  - API reference:
+      - Overview: api/index.md
+      - One-call workflow: api/workflow.md
+      - Bases and cross-bases: api/bases.md
+      - Prediction and reduction: api/predict.md
+      - Model fitting: api/models.md
+      - Attributable risk and the MMT: api/attribution.md
+      - Uncertainty and model choice: api/uncertainty.md
+      - Two-stage designs: api/twostage.md
+      - Plotting: api/plot.md
+      - Datasets: api/datasets.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: numpy
+            show_source: false
+            show_root_heading: true
+            show_root_full_path: false
+            show_symbol_type_heading: true
+            members_order: source
+            filters: ["!^_"]
+            merge_init_into_class: true
+            separate_signature: true
+            show_signature_annotations: false
+            heading_level: 2
+
+hooks:
+  - tools/mkdocs_hooks.py

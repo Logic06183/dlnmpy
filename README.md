@@ -9,6 +9,8 @@ dlnmpy fits distributed lag non-linear models (DLNMs) in Python. It is a port of
 
 dlnmpy is not affiliated with the authors of `dlnm`. The method is theirs, and this repository makes it usable from Python.
 
+Documentation, with a quickstart and a page for R users: <https://logic06183.github.io/dlnmpy/>
+
 ## Does it give the same answer as R?
 
 It does, to the precision shown below. Every number here comes from the test-suite or from a script in `tools/` or `examples/` that you can run yourself.
