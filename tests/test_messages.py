@@ -140,6 +140,8 @@ def test_missing_matplotlib_gives_the_install_line(monkeypatch, fit):
 def test_basis_as_a_string_shows_the_dict(chicago, arg):
     with pytest.raises(TypeError, match=arg + r""".*\{"fun": "ns"\}"""):
         dl.crossbasis(chicago.temp, lag=3, **{arg: "ns"})
+    with pytest.raises(TypeError, match=arg + r""".*\{"fun": "ns"\}"""):
+        _fit(chicago, **{arg: "ns"})
 
 
 # 7. mistyped family or basis argument -----------------------------------------
@@ -201,7 +203,8 @@ def test_clear_text_dates_are_read(chicago, fmt):
     np.testing.assert_allclose(_fit(text).coef, _fit(chicago).coef, rtol=1e-9)
 
 
-@pytest.mark.parametrize("fmt", ["%d/%m/%Y", "%m/%d/%Y", "%d.%m.%y", "%Y-%d-%m"])
+@pytest.mark.parametrize("fmt", ["%d/%m/%Y", "%m/%d/%Y", "%d.%m.%y", "%Y-%d-%m", "%d%m%y",
+                                 "%d %m %Y", "%a %d/%m/%Y"])
 def test_unclear_text_dates_are_refused(chicago, fmt):
     with pytest.raises(ValueError, match=r"time='time' holds text.*pd.to_datetime\(df\['time'\]"):
         _fit(chicago.assign(time=chicago.date.dt.strftime(fmt)))
@@ -230,6 +233,16 @@ def test_options_of_a_penalised_fit(chicago):
         _fit(chicago, sp=[1, 1])
     with pytest.raises(TypeError, match="'weights'.*var_weights"):
         _fit(chicago, weights=np.ones(len(chicago)))
+
+
+def test_a_genuine_formula_error_is_not_replaced(chicago):
+    with pytest.raises(Exception, match="99"):
+        _fit(chicago, controls=["rhum +\n dptp", "C(month, Treatment(99))"])
+
+
+def test_unpenalised_fit_on_a_penalised_basis_uses_the_short_lag_default(chicago):
+    f = _fit(chicago, lag=2, argvar={"fun": "ps", "df": 6}, penalised=False)
+    assert f.cb.df[1] == 3 and f.coef.size == f.cb.ncol
 
 
 def test_penalised_fit_keeps_its_lag_knots(chicago):

@@ -10,7 +10,7 @@ Documentation and ease of use. No fitted number changes.
 - A mistyped column in `dlnm()` raises an error (still a `KeyError`) that names the argument and the closest column. `controls="rhum"` is read as one column, not as the letters r, h, u and m.
 - Percentiles that are all 1 or less, such as `rr_at([0.01, 0.99])`, give a warning: percentiles run from 0 to 100. The result is unchanged.
 - Without statsmodels or matplotlib, the error gives the `pip install` line. A mistyped family, basis argument or `name=` lists the valid choices, and `argvar="ns"` shows the dict to pass.
-- `dlnm(time=)` refuses text dates that start with the day or the month (31/12/2015), or that cannot be read, and shows the `pd.to_datetime` line. The format used to be guessed, and values that did not fit became missing.
+- `dlnm(time=)` refuses text dates that start with the day or the month (31/12/2015), or that are not dates (day numbers stored as text included), and shows the `pd.to_datetime` line. The format used to be guessed, and values that did not fit became missing.
 - `dlnm()` accepts column names with spaces or punctuation. `outcome`, `time`, `dow` and `group` must be column names, as documented. A formula such as `dow="date.dt.dayofweek"` happened to work before and is refused.
 
 **Fixed**

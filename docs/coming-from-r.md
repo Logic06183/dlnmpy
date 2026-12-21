@@ -27,7 +27,7 @@ chicago = dl.datasets.chicago_nmmaps()
 
 ## 2. Build the cross-bases
 
-A quadratic B-spline for temperature with equally spaced knots, a natural spline for the lags with knots on the log scale, and PM10 at lags 0 to 1 as a confounder.
+A B-spline for temperature with equally spaced knots, a natural spline for the lags with knots on the log scale, and PM10 at lags 0 to 1 as a confounder.
 
 <div class="grid" markdown>
 
@@ -62,6 +62,8 @@ cb3_temp = dl.crossbasis(chicago.temp, lag=30,
 </div>
 
 `list(...)` becomes a `dict`, and `$` becomes a dot. Everything else is the same.
+
+As in R, the spline here is cubic: `degree` in `equalknots` only sets the number of knots. For a quadratic spline put the degree in the basis as well, `argvar={"fun": "bs", "degree": 2, "knots": varknots}`.
 
 ## 3. Fit the model
 

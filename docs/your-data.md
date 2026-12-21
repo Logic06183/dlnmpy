@@ -71,7 +71,7 @@ Leave out `time` and there is no control for season at all, so a temperature eff
 ```python
 fit = dl.dlnm(df, "deaths", "tmean", lag=14,
               argvar={"fun": "ns", "knots": dl.percentile_knots(df["tmean"], [10, 75, 90])},
-              arglag={"fun": "ns", "knots": dl.logknots(14, 2)},
+              arglag={"fun": "ns", "knots": dl.logknots(14, 2)},      # the default is 3 knots
               time="date", df_per_year=8, dow="dow",
               controls=["rhum", "C(holiday)"])
 ```

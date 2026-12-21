@@ -399,7 +399,20 @@ def findmin(basis, model=None, coef=None, vcov=None, at=None, from_=None, to=Non
 # ----------------------------------------------------------------------------
 @dataclass
 class MMTResult:
-    """Minimum mortality (risk) exposure with simulation-based uncertainty."""
+    """Minimum mortality (risk) exposure with simulation-based uncertainty.
+
+    Attributes
+    ----------
+    mmt : float
+        The estimate, in the units of the exposure.
+    low, high : float
+        Limits of the interval.
+    percentile : float or None
+        Where the estimate lies in the exposure distribution, from 0 to 100.
+    ci_level : float
+    sims : ndarray
+        The simulated minima.
+    """
 
     mmt: float
     low: float

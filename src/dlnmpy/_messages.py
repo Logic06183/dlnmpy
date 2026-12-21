@@ -58,14 +58,15 @@ def explain_formula_error(error, controls, columns) -> None:
         used = [str(c) for c in controls if re.search(rf"\b{re.escape(name)}\b", str(c))]
         if used:
             raise ColumnNotFoundError(
-                f"controls={used[0]!r} uses {name!r}, which is not a column of the data."
+                f"controls={used[0]!r} uses {name!r}, which is neither a column of the data nor a "
+                "function that formulas know."
                 f"{did_you_mean(name, columns)} Columns: {', '.join(map(str, columns))}") from None
     if isinstance(error, SyntaxError) or type(error).__name__ == "PatsyError":
         for c in map(str, controls):
             if c in columns:
                 continue
             try:                                # ":" is patsy's interaction, not Python
-                compile(c.replace(":", "+").strip(), "<control>", "eval")
+                compile("(" + c.replace(":", "+") + ")", "<control>", "eval")
             except SyntaxError:
                 raise ColumnNotFoundError(
                     f"controls={c!r} is neither a column of the data nor a formula term."

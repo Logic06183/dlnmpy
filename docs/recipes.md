@@ -75,12 +75,30 @@ for city, d in cities.groupby("city"):
 y, S = dl.stack_reduced([f.reduce(cen=18) for f in fits.values()])
 pooled = mixmeta(y, S, method="reml")
 
-curve = dl.predict_reduced(fits[1].cb, pooled.coef_vec, pooled.vcov, at=range(0, 31, 5), cen=18)
+any_city = next(iter(fits.values()))      # the bases are the same in every city
+curve = dl.predict_reduced(any_city.cb, pooled.coef_vec, pooled.vcov, at=range(0, 31, 5), cen=18)
 curve.overall().round(3)
-pooled.qtest()["I2"][0]                   # heterogeneity between cities, in per cent
+pooled.qtest()["I2"][0]                   # I2 in per cent: overall first, then per coefficient
 ```
 
-If the cities have very different climates, put the knots at percentiles of each city's own temperature. The curves are then pooled on the percentile scale, as in Gasparrini et al. (2015), and the pooled coefficients no longer belong to the temperatures of any one city. Predict from a basis built on the average temperature percentiles across the cities, not from `fits[1].cb`. `examples/lancet_2015.py` in the repository shows how. `examples/two_stage.py` adds meta-regression and city-specific BLUPs.
+With real data, prepare each city as in [Using your own data](your-data.md): sort by date, fill the missing days, and pass `time="date"`.
+
+If the cities have very different climates, put the knots at percentiles of each city's own temperature. The curves are then pooled on the percentile scale, as in Gasparrini et al. (2015), and the pooled coefficients no longer belong to the temperatures of any one city. Predict from a basis built on the average percentiles across the cities:
+
+```python
+import numpy as np
+
+# the default knots are at the 10th, 75th and 90th percentiles of each city
+fits = [dl.dlnm(d, "y", "tmean", lag=10, time="time") for _, d in cities.groupby("city")]
+y, S = dl.stack_reduced([f.reduce(cen=18) for f in fits])
+pooled = mixmeta(y, S, method="reml")
+
+average = np.mean([f.quantile([0, 10, 75, 90, 100]) for f in fits], axis=0)
+basis = dl.onebasis(average, "ns", knots=average[1:4], boundary_knots=average[[0, 4]])
+dl.predict_reduced(basis, pooled.coef_vec, pooled.vcov, at=[5, 28], cen=18).overall().round(3)
+```
+
+`examples/two_stage.py` adds meta-regression and city-specific BLUPs.
 
 ## Time-stratified case-crossover
 
@@ -103,6 +121,9 @@ days = pd.DataFrame({"day": weather["date"], "stratum": stratum(weather["date"])
 deaths["stratum"] = stratum(deaths["date"])
 sets = deaths.merge(days, on="stratum")
 sets["case"] = (sets["day"] == sets["date"]).astype(int)
+
+assert (sets.groupby("person")["case"].sum() == 1).all()      # each death has its own day
+sets["person"].nunique()                  # deaths kept: those outside the weather record are lost
 
 # exposure at lags 0 to 3 for each of those days
 history = pd.DataFrame(dl.lag_matrix(weather["temp"], range(4)), index=weather["date"])

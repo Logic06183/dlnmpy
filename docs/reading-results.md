@@ -56,7 +56,7 @@ tab[["component", "af", "af_low", "af_high"]].round(3)
 
 `af` is a proportion, so 8.2% of deaths in this series are attributed to temperatures other than the MMT. `an` in the same table is the number of deaths over the whole series, not per year. Extreme means beyond the 2.5th and 97.5th percentiles.
 
-Cold is everything below the reference and heat everything above it. With the MMT as the reference, fractions are normally positive. With another reference (`cen=20`, say) one side can come out below 1 in the relative risks and negative here, because the risk there is lower than at the reference. That is a valid result, so report it with its sign.
+Cold is everything below the reference and heat everything above it. With the MMT as the reference, fractions are normally positive. With another reference (`cen=20`, say) one side can come out below 1 in the relative risks and negative here, because the risk there is lower than at the reference. That is a valid result, so report it with its sign. It is also a net figure: a negative total for heat can hide extreme heat that is harmful, so read it with the extreme and moderate rows and the curve.
 
 Cold and heat do not add up exactly to the total. Under the default backward perspective each day's fraction combines its whole lag history, and those do not add. `dir="forw"` gives components that do.
 

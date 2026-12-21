@@ -37,7 +37,7 @@ from ._messages import (GLM_FIT_OPTIONS, check_columns, check_keywords, check_pe
                         explain_formula_error)
 from ._rcompat import quantile7
 from .attribution import MMTResult, attr_table, mmt as _mmt
-from .core import CrossBasis, crossbasis, onebasis
+from .core import CrossBasis, _check_spec, crossbasis, onebasis
 from .model import design_matrix, extract_coef_vcov, fit_glm, get_link
 from .predict import CrossPred, CrossReduce, crosspred, crossreduce
 
@@ -115,7 +115,8 @@ def _time_index(values, name: str = "time") -> np.ndarray:
     if text:
         # 03/04/2015 is March or April depending on who wrote it, and pandas
         # guesses from the first row and turns what does not fit into NaT
-        unclear = [v for v in text if re.match(r"\s*\d{1,2}[/.\-]\d{1,2}[/.\-]\d", v)]
+        unclear = [v for v in text if re.search(r"(?<!\d)\d{1,2}[/.\- ]\d{1,2}[/.\- ]\d", v)
+                   or re.fullmatch(r"\s*\d{6}\s*", v)]
         given = pd.Series(arr, dtype=object)
         dates = pd.to_datetime(given, errors="coerce") if not unclear else None
         if dates is not None:
@@ -496,6 +497,8 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
     x = np.asarray(data[exposure], dtype=float)
     y = np.asarray(data[outcome], dtype=float)
     lag_ = mklag(lag)
+    _check_spec("argvar", argvar)
+    _check_spec("arglag", arglag)
     if argvar is None:
         argvar = {"fun": "ns", "knots": percentile_knots(x, (10, 75, 90))}
     if arglag is None:
@@ -504,7 +507,8 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
         # four lags the cross-basis is collinear and nothing can be predicted
         # from it. (A penalised fit copes, and keeps the three knots.)
         nlag = int(lag_[1] - lag_[0]) + 1
-        nk = 3 if penalised or argvar.get("fun") in ("ps", "cr") else min(3, nlag - 2)
+        smooth = penalised or (penalised is None and argvar.get("fun") in ("ps", "cr"))
+        nk = 3 if smooth else min(3, nlag - 2)
         arglag = {"fun": "ns", "knots": logknots(lag_, nk)} if nlag > 2 else {}
     cb = crossbasis(data[exposure], lag=lag_, argvar=argvar, arglag=arglag,
                     group=None if group is None else data[group])

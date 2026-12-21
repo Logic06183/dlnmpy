@@ -19,7 +19,7 @@ fit = dl.dlnm(df, outcome="death", exposure="temp", lag=21,
 
 print(fit.summary())
 m = fit.mmt(seed=1)                   # m.mmt, m.low, m.high, m.percentile
-rr = fit.rr_at([1, 99])               # columns: percentile, temp, rr, low, high
+rr = fit.rr_at([1, 99])               # columns: percentile, temp (your exposure's name), rr, low, high
 tab = fit.attributable(seed=1)        # columns: component, range, an, an_low, an_high, af, af_low, af_high
 curve = fit.predict(at=[-10, 30]).overall()        # columns: var, fit, low, high
 fit.figure(xlab="Temperature (°C)").figure.savefig("curve.png")
