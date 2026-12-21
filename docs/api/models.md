@@ -1,3 +1,7 @@
+---
+description: fit_glm, fit_clogit, design_matrix and the penalised fitters
+---
+
 # Model fitting
 
 `crosspred` and `crossreduce` only need the cross-basis coefficients and their covariance matrix, so any fitting library works. These helpers reproduce R's `glm`, `survival::clogit` and `mgcv::gam(paraPen=)` closely enough that the results match R to the precision given on the [validation](../validation.md) page.

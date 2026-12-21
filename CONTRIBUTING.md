@@ -15,3 +15,51 @@ Regenerating fixtures needs R with the packages dlnm, splines and jsonlite:
 For style, keep the Python close to the R source structure (one function per R routine, same names) so that the two can be read side by side. Use British spelling in prose. Docstrings say what the R equivalent is.
 
 Ports to other languages are welcome as separate repositories or as subdirectories (`rust/`, `julia/`) validated against the same `tests/fixtures/`.
+
+## Documentation
+
+    mkdocs serve
+
+The site is built from `docs/` and the docstrings with MkDocs Material (`pip install -e ".[docs]"`). `tools/mkdocs_hooks.py` also writes a Markdown copy of every page, `llms.txt` and `llms-full.txt`, so there is nothing to update by hand for language models.
+
+The tests hold the documentation to account. Every public function needs Parameters, Returns and an example that runs (`tests/test_docstrings.py`), and the code blocks in the README, `AGENTS.md` and the guide pages are executed, with any output quoted in comments compared (`tests/test_docs_code.py`).
+
+To publish, from an up-to-date `main`:
+
+    mkdocs gh-deploy
+
+## Repository layout
+
+```
+src/dlnmpy/
+  _rcompat.py    R's pretty(), quantile(type=7), median(), seq()   (ported from R source)
+  _splines.py    splineDesign(), ns(), bs()                        (ported from R's splines)
+  basis.py       lin, poly, strata, thr, integer, ns, bs, ps
+  lag.py         mklag, seqlag, lag_matrix (tsModel::Lag), exphist
+  knots.py       logknots, equalknots
+  core.py        OneBasis, CrossBasis, onebasis(), crossbasis()
+  predict.py     CrossPred, CrossReduce, crosspred(), crossreduce(), mkat, mkcen
+  model.py       coefficient/vcov extraction, fit_glm (statsmodels), design_matrix
+  penalty.py     cbpen
+  penalized.py   fit_pgam / fit_pglm: penalised IRLS with REML/ML smoothing (mgcv's criterion)
+  plot.py        matplotlib plots (journal and colour themes; plot.style())
+  twostage.py    stack_reduced, predict_reduced: the bridges to and from a meta-analysis
+  attribution.py attrdl, findmin (ports of attrdl.R, findmin.R), mmt, attr_table
+  uncertainty.py simulate_coef, bootstrap, bootstrap_ci, empirical_ci, qaic, model_grid
+  workflow.py    dlnm(): one call from a data frame to MMT, RR table, attributable fractions, figure
+  datasets.py    chicagoNMMAPS, drug, nested
+  _messages.py   input checks and the wording of errors
+docs/                the site (mkdocs.yml has the page order)
+tests/               pytest suite + R-generated fixtures
+tools/               make_fixtures*.R (unit fixtures), side_by_side.R/.py (five analyses in
+                     both languages), reproduce_*.R (R side of the six reproductions),
+                     test_matrix.sh (test log across Python and package versions)
+examples/            vignette examples and the six published reproductions
+```
+
+## Roadmap
+
+1. Analytic derivatives for the penalised fitter (mgcv-speed smoothing parameter selection).
+2. Monte Carlo simulation intervals for any derived quantity, and a Bayesian route (same design matrix in PyMC/numpyro).
+3. Longitudinal/repeated-measures structures. (Multilevel meta-analysis belongs to mixmetapy's roadmap.)
+4. A Rust core with Python bindings, validated with the same fixtures.

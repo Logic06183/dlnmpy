@@ -1,3 +1,7 @@
+---
+description: crossbasis, onebasis, the basis functions, knots, lags and exposure histories
+---
+
 # Bases and cross-bases
 
 The building blocks, as in R: a one-dimensional basis for the exposure or the lags, and the cross-basis that combines the two.
@@ -12,7 +16,7 @@ The building blocks, as in R: a one-dimensional basis for the exposure or the la
 
 ## Basis functions
 
-These are the values of `fun` in `argvar` and `arglag`.
+The functions in `dlnmpy.basis`. Their names are the values of `fun` in `argvar` and `arglag`.
 
 ::: dlnmpy.basis
     options:
@@ -35,3 +39,11 @@ These are the values of `fun` in `argvar` and `arglag`.
       show_root_heading: false
       heading_level: 3
       members: [exphist, lag_matrix, mklag, seqlag]
+
+## Small helpers from R
+
+::: dlnmpy._rcompat
+    options:
+      show_root_heading: false
+      heading_level: 3
+      members: [quantile7, pretty]

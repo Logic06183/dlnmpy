@@ -1,3 +1,7 @@
+---
+description: Penalised DLNMs with fit_pgam, and how they compare with mgcv
+---
+
 # Penalised DLNMs
 
 The R package supports penalised DLNMs (Gasparrini, Scheipl, Armstrong & Kenward 2017) through `ps`/`cr` bases and `cbPen`, with the fit delegated to `mgcv::gam(..., paraPen=list(cb=cbPen(cb)), method="REML")`. dlnmpy provides the same route end to end, without mgcv:
@@ -7,10 +11,15 @@ The R package supports penalised DLNMs (Gasparrini, Scheipl, Armstrong & Kenward
 - `fit_pgam(formula, data, penalties={"cb": cbpen(cb)}, family=..., method="reml"|"ml")`, a penalised IRLS fitter whose smoothing parameters (and, for quasi families, the scale) maximise the Laplace-approximate REML or ML criterion of Wood (2011), with the terms of `mgcv::gam.fit3` (`fit_pglm` is the array-level version). One difference in how a term is evaluated: the log pseudo-determinant of the total penalty is taken directly from its eigenvalues, where mgcv uses Wood's (2011, Appendix B) stable similarity transform. The two agree to rounding error in ordinary use. The direct route loses accuracy when two smoothing parameters differ by a factor of about e^20 or more and the penalty with the smaller one penalises directions that the larger ones do not (an error of 3e-3 in the criterion at a log-ratio of 25 for the `ps` x `ps` cross-basis of the Chicago data, growing quickly beyond). When the penalties with large smoothing parameters are of full rank, as in the third London model of Gasparrini et al. (2017), where the ratio is about e^36, the computation is accurate to 1e-12. The outer search also evaluates the criterion from a warm-started P-IRLS, so repeated evaluations at the same smoothing parameters differ by about 5e-9, and `converged` can rest on a central-difference gradient of that slightly noisy function.
 
 ```python
-cb = dl.crossbasis(temp, lag=21, argvar={"fun": "cr", "df": 8}, arglag={"fun": "ps", "df": 6})
-fit = dl.fit_pgam("death ~ " + " + ".join(X.columns) + " + C(dow)", data,
+import dlnmpy as dl
+
+data = dl.datasets.chicago_nmmaps().iloc[:2000]
+cb = dl.crossbasis(data.temp, lag=21, argvar={"fun": "cr", "df": 8}, arglag={"fun": "ps", "df": 6})
+X = dl.design_matrix(data, ("cb", cb), ("season", dl.onebasis(data.time, "ns", df=38)), intercept=False)
+
+fit = dl.fit_pgam("death ~ " + " + ".join(X.columns) + " + C(dow)", data.join(X),
                   penalties={"cb": dl.cbpen(cb)}, family="quasipoisson", method="reml")
-fit.sp, fit.edf_by("cb_"), fit.scale
+fit.sp, fit.edf_by("cb"), fit.scale
 pred = dl.crosspred(cb, fit, cen=21, by=1, name="cb")   # works like any other model
 ```
 

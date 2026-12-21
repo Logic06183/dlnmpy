@@ -4,18 +4,22 @@ A faithful port of the R package ``dlnm`` (Gasparrini) built from the
 published methodology and the R source, and validated numerically against
 R on the ``chicagoNMMAPS`` examples.
 
-Typical workflow::
+From a daily data frame to the numbers a paper reports::
 
     import dlnmpy as dl
     df = dl.datasets.chicago_nmmaps()
-    cb = dl.crossbasis(df["temp"], lag=21, argvar={"fun": "ns", "df": 4},
-                       arglag={"fun": "ns", "df": 4})
-    ns_time = dl.onebasis(df["time"], "ns", df=7 * 14)
-    X = dl.design_matrix(df, ("cb", cb), ("ns_time", ns_time), intercept=False)
-    fit = dl.fit_glm("death ~ " + " + ".join(X.columns) + " + C(dow)",
-                     df.join(X), family="quasipoisson")
-    pred = dl.crosspred(cb, fit, cen=21, by=1, name="cb")
-    pred.plot("overall")
+    fit = dl.dlnm(df, outcome="death", exposure="temp", lag=21, time="time", dow="dow")
+    fit.mmt()             # minimum mortality temperature with its interval
+    fit.rr_at([1, 99])    # RR at the 1st and 99th percentiles (0 to 100)
+    fit.attributable()    # attributable numbers and fractions
+    fit.figure()
+
+The steps underneath have the names they have in R: ``crossbasis``,
+``fit_glm``, ``crosspred`` and ``crossreduce``. ``help(dl.crosspred)`` and the
+others have an example each.
+
+Documentation: https://logic06183.github.io/dlnmpy/ (for language models, in
+one file: https://logic06183.github.io/dlnmpy/llms-full.txt).
 """
 
 from . import attribution, basis, datasets, plot, twostage, uncertainty, workflow

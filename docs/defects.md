@@ -1,3 +1,7 @@
+---
+description: Every defect found in dlnmpy, with the release that fixed it
+---
+
 # Defect ledger, 0.1.0 to 0.8.6
 
 This ledger is built from `CHANGELOG.md` (0.1.0 to 0.8.4), with each entry checked against `git log -p` (tags v0.7.0 to v0.8.3, and the untagged commits before them) and the `tests/` directory. It is current as of 13 October 2026 and was updated on 19 October 2026.

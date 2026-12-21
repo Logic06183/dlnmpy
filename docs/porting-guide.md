@@ -1,3 +1,7 @@
+---
+description: How to port the method to another language and check it with the fixtures
+---
+
 # Porting DLNMs to another language
 
 The repository is organised so that a port to Rust, Julia, JavaScript or anything else can be built and validated without R installed. The three ingredients are the specification (`theory.md`), the fixtures (`tests/fixtures/`) and the Python implementation as a worked example.

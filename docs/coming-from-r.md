@@ -1,3 +1,7 @@
+---
+description: One analysis in R's dlnm and in dlnmpy, side by side
+---
+
 # Coming from R
 
 If you know `dlnm` in R, you already know dlnmpy. The functions have the same names, take the same arguments and return the same numbers. This page runs one analysis in both languages: example 3 of Gasparrini's vignette *Distributed lag linear and non-linear models for time series data*, a temperature DLNM over lags 0 to 30 in Chicago.

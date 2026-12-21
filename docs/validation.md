@@ -1,3 +1,7 @@
+---
+description: How closely dlnmpy matches R, function by function and on six published analyses
+---
+
 # Validation
 
 This page sets out two kinds of evidence that `dlnmpy` reproduces the R packages it ports.
@@ -15,6 +19,47 @@ the conventions that differ from `mvmeta`, are in its `docs/validation.md`.
 The two published analyses below stay here because they run both stages.
 Their meta-analysis rows are repeated there. The numbers below were produced
 before the split and reproduced unchanged after it (18 September 2026).
+
+## Summary
+
+| What | Agreement with R | Where |
+|---|---|---|
+| Basis and cross-basis matrices (36 basis specs, 12 cross-bases) | 1e-12 | `tests/`, fixtures from `tools/make_fixtures.R` |
+| `crosspred` / `crossreduce` fits, standard errors, reduced coefficients | 1e-12 | `tests/` |
+| `glm()` coefficients through statsmodels (`fit_glm`) | 1e-14 | `tests/test_model.py` |
+| Five complete analyses end to end, 102 quantities (GLM, OLS, logistic, conditional logistic) | better than 1e-8, most 1e-12 | `tools/side_by_side.py` |
+| 64 edge cases (negative lags, sub-periods, exposure histories, `bylag`, `group`, explicit knots, `attrdl` variants) | 1e-6 or better, most 1e-12 | audit for 0.6.0, see `CHANGELOG.md` |
+| `dlnm()` one-call workflow (single and grouped series), `fit_glm` with an offset and aliased columns, `fit_clogit` with missing rows, `attrdl(group=)` | coefficients 1e-13, intervals 1e-11, AF 1e-15 | audit for 0.7.0, see `CHANGELOG.md` |
+| `attrdl.R`, `findmin.R` (attributable risk, MMT) | 1e-8 | `tests/test_attribution.py` |
+| `mixmeta` (REML, BLUPs, predictions, Q, I²), in the companion package [mixmetapy](https://github.com/Logic06183/mixmetapy) | 1e-5 on the validation fixture; a few times 1e-5 on `Psi` and BLUPs for other designs, where these flat likelihoods leave R's optimiser short of Python's | `tests/test_mixmeta.py` there; the two-stage pipeline in `tests/test_twostage.py` |
+| `mgcv::gam` penalised DLNMs: penalty matrices and the REML/ML criterion | machine precision; coefficients to 1e-10 **at matched smoothing parameters** | `tests/test_penalized.py` |
+| the same, end to end (dlnmpy choosing its own smoothing parameters) | scores to 1e-5 relative, but smoothing parameters and coefficients can differ materially (see the [penalised DLNMs](penalized.md) page) | `tests/test_penalized.py` |
+| Gasparrini et al. 2015 *Lancet*, England and Wales, 10 regions | 2,545 comparisons, 0 failures; identical MMT percentiles; AF to 4e-5 points | `examples/lancet_2015.py`, `examples/lancet2015_vs_r.py` |
+| Gasparrini and Armstrong 2013 *BMC MRM* | 22,771 intermediates, 0 failures; reductions to 1e-13 | `examples/bmcmrm_2013.py`, `examples/bmcmrm2013_vs_r.py` |
+| Gasparrini 2014 *Stat Med* (miners cohort, Cox) | 102,224 comparisons, 0 failures | `examples/statmed2014.py` |
+| Gasparrini and Leone 2014 *BMC MRM* (attributable risk) | 22,690 comparisons, 0 failures; AF to 1e-13 | `examples/leone2014.py` |
+| Vicedo-Cabrera et al. 2019 *Epidemiology* (projections) | 11,060 comparisons, 0 failures; AF to 1e-12 | `examples/vicedo2019.py` |
+| Gasparrini et al. 2017 *Biometrics* (penalised) | 66 comparisons at mgcv's smoothing parameters, 0 failures | `examples/biomet2017.py` |
+| CHAP-EWARS early-warning model, ported to Python independently by Geir Kjetil Sandve: six cross-bases (two datasets, lags 1-3 and 1-6, grouped by location) | 382,206 values, 0 failures; max difference 3.9e-15 on macOS arm64, 3.1e-14 on Linux x86_64 | `examples/chap_ewars_vs_r.py` |
+
+The tests and scripts named here are in the [repository](https://github.com/Logic06183/dlnmpy). If you find a number that differs from R, open an issue with the R code and the Python code side by side.
+
+## Unit fixtures
+
+`tools/make_fixtures.R` runs the R package on the vignette examples and writes every intermediate object to `tests/fixtures/` as CSV and JSON: 36 basis-function specifications (with and without values outside the fitting range), 12 cross-bases, 12 prediction objects, 7 reductions, the penalty matrices, and R's `pretty()`, `quantile()` and knot helpers. The Python test-suite compares against these numbers with absolute tolerances of 1e-10 to 1e-12.
+
+```
+pytest            # 183 tests: 176 run by default, 7 in the slow tier; install the [twostage] extra or 2 of them skip
+```
+
+A second, independent check lives in `tools/side_by_side.R` / `tools/side_by_side.py`: five complete analyses are run end to end in both languages, including the model fit, on data and specifications not used for the unit-test fixtures (the `drug` trial with OLS on exposure histories, the `nested` case-control study with conditional logistic regression, a logistic and a quasi-Poisson Chicago model with threshold, polynomial, strata and integer bases, 80% and 90% intervals, exposure-history matrices passed to `at`, and a four-city simulation with known truth). All 98 quantities compared with R agree to better than 1e-8, and most to 1e-12. The other four checks are of the simulated cities against their known truth. The report is printed by `python tools/side_by_side.py` and the test-suite runs it too.
+
+## Points about equivalence with R
+
+- R's `glm` handles rank-deficient designs by dropping aliased columns (reported as `NA`), whereas statsmodels uses a pseudo-inverse and a numerical rank. `fit_glm` reproduces R's behaviour (drops aliased columns using the same criterion as LINPACK's `dqrdc2`, solves the IRLS step by QR, and computes the quasi-likelihood dispersion with R's residual degrees of freedom). This is why the example-1 coefficients agree to 1e-14. Without it they would agree only to 1e-6.
+- R's `glm` stops iterating at a looser tolerance (`epsilon = 1e-8`) than `fit_glm` does. With R's default settings, standard errors differ from Python's at about 1e-7. Tightening R's `glm.control(epsilon = 1e-14)` brings the two to 1e-15, so the difference comes from R's convergence criterion and the algorithms themselves agree.
+- For conditional logistic regression, statsmodels' default optimiser (BFGS) can stop on a flat likelihood with coefficients 0.02 away from `survival::clogit`, and its covariance is a numerical approximation. `fit_clogit` uses Newton-Raphson and an extrapolated finite-difference Hessian of the analytic score, which matches R to 1e-9.
+- The reference level of categorical terms in patsy formulas is the first level in alphabetical order, as in R for character vectors. R factors with explicit levels may differ. This does not affect the cross-basis coefficients.
 
 ## Gasparrini et al. (2015) *Lancet*, England & Wales
 

@@ -40,8 +40,12 @@ theme:
 nav:
   - Home: index.md
   - Quickstart: quickstart.md
+  - Using your own data: your-data.md
+  - Reading the results: reading-results.md
+  - Recipes: recipes.md
+  - Troubleshooting: troubleshooting.md
   - Coming from R: coming-from-r.md
-  - Guides:
+  - Background:
       - R to Python mapping: r-to-python.md
       - Validation against R: validation.md
       - Penalised DLNMs: penalized.md
@@ -59,6 +63,7 @@ nav:
       - Two-stage designs: api/twostage.md
       - Plotting: api/plot.md
       - Datasets: api/datasets.md
+  - How to cite: references.md
 
 markdown_extensions:
   - admonition

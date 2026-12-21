@@ -1,3 +1,7 @@
+---
+description: Chicago NMMAPS, the drug trial, the nested case-control study and simulated cities
+---
+
 # Datasets
 
 The R package's example data ship inside dlnmpy, so nothing from R is needed.

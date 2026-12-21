@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+Documentation and ease of use. No fitted number changes.
+
+**Changed**
+
+- An unknown keyword to `dlnm()` or `fit_glm()` raises `TypeError` with a suggestion. statsmodels' `GLM.fit` discards keywords it does not know, so `dlnm(..., penalized=True)` fitted an unpenalised model and said nothing.
+- A mistyped column in `dlnm()` raises an error (still a `KeyError`) that names the argument and the closest column. `controls="rhum"` is read as one column, not as the letters r, h, u and m.
+- Percentiles that are all 1 or less, such as `rr_at([0.01, 0.99])`, give a warning: percentiles run from 0 to 100. The result is unchanged.
+- Without statsmodels or matplotlib, the error gives the `pip install` line. A mistyped family, basis argument or `name=` lists the valid choices, and `argvar="ns"` shows the dict to pass.
+- `dlnm()` accepts column names with spaces or punctuation.
+
+**Fixed**
+
+- `dlnm()` with the default `arglag` and lags 0-2 or 0-3 built a lag basis with more columns than lags. The surplus columns were dropped from the model and `mmt()`, `rr_at()` and `figure()` then failed. It now uses fewer knots for these lags. Longer lags are unaffected.
+
+**Added**
+
+- Parameters, Returns and an example in the docstring of every public function, run by `tests/test_docstrings.py`.
+- Guide pages: using your own data, reading the results, recipes and troubleshooting. The code in them, in the README and in `AGENTS.md` is run by `tests/test_docs_code.py`.
+- For language models: `llms.txt`, `llms-full.txt` and a Markdown copy of every page, written when the site is built, and `AGENTS.md` for coding agents.
+
+**Documentation and packaging**
+
+- The README is a third of its former length. The full agreement table and the notes on equivalence with R are on the validation page, the layout of the code and the roadmap in `CONTRIBUTING.md`.
+- The software paper is published (doi:10.68365/jrepstat.2026.21), and the README and `CITATION.cff` cite it.
+
 ## 0.8.6 (2026-12-03)
 
 The revision of the manuscript after the first review at the Journal of Reproducible Statistics (submission 466, minor revision). No number in the six reproduced analyses, the side-by-side comparisons or the Chicago table changes.
