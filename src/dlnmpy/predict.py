@@ -313,8 +313,9 @@ class CrossPred:
 
     def overall(self, exp: bool | None = None):
         """DataFrame of the overall cumulative association, with columns
-        ``var``, ``fit``, ``low`` and ``high``: the RR summed over all lags,
-        relative to ``cen``. ``exp=False`` gives the log scale."""
+        ``var``, ``fit``, ``low`` and ``high``: the effect of an exposure held at
+        ``var`` on every lag, relative to one held at ``cen``. ``exp=False``
+        gives the log scale."""
         import pandas as pd
         e = self.is_exp if exp is None else exp
         f = np.exp if e else (lambda a: a)

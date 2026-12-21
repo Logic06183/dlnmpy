@@ -72,6 +72,16 @@ Regression test names a test in `tests/` that targets the behaviour. "none found
 | D50 | 0.8.5 | `workflow.dlnm` (design join) | A repeated data-frame index (stacked per-location frames) joined every row sharing a label: three times the rows, SEs 1.24 times too small, RR 1.77 instead of 2.05 | yes | statistical review for the manuscript | layer | `test_fixes_0_8_5.py::test_dlnm_with_a_repeated_index_fits_each_row_once` | `design_matrix` now also warns about the same trap in user code. |
 | D51 | 0.8.6 | `penalized.fit_pglm(sp=)`, `fit_pgam(sp=)` | With the smoothing parameters given, `converged` was set to True without checking the inner penalised IRLS, which stops silently after 100 iterations, or the search for the scale. The search path did not check the inner fit at the selected sp either | yes | software review of the manuscript (JRepStat submission 466) | layer | `test_fixes_0_8_6.py::test_sp_path_reports_an_inner_fit_that_ran_out_of_iterations`, `::test_search_path_also_checks_the_inner_fit_at_the_selected_sp` | No affected fit was seen in the reproductions: the London models of Gasparrini et al. 2017 converge in the inner loop. Same family as D32 and D36. |
 
+## Found since 0.8.6
+
+Fixed on `main` and not yet in a release. They are listed apart so that the counts below stay those of the published paper. All three are in the `dlnm()` layer, were found by using the package as a newcomer would (21 December 2026), and are tested in `tests/test_messages.py`.
+
+| Where | Defect | Silent? |
+|---|---|---|
+| `workflow.dlnm`, `model.fit_glm` (keywords) | Keywords that statsmodels does not know were discarded, so `penalized=True` or `weights=` had no effect | yes |
+| `workflow.dlnm` (default `arglag`) | For lags 0-2 and 0-3 the default lag basis had more columns than lags. Some were dropped as collinear, and `mmt()`, `rr_at()` and `figure()` failed | no |
+| `workflow.dlnm` (`time=` as text) | Dates written as text were parsed by guessing. Dates such as 31/12/2015 could come out wrong or missing, with only the warning about unequal spacing | no |
+
 ## Summary
 
 The ledger lists 51 defects: 41 fixed in releases 0.4.1 to 0.8.4, 9 fixed in 0.8.5 and 1 in 0.8.6. The counts after the table are for the 41 released fixes. The nine 0.8.5 defects (D42 to D50) were all silent, eight in the layers and one in a ported function, were all found by a statistical review of the package for the manuscript, and all have a targeted regression test. D51, fixed in 0.8.6, was silent, in the layers, found by the journal's software review of the manuscript, and has targeted tests.

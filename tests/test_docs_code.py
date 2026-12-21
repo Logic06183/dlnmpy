@@ -62,6 +62,7 @@ def workdir(tmp_path, monkeypatch):
     out = df[["date", "rhum"]].assign(deaths=df.death, tmean=df.temp, population=2_700_000,
                                       holiday=(df.doy == 1).astype(int))
     out.drop(index=[400, 401]).to_csv(tmp_path / "mortality.csv", index=False)     # two missing days
+    out.assign(date=out.date.dt.strftime("%d/%m/%Y")).to_csv(tmp_path / "mortality_dmy.csv", index=False)
     df[["date"]].sample(300, random_state=1).rename(columns={"date": "date_of_death"}).to_csv(
         tmp_path / "deaths_line_list.csv", index=False)
     monkeypatch.chdir(tmp_path)

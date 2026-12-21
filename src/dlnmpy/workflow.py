@@ -99,7 +99,7 @@ def percentile_of(x, values) -> np.ndarray:
     return 100 * np.searchsorted(xx, v, side="right") / xx.size
 
 
-def _time_index(values) -> np.ndarray:
+def _time_index(values, name: str = "time") -> np.ndarray:
     """Days as a float array, whatever the column holds.
 
     ``time=`` is documented as a day index, but a date column is the obvious
@@ -110,6 +110,13 @@ def _time_index(values) -> np.ndarray:
     observation, which is what the rest of the function assumes.
     """
     arr = np.asarray(values)
+    text = [v for v in arr.ravel() if isinstance(v, str)] if arr.dtype.kind in "OUST" else []
+    if text and not all(re.match(r"\d{4}-\d{2}-\d{2}", v) for v in text):
+        # 03/04/2015 is March or April depending on who wrote it, and pandas
+        # guesses from the first row and turns what does not fit into NaT
+        raise ValueError(f"time={name!r} holds text, not dates (first value {text[0]!r}). Convert it first, "
+                         f"giving the format: df[{name!r}] = pd.to_datetime(df[{name!r}], "
+                         "format=\"%d/%m/%Y\")")
     if np.issubdtype(arr.dtype, np.datetime64):
         days = (arr - np.nanmin(arr)) / np.timedelta64(1, "D")
         return np.asarray(days, dtype=float)
@@ -286,7 +293,10 @@ class DLNM:
                      ci_level: float = 0.95, nsim: int = 5000, seed=None) -> pd.DataFrame:
         """Attributable numbers and fractions for total, cold and heat, and
         their extreme and moderate parts (:func:`dlnmpy.attr_table`), with
-        ``cen`` (default the MMT) as the counterfactual.
+        ``cen`` (default the MMT) as the counterfactual. Cold is everything
+        below ``cen`` and heat everything above it. With a ``cen`` that is not
+        the MMT, a side where the risk falls below that at ``cen`` has a
+        negative fraction, which is a valid result.
 
         Returns a DataFrame with one row per component and columns
         ``component``, ``range``, ``an``, ``an_low``, ``an_high``, ``af``,
@@ -305,7 +315,8 @@ class DLNM:
                xlab=None, ylab="RR", title=None, ax=None, **kwargs):
         """The overall cumulative exposure-response curve with the MMT, a
         percentile axis and the exposure distribution (see
-        :func:`dlnmpy.plot.plot_overall_risk`)."""
+        :func:`dlnmpy.plot.plot_overall_risk`). With ``cen``, the dashed line and
+        the split between cold and heat are at that value."""
         from .plot import plot_overall_risk
         pred = self.predict(cen=cen, by=by)  # computes the MMT on first use
         m = self._mmt if cen is None else None
@@ -390,7 +401,8 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
         control, and a temperature effect is confounded by season.
     df_per_year : float
         Degrees of freedom of that spline per year. 7 or 8 is usual for daily
-        mortality.
+        mortality. The spline gets ``df_per_year * days / 365.25`` df, rounded,
+        with the days counted from the first to the last.
     dow : str, optional
         Column with the day of the week, added as a factor.
     controls : sequence of str
@@ -491,7 +503,7 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
     glab = None if group is None else np.asarray(data[group])
     if time is not None:
         ns_time = "ns_" + re.sub(r"\W", "_", str(time))
-        t = _time_index(data[time])
+        t = _time_index(data[time], time)
         # lags are taken by row, as R's crossbasis does: the rows of each
         # series must be consecutive, equally spaced time points
         for g in ([None] if glab is None else pd.unique(glab)):

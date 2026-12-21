@@ -27,11 +27,11 @@ fit.figure(xlab="Temperature (°C)").figure.savefig("curve.png")
 
 Rules that prevent wrong answers:
 
-1. Lags are counted in rows. Sort by date and fill missing days with `asfreq("D")` before fitting.
+1. Lags are counted in rows. Make sure the date column holds dates and not text (`pd.to_datetime(df["date"], format="%d/%m/%Y")`), sort by it, and fill missing days with `asfreq("D")` before fitting.
 2. Always pass `time=`. Without it season is not controlled and the temperature effect is confounded.
 3. Percentile arguments run from 0 to 100: `rr_at([1, 99])`. Only `quantile7` takes 0 to 1.
 4. Every RR is relative to a reference, `cen`. The methods of `dlnm()` use the MMT. `crosspred` uses the middle of the range unless you pass `cen=`.
-5. `rr` and `overall()` are cumulative over all lags. For one lag, use `pred.slice_lag(lag)` or `pred.slice_var(value)`.
+5. `rr` and `overall()` are cumulative: the exposure held at that value on every lag, against `cen` on every lag. For one lag, use `pred.slice_lag(lag)` or `pred.slice_var(value)`.
 6. `af` is a proportion. `an` covers the whole series, not a year.
 7. Several places in one table need `group=`. For effects that may differ by place, fit one model each and pool with `stack_reduced`, `mixmetapy.mixmeta` and `predict_reduced`.
 8. `crosspred(..., name=)` must match the name given to `design_matrix` or `to_dataframe`.

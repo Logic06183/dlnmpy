@@ -355,6 +355,10 @@ def crossbasis(x, lag=None, argvar=None, arglag=None, group=None) -> CrossBasis:
     arglag : dict
         Basis specification for the lag space. Defaults to a single stratum
         over all lags (a moving sum) when empty or when ``lag[0] == lag[1]``.
+        The coefficient of a single stratum is the effect of one unit on one
+        lag, the same for every lag. The cumulative effect of holding the
+        exposure over all lags is that times the number of lags, and it is what
+        :meth:`CrossPred.overall` gives.
         An intercept is included by default, as in R.
     group : array_like, optional
         Grouping factor for time series made of several consecutive series
@@ -378,8 +382,8 @@ def crossbasis(x, lag=None, argvar=None, arglag=None, group=None) -> CrossBasis:
     >>> cb.df, cb.shape
     ((4, 5), (5114, 20))
 
-    A linear threshold model for heat above 25 °C, with one effect averaged
-    over lags 0 to 3:
+    A linear threshold model for heat above 25 °C, with the same effect at each
+    of lags 0 to 3:
 
     >>> dl.crossbasis(df.temp, lag=3, argvar={"fun": "thr", "thr_value": 25},
     ...               arglag={"fun": "strata"}).shape

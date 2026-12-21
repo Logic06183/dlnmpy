@@ -36,7 +36,10 @@ df = dl.datasets.chicago_nmmaps()
 fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
 fit.predict(at=[-10, 0, 30], cen=20).overall().round(3)
 fit.attributable(cen=20, seed=1)
+ax = fit.figure(cen=20)                   # the dashed line and the colours split at 20 °C
 ```
+
+If 20 °C is not the minimum, some relative risks are below 1 and an attributable fraction can be negative. See [Reading the results](reading-results.md#the-attributable-fraction).
 
 ## How the effect plays out over the lags
 
@@ -62,7 +65,8 @@ from mixmetapy import mixmeta
 
 cities = dl.datasets.simulate_cities(n_cities=8, n_days=1500)     # columns: city, time, tmean, y
 
-# the same knots and boundaries everywhere, so that coefficients are comparable
+# the same knots and boundaries everywhere, so that coefficients are comparable;
+# the boundaries should cover the range of every city
 argvar = {"fun": "ns", "knots": [8, 15, 22], "boundary_knots": [-5, 40]}
 fits = {}
 for city, d in cities.groupby("city"):
@@ -73,37 +77,51 @@ pooled = mixmeta(y, S, method="reml")
 
 curve = dl.predict_reduced(fits[1].cb, pooled.coef_vec, pooled.vcov, at=range(0, 31, 5), cen=18)
 curve.overall().round(3)
+pooled.qtest()["I2"][0]                   # heterogeneity between cities, in per cent
 ```
 
 If the cities have very different climates, put the knots at percentiles of each city's own temperature. The curves are then pooled on the percentile scale, as in Gasparrini et al. (2015). `examples/two_stage.py` adds meta-regression and city-specific BLUPs.
 
 ## Time-stratified case-crossover
 
-Each death is compared with the other days of the same month, year and day of the week. Every row of the design is a person-day with its own exposure history.
+Each death is compared with the other days of the same month, year and day of the week. You need two tables: one row per death with its date, and one row per day with the exposure. Every row of the design is a person-day with its own exposure history.
 
 ```python
 import pandas as pd
 import dlnmpy as dl
 
 df = dl.datasets.chicago_nmmaps()
-days = df[["date", "year", "month", "dow"]]
-# a line list of 500 deaths, one row per person
-people = df[["date"]].sample(500, weights=df["death"], replace=True, random_state=1)
-people = people.reset_index(drop=True).rename_axis("person").reset_index()
+weather = df[["date", "temp"]]            # one row per day, sorted, no missing days
+deaths = df[["date"]].sample(500, weights=df["death"], replace=True, random_state=1)
+deaths = deaths.reset_index(drop=True).rename_axis("person").reset_index()     # person, date
 
-# one row per person and control day
-sets = people.merge(days, on="date").merge(days, on=["year", "month", "dow"], suffixes=("_case", ""))
-sets["case"] = (sets["date"] == sets["date_case"]).astype(int)
+# control days share the year, month and day of the week
+def stratum(d):
+    return d.dt.strftime("%Y-%m-") + d.dt.day_name()
+
+days = pd.DataFrame({"day": weather["date"], "stratum": stratum(weather["date"])})
+deaths["stratum"] = stratum(deaths["date"])
+sets = deaths.merge(days, on="stratum")
+sets["case"] = (sets["day"] == sets["date"]).astype(int)
 
 # exposure at lags 0 to 3 for each of those days
-history = pd.DataFrame(dl.lag_matrix(df["temp"], range(4)), index=df["date"])
-cb = dl.crossbasis(history.loc[sets["date"]].to_numpy(), lag=3,
-                   argvar={"fun": "ns", "df": 3}, arglag={"fun": "strata"})
+history = pd.DataFrame(dl.lag_matrix(weather["temp"], range(4)), index=weather["date"])
+Q = history.loc[sets["day"]].to_numpy()
 
+cb = dl.crossbasis(Q, lag=3, argvar={"fun": "ns", "df": 3}, arglag={"fun": "strata"})
 res = dl.fit_clogit(sets["case"], cb.to_dataframe("cb"), groups=sets["person"])
-pred = dl.crosspred(cb, res, at=[-10, 0, 30], cen=20, name="cb")
-pred.overall().round(2)           # odds ratios
+dl.crosspred(cb, res, at=[-10, 0, 30], cen=20, name="cb").overall().round(2)    # odds ratios
 ```
+
+For one odds ratio per 10 °C over lags 0 to 3, make both dimensions linear and constant, and predict at 10 with a reference of 0:
+
+```python
+cb = dl.crossbasis(Q, lag=3, argvar={"fun": "lin"}, arglag={"fun": "strata"})
+res = dl.fit_clogit(sets["case"], cb.to_dataframe("cb"), groups=sets["person"])
+dl.crosspred(cb, res, at=[10], cen=0, name="cb").overall().round(3)
+```
+
+This is the effect of 10 °C more on all four days, the same number as a model of the four-day mean gives. The coefficient itself is per lag, a quarter of that on the log scale.
 
 Add confounders that vary from day to day as extra columns: `cb.to_dataframe("cb").assign(rhum=...)`.
 

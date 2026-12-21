@@ -193,3 +193,17 @@ def test_column_names_that_are_not_python_names(chicago):
                 controls=["rel hum"], df_per_year=4)
     b = _fit(chicago, dow="dow", controls=["rhum"])
     np.testing.assert_allclose(a.coef, b.coef, rtol=1e-12)
+
+
+def test_text_dates_are_refused_unless_iso(chicago):
+    iso = chicago.assign(time=chicago.date.dt.strftime("%Y-%m-%d"))
+    np.testing.assert_allclose(_fit(iso).coef, _fit(chicago).coef, rtol=1e-9)
+    with pytest.raises(ValueError, match=r"time='time' holds text.*pd.to_datetime\(df\['time'\]"):
+        _fit(chicago.assign(time=chicago.date.dt.strftime("%d/%m/%Y")))
+
+
+def test_single_stratum_overall_is_the_effect_on_every_lag(chicago):
+    """What the crossbasis docstring says about its scale."""
+    f = _fit(chicago, argvar={"fun": "lin"}, arglag={"fun": "strata"})
+    assert f.coef.size == 1
+    np.testing.assert_allclose(f.predict(at=[10], cen=0).allfit[0], f.coef[0] * 10 * 4, rtol=1e-12)

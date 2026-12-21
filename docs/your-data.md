@@ -11,7 +11,7 @@ dlnmpy needs a pandas data frame with one row per day. Three columns are enough:
 | 2010-01-01 | 41 | 23.4 |
 | 2010-01-02 | 38 | 25.1 |
 
-The names are up to you, and extra columns do no harm.
+The names are up to you, spaces and brackets included, and extra columns do no harm.
 
 ## Read it and check the days
 
@@ -26,6 +26,14 @@ df = df.sort_values("date").set_index("date").asfreq("D").reset_index()
 df["dow"] = df["date"].dt.day_name()
 
 df[["deaths", "tmean"]].isna().sum()      # days without data
+```
+
+If the dates in your file are not in the form 2010-01-31, say how they are written. `parse_dates` leaves a column it cannot read as text, without an error:
+
+```python
+raw = pd.read_csv("mortality_dmy.csv")
+raw["date"] = pd.to_datetime(raw["date"], format="%d/%m/%Y")
+raw["date"].dtype                         # datetime64, not object or str
 ```
 
 `asfreq("D")` leaves the new rows empty. A day with a missing exposure drops out of the model together with the days whose lag history includes it. A day with a missing count drops out on its own. If no row in your file really means no deaths, fill the count with zero.
@@ -68,7 +76,7 @@ fit = dl.dlnm(df, "deaths", "tmean", lag=14,
               controls=["rhum", "C(holiday)"])
 ```
 
-`controls` takes column names or formula terms. Wrap a category stored as a number in `C()`.
+`controls` takes column names or formula terms. Inside a formula term, a name with a space needs `Q()`, as in `"np.log(Q('rel hum'))"`. Wrap a category stored as a number in `C()`.
 
 ## Records of individual deaths
 
