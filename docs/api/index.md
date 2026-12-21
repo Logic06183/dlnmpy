@@ -1,3 +1,7 @@
+---
+description: Which function to start with
+---
+
 # API reference
 
 Everything below is importable from the top level, so `import dlnmpy as dl` and then `dl.crossbasis(...)`, `dl.dlnm(...)` and so on. The pages are generated from the docstrings in the source, so they always match the installed version.

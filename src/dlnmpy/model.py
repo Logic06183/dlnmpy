@@ -15,6 +15,8 @@ import warnings
 
 import numpy as np
 
+from ._messages import GLM_FIT_OPTIONS, bases_in, check_keywords, need_statsmodels, unknown_family
+
 __all__ = ["extract_coef_vcov", "get_link", "fit_glm", "fit_clogit", "design_matrix"]
 
 
@@ -67,20 +69,80 @@ def _match(names: list[str], name: str, kind: str, ncol: int) -> list[int]:
 
 
 def extract_coef_vcov(model, name: str, kind: str, ncol: int):
-    """Return ``(coef, vcov)`` for the ``ncol`` columns of basis ``name``."""
+    """Return ``(coef, vcov)`` for the ``ncol`` columns of basis ``name``.
+
+    Parameters
+    ----------
+    model : fitted model
+        Anything with named ``params`` and ``cov_params()``.
+    name : str
+        Name of the basis in the design.
+    kind : {"cb", "one"}
+        Cross-basis or one-dimensional basis.
+    ncol : int
+        Number of columns of the basis.
+
+    Returns
+    -------
+    tuple (ndarray, ndarray)
+        Coefficients and covariance matrix, in basis order.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> coef, vcov = dl.extract_coef_vcov(fit.model, "cb", "cb", fit.cb.ncol)
+    >>> coef.shape, vcov.shape
+    ((20,), (20, 20))
+    """
     params, names = _params_index(model)
     idx = _match(names, name, kind, ncol)
     if len(idx) != ncol:
-        raise ValueError(
-            f"found {len(idx)} coefficients matching basis '{name}' but the basis has "
-            f"{ncol} columns. Name the design columns with to_dataframe(name=...) and "
-            f"pass the same name, or supply coef/vcov directly")
+        found = bases_in(names)
+        lost = _match(list(getattr(model, "aliased", None) or []), name, kind, ncol)
+        fits = [k for k, n in found.items() if n == ncol and k != name]
+        if lost and len(idx) + len(lost) == ncol:
+            hint = (f"The other {len(lost)} were dropped from the model because they are collinear with "
+                    "the rest of the design. Use a simpler basis (fewer df or knots, especially for "
+                    "short lags) or remove the term that duplicates it")
+        elif fits:
+            hint = "The model has a basis of that size: pass " + " or ".join(f"name={k!r}" for k in fits)
+        elif found:
+            hint = ("The bases in the model are "
+                    + ", ".join(f"{k!r} ({n} columns)" for k, n in found.items())
+                    + "; pass the basis object that went into this model, and its name")
+        else:
+            hint = ("Name the design columns with to_dataframe(name=...) and pass the same name, "
+                    "or supply coef/vcov directly")
+        raise ValueError(f"found {len(idx)} coefficients matching basis '{name}' but the basis has "
+                         f"{ncol} columns. {hint}")
     cov = _cov(model)
     return params[idx], cov[np.ix_(idx, idx)]
 
 
 def get_link(model, model_link: str | None = None) -> str | None:
-    """Best-effort extraction of the link function name from a results object."""
+    """Best-effort extraction of the link function name from a results object.
+
+    Parameters
+    ----------
+    model : fitted model
+    model_link : str, optional
+        Returned as it is when given.
+
+    Returns
+    -------
+    str or None
+        ``"log"``, ``"logit"``, ``"identity"`` and so on, or None if unknown.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> dl.get_link(fit.model)
+    'log'
+    """
     if model_link is not None:
         return model_link
     if model is None:
@@ -118,6 +180,30 @@ def design_matrix(data, *terms, intercept: bool = True):
 
     ``terms`` may be ``CrossBasis``/``OneBasis`` objects (use their
     ``to_dataframe`` names), tuples ``(name, obj)`` or DataFrames.
+
+    Parameters
+    ----------
+    data : DataFrame
+        The data the bases were built from. Only its index is used.
+    *terms
+        Bases, ``(name, basis)`` pairs or DataFrames.
+    intercept : bool
+        Add a column of ones. Use False when the columns go into a formula, which
+        has its own intercept.
+
+    Returns
+    -------
+    DataFrame
+        One column per basis column, named ``{name}_v1_l1`` and so on.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> cb = dl.crossbasis(df.temp, lag=3, argvar={"fun": "lin"}, arglag={"fun": "ns", "df": 2})
+    >>> X = dl.design_matrix(df, ("cb", cb), intercept=False)
+    >>> X.columns.tolist()
+    ['cb_v1_l1', 'cb_v1_l2']
     """
     import pandas as pd
     if not data.index.is_unique:
@@ -197,7 +283,47 @@ def fit_glm(formula: str, data, family: str = "quasipoisson", drop_aliased: bool
     with ``glm.fit``'s tolerance (see :func:`aliased_columns`). This also holds with
     ``freq_weights``, where statsmodels itself would divide by
     ``sum(weights) - p``; R's ``glm(weights=)`` counts rows, not weight.
+
+    Parameters
+    ----------
+    formula : str
+        A patsy formula. Factors go in ``C()``.
+    data : DataFrame
+    family : str
+        ``"quasipoisson"``, ``"poisson"``, ``"gaussian"``, ``"binomial"`` or
+        ``"quasibinomial"``.
+    drop_aliased : bool
+        Drop linearly dependent columns, as R does.
+    offset, exposure, freq_weights, var_weights : array_like, optional
+        One value per row of ``data``.
+    **kwargs
+        Options of statsmodels' ``GLM.fit``, such as ``maxiter`` or ``cov_type``.
+        Anything else raises ``TypeError``.
+
+    Returns
+    -------
+    GLMResultsWrapper
+        The statsmodels results object, with the names of dropped columns in
+        ``aliased``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> cb = dl.crossbasis(df.temp, lag=21, argvar={"fun": "ns", "df": 4}, arglag={"fun": "ns", "df": 4})
+    >>> season = dl.onebasis(df.time, "ns", df=7 * 14)
+    >>> X = dl.design_matrix(df, ("cb", cb), ("season", season), intercept=False)
+    >>> model = dl.fit_glm("death ~ " + " + ".join(X.columns) + " + C(dow)", df.join(X))
+    >>> pred = dl.crosspred(cb, model, cen=21, at=[30], name="cb")
+    >>> pred.overall().round(3)
+        var    fit    low   high
+    0  30.0  0.941  0.875  1.013
     """
+    if str(kwargs.get("method", "IRLS")).upper() == "IRLS":
+        check_keywords(kwargs, GLM_FIT_OPTIONS,
+                       ["var_weights", "freq_weights", "offset", "exposure", "drop_aliased", "family",
+                        *sorted(GLM_FIT_OPTIONS)], "fit_glm()")
+    need_statsmodels()
     import statsmodels.api as sm
     import statsmodels.formula.api as smf
 
@@ -214,7 +340,7 @@ def fit_glm(formula: str, data, family: str = "quasipoisson", drop_aliased: bool
     elif fam == "quasibinomial":
         family_obj, scale = sm.families.Binomial(), "X2"
     else:
-        raise ValueError(f"unknown family '{family}'")
+        raise unknown_family(family)
     model = smf.glm(formula, data=data, family=family_obj, missing="drop",
                     offset=offset, exposure=exposure,
                     freq_weights=freq_weights, var_weights=var_weights)
@@ -282,7 +408,42 @@ def fit_clogit(y, X, groups, **kwargs):
     dropped before fitting, as ``clogit`` does through ``na.action``. A
     cross-basis built from a time series always has such rows (the first
     ``lag`` of each series). The number dropped is stored as ``res.n_dropped``.
+
+    Parameters
+    ----------
+    y : array_like
+        1 for the case (or the case day), 0 for its controls.
+    X : DataFrame or ndarray
+        Design, one row per value of ``y``. No intercept.
+    groups : array_like
+        Label of the matched set each row belongs to.
+    **kwargs
+        Passed to statsmodels' ``ConditionalLogit.fit``.
+
+    Returns
+    -------
+    ConditionalResultsWrapper
+        The statsmodels results object, with ``converged`` and ``n_dropped``.
+
+    Examples
+    --------
+    Occupational exposure in a nested case-control study, with exposure
+    histories over lags 3 to 40 years:
+
+    >>> import numpy as np
+    >>> import dlnmpy as dl
+    >>> nested = dl.datasets.nested()
+    >>> exposure = nested.filter(regex="^exp").to_numpy()       # by 5-year age period from age 15
+    >>> history = np.vstack([dl.exphist(np.repeat(np.r_[0, 0, 0, e], 5), times=[age], lag=(3, 40))
+    ...                      for age, e in zip(nested.age, exposure)])
+    >>> cb = dl.crossbasis(history, lag=(3, 40), argvar={"fun": "lin"},
+    ...                    arglag={"fun": "ns", "knots": [10, 30], "intercept": False})
+    >>> res = dl.fit_clogit(nested.case, cb.to_dataframe("cb"), groups=nested.riskset)
+    >>> dl.crosspred(cb, res, at=[50], name="cb").overall().round(3)    # odds ratios
+        var    fit    low   high
+    0  50.0  2.466  1.307  4.653
     """
+    need_statsmodels()
     from statsmodels.discrete.conditional_models import ConditionalLogit
     from statsmodels.tools.sm_exceptions import ConvergenceWarning
 

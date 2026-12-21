@@ -23,6 +23,9 @@ for anything the wrapper does not cover.
 
 from __future__ import annotations
 
+import inspect
+import keyword
+import re
 import warnings
 from dataclasses import dataclass, field
 from typing import Any
@@ -30,9 +33,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ._messages import (GLM_FIT_OPTIONS, check_columns, check_keywords, check_percentiles,
+                        explain_formula_error)
 from ._rcompat import quantile7
 from .attribution import MMTResult, attr_table, mmt as _mmt
-from .core import CrossBasis, crossbasis, onebasis
+from .core import CrossBasis, _check_spec, crossbasis, onebasis
 from .model import design_matrix, extract_coef_vcov, fit_glm, get_link
 from .predict import CrossPred, CrossReduce, crosspred, crossreduce
 
@@ -42,19 +47,60 @@ __all__ = ["dlnm", "DLNM", "percentile_knots", "percentile_of"]
 # ----------------------------------------------------------------------------
 def percentile_knots(x, percentiles=(10, 75, 90)) -> np.ndarray:
     """Knots at the given percentiles of ``x`` (R's ``quantile(type=7)``,
-    NaN ignored), the usual placement for the exposure-response basis."""
+    NaN ignored), the usual placement for the exposure-response basis.
+
+    Parameters
+    ----------
+    x : array_like
+        The exposure.
+    percentiles : sequence of float
+        Percentiles from 0 to 100.
+
+    Returns
+    -------
+    ndarray
+        Knots, in the units of ``x``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> dl.percentile_knots(df.temp, [10, 75, 90]).round(1).tolist()
+    [-3.9, 19.4, 23.9]
+    """
+    check_percentiles(percentiles)
     return quantile7(np.asarray(x, dtype=float), np.asarray(percentiles, dtype=float) / 100)
 
 
 def percentile_of(x, values) -> np.ndarray:
-    """Empirical percentile (0-100) of each of ``values`` within ``x``."""
+    """Empirical percentile (0-100) of each of ``values`` within ``x``.
+
+    Parameters
+    ----------
+    x : array_like
+        The exposure.
+    values : float or array_like
+        Values to place in the distribution of ``x``.
+
+    Returns
+    -------
+    ndarray
+        Percentiles from 0 to 100.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> dl.percentile_of(df.temp, [30]).round(1).tolist()
+    [99.6]
+    """
     xx = np.asarray(x, dtype=float)
     xx = np.sort(xx[~np.isnan(xx)])
     v = np.atleast_1d(np.asarray(values, dtype=float))
     return 100 * np.searchsorted(xx, v, side="right") / xx.size
 
 
-def _time_index(values) -> np.ndarray:
+def _time_index(values, name: str = "time") -> np.ndarray:
     """Days as a float array, whatever the column holds.
 
     ``time=`` is documented as a day index, but a date column is the obvious
@@ -65,6 +111,24 @@ def _time_index(values) -> np.ndarray:
     observation, which is what the rest of the function assumes.
     """
     arr = np.asarray(values)
+    text = [v for v in arr.ravel() if isinstance(v, str)] if arr.dtype.kind in "OUST" else []
+    if text:
+        # 03/04/2015 is March or April depending on who wrote it, and pandas
+        # guesses from the first row and turns what does not fit into NaT
+        # (a year in front, as in 2015-04-03 12:00, settles the order)
+        unclear = [v for v in text
+                   if (not re.match(r"\s*\d{4}[/.\- ]", v)
+                       and re.search(r"(?<!\d)\d{1,2}[/.\- ]\d{1,2}[/.\- ]\d", v))
+                   or re.fullmatch(r"\s*\d{6}\s*", v)]
+        given = pd.Series([None if isinstance(v, str) and not v.strip() else v for v in arr], dtype=object)
+        dates = pd.to_datetime(given, errors="coerce") if not unclear else None
+        if dates is not None:
+            unclear = [v for v in given[dates.isna() & given.notna()]]
+        if unclear:
+            raise ValueError(f"time={name!r} holds text, and {unclear[0]!r} is not a clear date. Convert the "
+                             f"column first and give its format, for example df[{name!r}] = "
+                             f"pd.to_datetime(df[{name!r}], format=\"%d/%m/%Y\")")
+        arr = dates.to_numpy()
     if np.issubdtype(arr.dtype, np.datetime64):
         days = (arr - np.nanmin(arr)) / np.timedelta64(1, "D")
         return np.asarray(days, dtype=float)
@@ -103,6 +167,26 @@ class DLNM:
         Exposure and outcome series in data order.
     formula : str
         The formula that was fitted.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> fit.mmt(seed=1)
+    MMTResult(mmt=23.90, 95% CI (22.60, 28.60), percentile=90.6)
+    >>> fit.rr_at([1, 99]).round(3)
+       percentile    temp     rr    low   high
+    0         1.0 -15.000  1.267  1.182  1.357
+    1        99.0  28.611  1.039  0.976  1.107
+    >>> fit.attributable(seed=1)[["component", "af"]].round(4).head(3)
+      component      af
+    0     total  0.0819
+    1      cold  0.0802
+    2      heat  0.0017
+    >>> fit.predict(at=[30]).overall().round(3)
+        var    fit    low   high
+    0  30.0  1.063  0.969  1.165
     """
 
     cb: CrossBasis
@@ -121,6 +205,7 @@ class DLNM:
     # --- basics ---------------------------------------------------------------
     @property
     def lag(self) -> tuple:
+        """First and last lag."""
         return tuple(int(v) for v in self.cb.lag)
 
     @property
@@ -135,6 +220,7 @@ class DLNM:
 
     def quantile(self, percentiles) -> np.ndarray:
         """Exposure values at the given percentiles (0-100)."""
+        check_percentiles(percentiles, stacklevel=4)
         return quantile7(self.x, np.atleast_1d(np.asarray(percentiles, dtype=float)) / 100)
 
     def percentile(self, values) -> np.ndarray:
@@ -198,7 +284,11 @@ class DLNM:
         for a logit link it is an odds ratio, as R's ``allRRfit`` is, and
         :meth:`summary` labels it OR).
         For any other link (a Gaussian model, say) it is ``effect``, on the
-        scale of the linear predictor, since a ratio has no meaning there."""
+        scale of the linear predictor, since a ratio has no meaning there.
+
+        Percentiles run from 0 to 100. Returns a DataFrame with columns
+        ``percentile``, the exposure under its own name, the effect, ``low``
+        and ``high``."""
         pct = np.atleast_1d(np.asarray(percentiles, dtype=float))
         at = self.quantile(pct)
         p = self.predict(at=at, cen=cen, ci_level=ci_level)
@@ -215,12 +305,20 @@ class DLNM:
                      ci_level: float = 0.95, nsim: int = 5000, seed=None) -> pd.DataFrame:
         """Attributable numbers and fractions for total, cold and heat, and
         their extreme and moderate parts (:func:`dlnmpy.attr_table`), with
-        ``cen`` (default the MMT) as the counterfactual."""
+        ``cen`` (default the MMT) as the counterfactual. Cold is everything
+        below ``cen`` and heat everything above it. With a ``cen`` that is not
+        the MMT, a side where the risk falls below that at ``cen`` has a
+        negative fraction, which is a valid result.
+
+        Returns a DataFrame with one row per component and columns
+        ``component``, ``range``, ``an``, ``an_low``, ``an_high``, ``af``,
+        ``af_low`` and ``af_high``. ``af`` is a proportion (0.08 is 8%)."""
         return attr_table(self.x, self.cb, self.y, self.model, cen=self._cen(cen), dir=dir,
                           extreme_percentiles=extreme_percentiles, ci_level=ci_level, nsim=nsim,
                           seed=seed, name=self.name, group=self.group)
 
     def qaic(self) -> float:
+        """Quasi-AIC of the model (:func:`dlnmpy.qaic`). Lower is better."""
         from .uncertainty import qaic
         return qaic(self.model)
 
@@ -229,7 +327,8 @@ class DLNM:
                xlab=None, ylab="RR", title=None, ax=None, **kwargs):
         """The overall cumulative exposure-response curve with the MMT, a
         percentile axis and the exposure distribution (see
-        :func:`dlnmpy.plot.plot_overall_risk`)."""
+        :func:`dlnmpy.plot.plot_overall_risk`). With ``cen``, the dashed line and
+        the split between cold and heat are at that value."""
         from .plot import plot_overall_risk
         pred = self.predict(cen=cen, by=by)  # computes the MMT on first use
         m = self._mmt if cen is None else None
@@ -241,6 +340,7 @@ class DLNM:
         return self.predict(cen=cen, by=by).plot(ptype, **kwargs)
 
     def summary_figure(self, cen=None, by=None, **kwargs):
+        """The four-panel figure (:func:`dlnmpy.plot.summary_figure`)."""
         from .plot import summary_figure
         kwargs.setdefault("xlab", self.exposure)
         return summary_figure(self.predict(cen=cen, by=by), **kwargs)
@@ -279,6 +379,13 @@ class DLNM:
 
 
 # ----------------------------------------------------------------------------
+def _term(name: str) -> str:
+    """A column name as a formula term, quoted when it is not a plain name
+    (``"deaths (all)"`` or ``"tmean.c"``)."""
+    name = str(name)
+    return name if name.isidentifier() and not keyword.iskeyword(name) else f"Q({name!r})"
+
+
 def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, arglag=None,
          time=None, df_per_year: float = 7, dow=None, controls=(), family: str = "quasipoisson",
          offset=None, group=None, penalised: bool | None = None, method: str = "reml",
@@ -292,19 +399,27 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
     outcome, exposure : str
         Column names of the outcome counts and the exposure.
     lag : int or (int, int)
+        Maximum lag in rows (days), or first and last lag. 21 is common when
+        cold matters, 3 to 10 for heat alone.
     argvar, arglag : dict
         Basis specifications as for :func:`dlnmpy.crossbasis`. Defaults: a
         natural cubic spline with knots at the 10th, 75th and 90th percentiles
         of the exposure; a natural cubic spline of the lags with knots
-        equally spaced on the log scale (``logknots(lag, 3)``), or a single
-        stratum for ``lag <= 1``.
+        equally spaced on the log scale (``logknots(lag, 3)``, with fewer
+        knots when there are only three or four lags), or a single stratum
+        for ``lag <= 1``.
     time : str, optional
-        Column with the time index (days). A natural cubic spline with
-        ``df_per_year`` df per year is added to control for season and trend.
+        Column with the day number or the date. A natural cubic spline of it is
+        added to control for season and trend. Without ``time`` there is no such
+        control, and a temperature effect is confounded by season.
+    df_per_year : float
+        Degrees of freedom of that spline per year. 7 or 8 is usual for daily
+        mortality. The spline gets ``df_per_year * days / 365.25`` df, rounded,
+        with the days counted from the first to the last.
     dow : str, optional
         Column with the day of the week, added as a factor.
     controls : sequence of str
-        Extra formula terms on columns of ``data`` (``"C(holiday)"``, ``"pm10"``).
+        Column names or formula terms to adjust for (``"pm10"``, ``"C(holiday)"``).
     family : str
         ``"quasipoisson"`` (default), ``"poisson"``, ``"gaussian"``, ``"binomial"``.
     offset : str, optional
@@ -323,13 +438,59 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
         Fit by penalised likelihood with REML/ML smoothing
         (:func:`dlnmpy.fit_pgam`). Defaults to True when either basis is
         ``ps`` or ``cr``.
+    method : {"reml", "ml"}
+        Smoothing criterion of a penalised fit.
     name : str
         Prefix of the cross-basis columns in the design.
     **fit_kwargs
         Passed to :func:`dlnmpy.fit_glm` (or ``fit_pgam``).
+
+    Returns
+    -------
+    DLNM
+        The fitted model with its data. ``mmt()``, ``rr_at()``,
+        ``attributable()``, ``figure()``, ``predict()`` and ``reduce()`` take it
+        from there.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> print(fit.summary())
+    DLNM: death ~ temp, lag 0-21, quasipoisson
+    observations: 5114 (fitted: 5093)   cross-basis df: 4 x 5
+    minimum-risk temp: 23.9 (95% CI 22.5 to 28.6), percentile 90.6 (2000 draws, seed 0)
+    RR at 1st percentile (-15.0): 1.267 (1.182, 1.357)
+    RR at 99th percentile (28.6): 1.039 (0.976, 1.107)
+    QAIC: 39664.5
+
+    Your own knots, a control for humidity, and one row per day with a date
+    column:
+
+    >>> fit = dl.dlnm(df, "death", "temp", lag=14,
+    ...               argvar={"fun": "ns", "knots": dl.percentile_knots(df.temp, [10, 75, 90])},
+    ...               arglag={"fun": "ns", "knots": dl.logknots(14, 2)},
+    ...               time="date", df_per_year=8, dow="dow", controls=["rhum"])
+    >>> fit.cb.df
+    (4, 4)
     """
     from .knots import logknots
     from .lag import mklag
+
+    if not isinstance(data, pd.DataFrame):
+        raise TypeError(f"'data' must be a pandas DataFrame, got {type(data).__name__}")
+    named = {"outcome": outcome, "exposure": exposure, "time": time, "dow": dow,
+             "offset": offset, "group": group}
+    check_columns(data, **named)
+    controls = [] if controls is None else [controls] if isinstance(controls, str) else list(controls)
+    for c in controls:                      # anything that is not a plain name is a formula term
+        if str(c).isidentifier():
+            check_columns(data, controls=c)
+    if str(fit_kwargs.get("method", "IRLS")).upper() == "IRLS":
+        options = (GLM_FIT_OPTIONS | {"var_weights", "freq_weights", "drop_aliased"}
+                   | {"weights", "sp", "exog_names", "penalty_names"})
+        check_keywords(fit_kwargs, options, [*inspect.signature(dlnm).parameters, *options], "dlnm()")
 
     if not data.index.is_unique:
         # the design is joined to the data on the index; a repeated index
@@ -339,18 +500,28 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
     x = np.asarray(data[exposure], dtype=float)
     y = np.asarray(data[outcome], dtype=float)
     lag_ = mklag(lag)
+    _check_spec("argvar", argvar)
+    _check_spec("arglag", arglag)
     if argvar is None:
         argvar = {"fun": "ns", "knots": percentile_knots(x, (10, 75, 90))}
     if arglag is None:
-        arglag = {"fun": "ns", "knots": logknots(lag_, 3)} if lag_[1] - lag_[0] > 1 else {}
-    cb = crossbasis(data[exposure], lag=lag_, argvar=dict(argvar), arglag=dict(arglag),
+        # a natural spline with k knots and an intercept has k + 2 columns, and
+        # there are only as many lags as nlag: with three knots on three or
+        # four lags the cross-basis is collinear and nothing can be predicted
+        # from it. (A penalised fit copes, and keeps the three knots.)
+        nlag = int(lag_[1] - lag_[0]) + 1
+        smooth = penalised or (penalised is None and argvar.get("fun") in ("ps", "cr"))
+        nk = 3 if smooth else min(3, nlag - 2)
+        arglag = {"fun": "ns", "knots": logknots(lag_, nk)} if nlag > 2 else {}
+    cb = crossbasis(data[exposure], lag=lag_, argvar=argvar, arglag=arglag,
                     group=None if group is None else data[group])
 
     terms = [(name, cb)]
     rhs = []
     glab = None if group is None else np.asarray(data[group])
     if time is not None:
-        t = _time_index(data[time])
+        ns_time = "ns_" + re.sub(r"\W", "_", str(time))
+        t = _time_index(data[time], time)
         # lags are taken by row, as R's crossbasis does: the rows of each
         # series must be consecutive, equally spaced time points
         for g in ([None] if glab is None else pd.unique(glab)):
@@ -362,35 +533,43 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
                               "so gaps or unsorted rows make them span the wrong days", UserWarning, stacklevel=2)
                 break
         if glab is None:
-            terms.append((f"ns_{time}", _season_spline(t, df_per_year, time)))
+            terms.append((ns_time, _season_spline(t, df_per_year, time)))
         else:
             # one seasonal spline per group: block-diagonal design so that
             # each series gets its own trend and seasonality
             for k, g in enumerate(pd.unique(glab)):
                 m = glab == g
-                sub = _season_spline(t[m], df_per_year, time).to_dataframe(f"ns_{time}_g{k}")
+                sub = _season_spline(t[m], df_per_year, time).to_dataframe(f"{ns_time}_g{k}")
                 block = pd.DataFrame(0.0, index=data.index, columns=sub.columns)
                 block.loc[m, :] = sub.to_numpy()
                 terms.append(block)
     if glab is not None:
-        rhs.append(f"C({group})")
+        rhs.append(f"C({_term(group)})")
     if dow is not None:
-        rhs.append(f"C({dow})")
-    rhs.extend(controls)
+        rhs.append(f"C({_term(dow)})")
+    rhs.extend(_term(c) if c in data.columns else c for c in controls)
     X = design_matrix(data, *terms, intercept=False)
     frame = data.join(X)
-    formula = f"{outcome} ~ " + " + ".join(list(X.columns) + rhs)
+    formula = f"{_term(outcome)} ~ " + " + ".join(list(X.columns) + rhs)
     if offset is not None:
         fit_kwargs["offset"] = np.asarray(data[offset], dtype=float)
 
     funs = (cb.argvar.get("fun"), cb.arglag.get("fun"))
     if penalised is None:
         penalised = any(f in ("ps", "cr") for f in funs)
-    if penalised:
-        from .penalized import fit_pgam
-        from .penalty import cbpen
-        model = fit_pgam(formula, frame, {name: cbpen(cb)}, family=family, method=method, **fit_kwargs)
-    else:
-        model = fit_glm(formula, frame, family=family, **fit_kwargs)
+    for k in () if penalised else ("sp", "weights"):
+        if k in fit_kwargs:
+            hint = "use var_weights or freq_weights" if k == "weights" else "pass penalised=True or a ps or cr basis"
+            raise TypeError(f"dlnm() takes {k!r} only for a penalised fit: {hint}")
+    try:
+        if penalised:
+            from .penalized import fit_pgam
+            from .penalty import cbpen
+            model = fit_pgam(formula, frame, {name: cbpen(cb)}, family=family, method=method, **fit_kwargs)
+        else:
+            model = fit_glm(formula, frame, family=family, **fit_kwargs)
+    except Exception as e:
+        explain_formula_error(e, controls, data.columns)
+        raise
     return DLNM(cb=cb, model=model, x=x, y=y, formula=formula, name=name, exposure=exposure,
                 outcome=outcome, family=family, data=data, group=glab)

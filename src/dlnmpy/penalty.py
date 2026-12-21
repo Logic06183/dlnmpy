@@ -33,7 +33,31 @@ def _rescale(X: np.ndarray) -> np.ndarray:
 
 
 def cbpen(cb, sp=-1, add_slag=None) -> dict:
-    """Penalty matrices for a cross-basis with penalised bases."""
+    """Penalty matrices for a cross-basis with penalised bases.
+
+    Parameters
+    ----------
+    cb : CrossBasis or OneBasis
+        Built with ``ps`` or ``cr`` in at least one dimension.
+    sp : float or array_like
+        Smoothing parameters to store. -1 means they are to be estimated.
+    add_slag : array_like or list, optional
+        Extra penalties on the lag dimension, as vectors (diagonals) or matrices.
+
+    Returns
+    -------
+    dict
+        The penalty matrices (``Svar``, ``Slag``, ...), ``rank`` and ``sp``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps().iloc[:1500]
+    >>> cb = dl.crossbasis(df.temp, lag=10, argvar={"fun": "cr", "df": 6}, arglag={"fun": "ps", "df": 5})
+    >>> pen = dl.cbpen(cb)
+    >>> pen["Svar"].shape, pen["rank"]
+    ((30, 30), {'Svar': 25, 'Slag': 18})
+    """
     if isinstance(cb, OneBasis):
         df = (cb.ncol, 1)
         argvar = {"fun": cb.fun, **cb.attrs}

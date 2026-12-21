@@ -1,8 +1,14 @@
+---
+description: Distributed lag non-linear models (DLNMs) in Python, checked against R's dlnm
+---
+
 # dlnmpy
 
 Distributed lag non-linear models (DLNMs) in Python.
 
 dlnmpy is a port of the R package [`dlnm`](https://github.com/gasparrini/dlnm) by Antonio Gasparrini and Ben Armstrong. It is checked number for number against R, and it adds the parts of a temperature-mortality analysis that R leaves to separate scripts: the minimum mortality temperature, attributable fractions, two-stage designs and the figures.
+
+It suits time series of daily counts, case-crossover and matched case-control designs, cohorts with exposure histories, and studies of several places pooled by meta-analysis, for temperature, air pollution or any other exposure with delayed effects.
 
 ```bash
 pip install "dlnmpy[models,plot]"
@@ -13,6 +19,14 @@ pip install "dlnmpy[models,plot]"
 -   **[Quickstart](quickstart.md)**
 
     Install, load the Chicago data and get a heat-mortality curve on screen in a few lines.
+
+-   **[Your own data](your-data.md)**
+
+    What the table should look like, and the choices to make.
+
+-   **[Recipes](recipes.md)**
+
+    Heat only, several cities, case-crossover, gridded exposures.
 
 -   **[Coming from R](coming-from-r.md)**
 
@@ -43,26 +57,19 @@ The full table, including the penalised models and the six published reproductio
 
 ## How to cite
 
-The software paper, with Geir Kjetil Sandve, is published in the Journal of Reproducible Statistics:
+The software paper, with Geir Kjetil Sandve, is in the Journal of Reproducible Statistics:
 
-> Parker C, Sandve GK. dlnmpy: distributed lag non-linear models in Python, checked against R and against the authors' published code. *Journal of Reproducible Statistics* 2026;1:21. doi:10.68365/jrepstat.2026.21
+> Parker C, Sandve GK. dlnmpy: distributed lag non-linear models in Python, checked against R and against the authors' published code. *Journal of Reproducible Statistics* 2026;1:21. doi:[10.68365/jrepstat.2026.21](https://doi.org/10.68365/jrepstat.2026.21)
 
 [Read the article](https://jrepstat.fairpressjournals.com/articles/dlnmpy-distributed-lag-non-linear-models-in-python-checked-against-r-and-against-the-authors-published-code/){ .md-button }
 
-```bibtex
-@article{parker2026dlnmpy,
-  author  = {Parker, Craig and Sandve, Geir Kjetil},
-  title   = {dlnmpy: distributed lag non-linear models in {Python}, checked against {R}
-             and against the authors' published code},
-  journal = {Journal of Reproducible Statistics},
-  volume  = {1},
-  pages   = {21},
-  year    = {2026},
-  doi     = {10.68365/jrepstat.2026.21}
-}
-```
+Please also cite the methods papers for the models you use. [How to cite](references.md) has the BibTeX and the full list.
 
-To pin the exact release you ran, the software itself has a Zenodo DOI, [10.5281/zenodo.22876735](https://doi.org/10.5281/zenodo.22876735), which always resolves to the latest version. Please also cite the methods papers for the models you use (Gasparrini, Armstrong and Kenward 2010; Gasparrini 2011, 2014; and Gasparrini and Leone 2014 for attributable risk). The full list is in the [README](https://github.com/Logic06183/dlnmpy#references).
+## Using it with an AI assistant
+
+Give the assistant [llms-full.txt](https://logic06183.github.io/dlnmpy/llms-full.txt), which has the guides and the whole API reference in one Markdown file. [llms.txt](https://logic06183.github.io/dlnmpy/llms.txt) is the short index, and every page is also available as Markdown: `quickstart.md` in place of `quickstart/`.
+
+An assistant can write a model that runs and is still wrong. [Reading the results](reading-results.md) lists what to check.
 
 ## About
 

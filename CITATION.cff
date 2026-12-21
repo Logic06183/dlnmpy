@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use dlnmpy, please cite it as below, together with the methods papers listed in the README."
+message: "If you use dlnmpy, please cite it as below, together with the methods papers listed at https://logic06183.github.io/dlnmpy/references/."
 title: "dlnmpy: distributed lag non-linear models in Python"
 type: software
 version: 0.8.6
@@ -19,6 +19,21 @@ keywords:
   - time series
   - temperature
   - attributable risk
+preferred-citation:
+  type: article
+  title: "dlnmpy: distributed lag non-linear models in Python, checked against R and against the authors' published code"
+  authors:
+    - family-names: Parker
+      given-names: Craig
+      orcid: "https://orcid.org/0000-0003-2517-929X"
+    - family-names: Sandve
+      given-names: Geir Kjetil
+      orcid: "https://orcid.org/0000-0002-4959-1409"
+  journal: "Journal of Reproducible Statistics"
+  year: 2026
+  volume: 1
+  start: 21
+  doi: "10.68365/jrepstat.2026.21"
 references:
   - type: article
     title: "Distributed lag non-linear models"

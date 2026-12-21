@@ -1,3 +1,7 @@
+---
+description: Every R function and argument with its Python equivalent, and where behaviour differs
+---
+
 # From R `dlnm` to `dlnmpy`
 
 The public API mirrors the R package so that existing R analyses translate almost line by line. This page lists the mapping and the places where the two differ.

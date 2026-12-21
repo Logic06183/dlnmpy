@@ -35,6 +35,10 @@ dev = ["pytest>=7", "statsmodels>=0.13", "matplotlib>=3.6", "mixmetapy>=0.1.0", 
 [project.urls]
 Homepage = "https://github.com/Logic06183/dlnmpy"
 Documentation = "https://logic06183.github.io/dlnmpy/"
+Paper = "https://doi.org/10.68365/jrepstat.2026.21"
+Changelog = "https://github.com/Logic06183/dlnmpy/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Logic06183/dlnmpy/issues"
+"For language models" = "https://logic06183.github.io/dlnmpy/llms-full.txt"
 "R package" = "https://github.com/gasparrini/dlnm"
 
 [tool.setuptools.packages.find]

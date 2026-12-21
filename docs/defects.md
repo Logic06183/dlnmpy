@@ -1,3 +1,7 @@
+---
+description: Every defect found in dlnmpy, with the release that fixed it
+---
+
 # Defect ledger, 0.1.0 to 0.8.6
 
 This ledger is built from `CHANGELOG.md` (0.1.0 to 0.8.4), with each entry checked against `git log -p` (tags v0.7.0 to v0.8.3, and the untagged commits before them) and the `tests/` directory. It is current as of 13 October 2026 and was updated on 19 October 2026.
@@ -67,6 +71,16 @@ Regression test names a test in `tests/` that targets the behaviour. "none found
 | D49 | 0.8.5 | `penalized.fit_pglm` (scale) | Rows with zero prior weight counted in the REML starting scale and the Fletcher scale, and in its correction, so the scale and SEs were too small (about 14% with a quarter of rows at weight zero) | yes | statistical review for the manuscript | layer | `test_fixes_0_8_5.py::test_fit_pgam_scale_does_not_count_rows_with_zero_prior_weight` | Same error as D45, in the penalised fitter. |
 | D50 | 0.8.5 | `workflow.dlnm` (design join) | A repeated data-frame index (stacked per-location frames) joined every row sharing a label: three times the rows, SEs 1.24 times too small, RR 1.77 instead of 2.05 | yes | statistical review for the manuscript | layer | `test_fixes_0_8_5.py::test_dlnm_with_a_repeated_index_fits_each_row_once` | `design_matrix` now also warns about the same trap in user code. |
 | D51 | 0.8.6 | `penalized.fit_pglm(sp=)`, `fit_pgam(sp=)` | With the smoothing parameters given, `converged` was set to True without checking the inner penalised IRLS, which stops silently after 100 iterations, or the search for the scale. The search path did not check the inner fit at the selected sp either | yes | software review of the manuscript (JRepStat submission 466) | layer | `test_fixes_0_8_6.py::test_sp_path_reports_an_inner_fit_that_ran_out_of_iterations`, `::test_search_path_also_checks_the_inner_fit_at_the_selected_sp` | No affected fit was seen in the reproductions: the London models of Gasparrini et al. 2017 converge in the inner loop. Same family as D32 and D36. |
+
+## Found since 0.8.6
+
+Fixed on `main` and not yet in a release. They are listed apart so that the counts below stay those of the published paper. All three are in the `dlnm()` layer, were found by using the package as a newcomer would (21 December 2026), and are tested in `tests/test_messages.py`.
+
+| Where | Defect | Silent? |
+|---|---|---|
+| `workflow.dlnm`, `model.fit_glm` (keywords) | Keywords that statsmodels does not know were discarded, so `penalized=True` or `weights=` had no effect | yes |
+| `workflow.dlnm` (default `arglag`) | For three or four lags (0-2, 0-3) the default lag basis had more columns than lags. Some were dropped as collinear, and `mmt()`, `rr_at()` and `figure()` failed | no |
+| `workflow.dlnm` (`time=` as text) | Dates written as text were parsed by guessing. Dates such as 31/12/2015 could come out wrong or missing, with only the warning about unequal spacing | no |
 
 ## Summary
 

@@ -23,17 +23,60 @@ def _read(name: str) -> pd.DataFrame:
 
 
 def chicago_nmmaps() -> pd.DataFrame:
-    """Chicago NMMAPS daily time series (5114 days)."""
+    """Chicago NMMAPS daily time series (5114 days).
+
+    Returns
+    -------
+    DataFrame
+        ``date``, ``time`` (day number), ``year``, ``month``, ``doy``, ``dow``,
+        ``death``, ``cvd``, ``resp``, ``temp`` and ``dptp`` (°C), ``rhum``,
+        ``pm10`` and ``o3``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.datasets.chicago_nmmaps()[["date", "death", "temp"]].head(2)
+            date  death      temp
+    0 1987-01-01    130 -0.277778
+    1 1987-01-02    150  0.555556
+    """
     df = _read("chicagoNMMAPS.csv")
     df["date"] = pd.to_datetime(df["date"])
     return df
 
 
 def drug() -> pd.DataFrame:
+    """Simulated trial with drug doses that change from week to week.
+
+    Returns
+    -------
+    DataFrame
+        ``id``, ``out`` (the outcome), ``sex`` and the daily dose in each week.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.datasets.drug().columns.tolist()
+    ['id', 'out', 'sex', 'day1.7', 'day8.14', 'day15.21', 'day22.28']
+    """
     return _read("drug.csv")
 
 
 def nested() -> pd.DataFrame:
+    """Simulated nested case-control study with occupational exposure histories.
+
+    Returns
+    -------
+    DataFrame
+        ``id``, ``case``, ``age``, ``riskset`` and the exposure in each 5-year age
+        period.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.datasets.nested().shape
+    (600, 14)
+    """
     return _read("nested.csv")
 
 
@@ -46,6 +89,24 @@ def simulate_cities(n_cities: int = 12, n_days: int = 2000, seed: int = 1, cen: 
     decaying weights; ``slope`` varies with each city's mean temperature so
     that a meta-regression on mean temperature explains the heterogeneity.
     Returns a DataFrame with columns ``city``, ``time``, ``tmean``, ``y``.
+
+    Parameters
+    ----------
+    n_cities, n_days : int
+    seed : int
+    cen : float
+        Temperature of minimum risk.
+
+    Returns
+    -------
+    DataFrame
+        One row per city and day.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.datasets.simulate_cities(n_cities=2, n_days=100).groupby("city").size().tolist()
+    [100, 100]
     """
     import numpy as np
     rng = np.random.default_rng(seed)

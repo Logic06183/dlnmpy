@@ -142,6 +142,25 @@ def pretty(x, n: float = 5, min_n=None, shrink_sml: float = 0.75,
     Computes a sequence of about ``n + 1`` equally spaced "round" values
     covering the range of ``x``. Non-integer ``n`` is truncated, as R's
     ``asInteger`` does. ``min_n`` defaults to ``n %/% 3``.
+
+    Parameters
+    ----------
+    x : array_like
+    n : float
+        Roughly how many intervals.
+    min_n, shrink_sml, high_u_bias, u5_bias, eps_correct, f_min
+        As in R, seldom needed.
+
+    Returns
+    -------
+    ndarray
+        The values.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.pretty([0, 23]).tolist()
+    [0.0, 5.0, 10.0, 15.0, 20.0, 25.0]
     """
     x = np.asarray(x, dtype=float).ravel()
     x = x[np.isfinite(x)]
@@ -165,7 +184,26 @@ def pretty(x, n: float = 5, min_n=None, shrink_sml: float = 0.75,
 
 
 def quantile7(x, probs) -> np.ndarray:
-    """R's default ``quantile(x, probs, type=7)``, ignoring NaN."""
+    """R's default ``quantile(x, probs, type=7)``, ignoring NaN.
+
+    Parameters
+    ----------
+    x : array_like
+    probs : array_like
+        Probabilities from 0 to 1. (The percentile arguments elsewhere in dlnmpy
+        run from 0 to 100.)
+
+    Returns
+    -------
+    ndarray
+        The quantiles.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.quantile7([1, 2, 3, 4], [0.5]).tolist()
+    [2.5]
+    """
     x = np.asarray(x, dtype=float).ravel()
     x = np.sort(x[~np.isnan(x)])
     probs = np.atleast_1d(np.asarray(probs, dtype=float))

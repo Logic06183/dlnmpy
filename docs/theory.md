@@ -1,3 +1,7 @@
+---
+description: The mathematics of DLNMs written as a language-neutral specification
+---
+
 # Distributed lag non-linear models: a language-neutral specification
 
 This document states what the software computes, precisely enough that an implementation in any language can be written from it and checked against the fixtures in `tests/fixtures/`. Notation follows Gasparrini, Armstrong & Kenward (2010) and Gasparrini (2014), with the column ordering used by the R package since version 2.2.4.

@@ -38,6 +38,8 @@ import pandas as pd
 from scipy import optimize
 from scipy.special import gammaln
 
+from ._messages import need_statsmodels, unknown_family
+
 __all__ = ["fit_pglm", "fit_pgam", "PenalizedGLMResults"]
 
 
@@ -53,7 +55,7 @@ class _Family:
         elif name in ("binomial", "quasibinomial"):
             self.link, self.scale_known = "logit", name == "binomial"
         else:
-            raise ValueError(f"unknown family '{name}'")
+            raise unknown_family(name)
 
     def linkinv(self, eta):
         if self.link == "log":
@@ -112,7 +114,18 @@ class _Family:
 # ----------------------------------------------------------------------------
 @dataclass
 class PenalizedGLMResults:
-    """Result of :func:`fit_pglm` / :func:`fit_pgam`."""
+    """Result of :func:`fit_pglm` / :func:`fit_pgam`.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps().iloc[:1500]
+    >>> cb = dl.crossbasis(df.temp, lag=10, argvar={"fun": "cr", "df": 6}, arglag={"fun": "ps", "df": 5})
+    >>> X = dl.design_matrix(df, ("cb", cb), intercept=False)
+    >>> fit = dl.fit_pgam("death ~ " + " + ".join(X.columns), df.join(X), {"cb": dl.cbpen(cb)}, sp=[10, 10])
+    >>> fit.sp.tolist(), fit.convergence
+    ([10.000000000000002, 10.000000000000002], 'fixed sp')
+    """
 
     params: pd.Series
     vcov: np.ndarray
@@ -140,14 +153,17 @@ class PenalizedGLMResults:
     convergence: str = ""
 
     def cov_params(self) -> pd.DataFrame:
+        """Covariance matrix of the coefficients."""
         return pd.DataFrame(self.vcov, index=self.params.index, columns=self.params.index)
 
     @property
     def bse(self) -> pd.Series:
+        """Standard errors of the coefficients."""
         return pd.Series(np.sqrt(np.diag(self.vcov)), index=self.params.index)
 
     @property
     def edf_total(self) -> float:
+        """Total effective degrees of freedom."""
         return float(np.sum(self.edf))
 
     @property
@@ -163,6 +179,7 @@ class PenalizedGLMResults:
         return float(np.sum(self.edf[idx]))
 
     def summary(self) -> str:
+        """Smoothing parameters, scale and convergence, as text to print."""
         lines = [f"Penalised GLM ({self.family}, {self.link} link), smoothing by {self.method.upper()}",
                  f"observations: {self.nobs}   coefficients: {self.params.size}   total edf: {self.edf_total:.2f}",
                  "smoothing parameters: " + ", ".join(f"{n}={s:.4g}" for n, s in zip(self.penalty_names, self.sp)),
@@ -301,6 +318,16 @@ def fit_pglm(y, X, penalties, family: str = "poisson", method: str = "reml", sp=
     maxiter : int
         Iteration limit of the BFGS stage of the smoothing-parameter search.
         The Nelder-Mead stage that follows is limited to 2000 iterations.
+    offset : array_like, optional
+        One value per row.
+    weights : array_like, optional
+        Prior weights.
+    exog_names, penalty_names : list of str, optional
+        Names for the coefficients and the penalties.
+
+    Returns
+    -------
+    PenalizedGLMResults
 
     Notes
     -----
@@ -312,6 +339,20 @@ def fit_pglm(y, X, penalties, family: str = "poisson", method: str = "reml", sp=
     smoothing parameters with almost the same score. ``res.convergence``
     says whether the search met its own stopping rule or was accepted on a
     gradient check.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import dlnmpy as dl
+    >>> x = np.linspace(0, 1, 200)
+    >>> y = np.random.default_rng(1).poisson(np.exp(1 + np.sin(6 * x)))
+    >>> B = dl.onebasis(x, "ps", df=10)
+    >>> X = np.column_stack([np.ones(200), B])
+    >>> S = np.zeros((11, 11))
+    >>> S[1:, 1:] = B.attrs["S"]                 # the intercept is not penalised
+    >>> fit = dl.fit_pglm(y, X, [S], family="poisson")
+    >>> fit.converged, fit.edf_total < 11
+    (True, True)
     """
     if isinstance(X, pd.DataFrame):
         exog_names = list(X.columns) if exog_names is None else exog_names
@@ -506,7 +547,40 @@ def fit_pgam(formula: str, data, penalties: dict, family: str = "quasipoisson",
     ``CrossBasis.to_dataframe``) to the output of :func:`dlnmpy.cbpen` or to a
     list of penalty matrices for those columns. Rows with missing values are
     dropped, as R does.
+
+    Parameters
+    ----------
+    formula : str
+    data : DataFrame
+    penalties : dict
+        Name of a basis in the design to its penalties, ``{"cb": cbpen(cb)}``.
+    family : str
+        As in :func:`dlnmpy.fit_glm`.
+    method : {"reml", "ml"}
+        Criterion for the smoothing parameters.
+    sp : array_like, optional
+        Fixed smoothing parameters.
+    **kwargs
+        ``offset``, ``weights`` or ``maxiter``, for :func:`fit_pglm`.
+
+    Returns
+    -------
+    PenalizedGLMResults
+        Works with :func:`dlnmpy.crosspred` like any other model. Check
+        ``converged``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps().iloc[:1500]
+    >>> cb = dl.crossbasis(df.temp, lag=10, argvar={"fun": "cr", "df": 6}, arglag={"fun": "ps", "df": 5})
+    >>> X = dl.design_matrix(df, ("cb", cb), ("season", dl.onebasis(df.time, "ns", df=28)), intercept=False)
+    >>> fit = dl.fit_pgam("death ~ " + " + ".join(X.columns), df.join(X), {"cb": dl.cbpen(cb)})
+    >>> fit.converged, fit.edf_by("cb") < cb.ncol
+    (True, True)
+    >>> pred = dl.crosspred(cb, fit, cen=21, name="cb")
     """
+    need_statsmodels()
     import statsmodels.formula.api as smf
     import statsmodels.api as sm
 
