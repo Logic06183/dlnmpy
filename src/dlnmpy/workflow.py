@@ -115,9 +115,12 @@ def _time_index(values, name: str = "time") -> np.ndarray:
     if text:
         # 03/04/2015 is March or April depending on who wrote it, and pandas
         # guesses from the first row and turns what does not fit into NaT
-        unclear = [v for v in text if re.search(r"(?<!\d)\d{1,2}[/.\- ]\d{1,2}[/.\- ]\d", v)
+        # (a year in front, as in 2015-04-03 12:00, settles the order)
+        unclear = [v for v in text
+                   if (not re.match(r"\s*\d{4}[/.\- ]", v)
+                       and re.search(r"(?<!\d)\d{1,2}[/.\- ]\d{1,2}[/.\- ]\d", v))
                    or re.fullmatch(r"\s*\d{6}\s*", v)]
-        given = pd.Series(arr, dtype=object)
+        given = pd.Series([None if isinstance(v, str) and not v.strip() else v for v in arr], dtype=object)
         dates = pd.to_datetime(given, errors="coerce") if not unclear else None
         if dates is not None:
             unclear = [v for v in given[dates.isna() & given.notna()]]

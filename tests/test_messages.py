@@ -197,14 +197,15 @@ def test_column_names_that_are_not_python_names(chicago):
     np.testing.assert_allclose(a.coef, b.coef, rtol=1e-12)
 
 
-@pytest.mark.parametrize("fmt", ["%Y-%m-%d", "%Y/%m/%d", "%Y%m%d", "%d %b %Y"])
+@pytest.mark.parametrize("fmt", ["%Y-%m-%d", "%Y/%m/%d", "%Y%m%d", "%d %b %Y", "%Y-%m-%d %H:%M:%S",
+                                 "%Y-%m-%dT%H:%M", "%d %b %Y 00:00"])
 def test_clear_text_dates_are_read(chicago, fmt):
     text = chicago.assign(time=chicago.date.dt.strftime(fmt))
     np.testing.assert_allclose(_fit(text).coef, _fit(chicago).coef, rtol=1e-9)
 
 
 @pytest.mark.parametrize("fmt", ["%d/%m/%Y", "%m/%d/%Y", "%d.%m.%y", "%Y-%d-%m", "%d%m%y",
-                                 "%d %m %Y", "%a %d/%m/%Y"])
+                                 "%d %m %Y", "%a %d/%m/%Y", "%d-%m-%Y 00:00"])
 def test_unclear_text_dates_are_refused(chicago, fmt):
     with pytest.raises(ValueError, match=r"time='time' holds text.*pd.to_datetime\(df\['time'\]"):
         _fit(chicago.assign(time=chicago.date.dt.strftime(fmt)))
