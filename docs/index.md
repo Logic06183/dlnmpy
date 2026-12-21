@@ -8,6 +8,8 @@ Distributed lag non-linear models (DLNMs) in Python.
 
 dlnmpy is a port of the R package [`dlnm`](https://github.com/gasparrini/dlnm) by Antonio Gasparrini and Ben Armstrong. It is checked number for number against R, and it adds the parts of a temperature-mortality analysis that R leaves to separate scripts: the minimum mortality temperature, attributable fractions, two-stage designs and the figures.
 
+It suits time series of daily counts, case-crossover and matched case-control designs, cohorts with exposure histories, and studies of several places pooled by meta-analysis, for temperature, air pollution or any other exposure with delayed effects.
+
 ```bash
 pip install "dlnmpy[models,plot]"
 ```

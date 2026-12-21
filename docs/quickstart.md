@@ -16,6 +16,8 @@ pip install "dlnmpy[models,plot]"
 
 The core needs only numpy, scipy and pandas. The `models` extra adds statsmodels for model fitting and `plot` adds matplotlib for the figures. Python 3.9 or later.
 
+Add `twostage` for several cities. For the development version, use `pip install git+https://github.com/Logic06183/dlnmpy.git`. With conda, `environment.yml` in the repository creates an environment: `conda env create -f environment.yml`.
+
 ## Load the data
 
 The Chicago NMMAPS data from the R package ship with dlnmpy: daily deaths and temperature (°C) for Chicago, 1987 to 2000.
@@ -78,4 +80,5 @@ The intervals for the MMT and the attributable fractions come from Monte Carlo s
 - [Reading the results](reading-results.md): what these numbers mean and what to check.
 - [Using your own data](your-data.md): from a CSV to this point.
 - [Recipes](recipes.md): heat only, several cities, case-crossover, gridded exposures.
+- The [`examples/`](https://github.com/Logic06183/dlnmpy/tree/main/examples) folder reproduces the R vignette and six published analyses.
 - [Coming from R](coming-from-r.md): each step on its own, next to the R code.

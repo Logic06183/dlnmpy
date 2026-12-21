@@ -21,7 +21,7 @@ If you use dlnmpy, cite the software paper:
 }
 ```
 
-To pin the exact release, add the Zenodo DOI, [10.5281/zenodo.22876735](https://doi.org/10.5281/zenodo.22876735). It resolves to the latest version, and each release has its own DOI on the same page.
+To pin the exact release you used, add its own Zenodo DOI, listed on [the Zenodo page](https://doi.org/10.5281/zenodo.22876735). The DOI of that page, 10.5281/zenodo.22876735, always leads to the latest version.
 
 ## The methods
 

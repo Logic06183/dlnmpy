@@ -195,11 +195,52 @@ def test_column_names_that_are_not_python_names(chicago):
     np.testing.assert_allclose(a.coef, b.coef, rtol=1e-12)
 
 
-def test_text_dates_are_refused_unless_iso(chicago):
-    iso = chicago.assign(time=chicago.date.dt.strftime("%Y-%m-%d"))
-    np.testing.assert_allclose(_fit(iso).coef, _fit(chicago).coef, rtol=1e-9)
+@pytest.mark.parametrize("fmt", ["%Y-%m-%d", "%Y/%m/%d", "%Y%m%d", "%d %b %Y"])
+def test_clear_text_dates_are_read(chicago, fmt):
+    text = chicago.assign(time=chicago.date.dt.strftime(fmt))
+    np.testing.assert_allclose(_fit(text).coef, _fit(chicago).coef, rtol=1e-9)
+
+
+@pytest.mark.parametrize("fmt", ["%d/%m/%Y", "%m/%d/%Y", "%d.%m.%y", "%Y-%d-%m"])
+def test_unclear_text_dates_are_refused(chicago, fmt):
     with pytest.raises(ValueError, match=r"time='time' holds text.*pd.to_datetime\(df\['time'\]"):
-        _fit(chicago.assign(time=chicago.date.dt.strftime("%d/%m/%Y")))
+        _fit(chicago.assign(time=chicago.date.dt.strftime(fmt)))
+
+
+@pytest.mark.parametrize("controls, name, close", [
+    (["rel hmu"], "rel hmu", "rel hum"), (["np.log(rhumm)"], "rhumm", "rhum"),
+    (["C(montth)"], "montth", "month"), ("rhumm + dptp", "rhumm", "rhum"),
+])
+def test_mistyped_name_inside_a_formula_term(chicago, controls, name, close):
+    with pytest.raises(KeyError) as e:
+        _fit(chicago.assign(**{"rel hum": chicago.rhum}), controls=controls)
+    assert "controls=" in str(e.value) and repr(name) in str(e.value) and repr(close) in str(e.value)
+
+
+def test_controls_as_index_array_or_none(chicago):
+    want = _fit(chicago, controls=["rhum", "dptp"]).formula
+    for c in (("rhum", "dptp"), np.array(["rhum", "dptp"]), chicago[["rhum", "dptp"]].columns):
+        assert _fit(chicago, controls=c).formula == want
+    assert _fit(chicago, controls=None).formula == _fit(chicago).formula
+    assert "rhum:dptp" in _fit(chicago, controls=["rhum:dptp"]).formula
+
+
+def test_options_of_a_penalised_fit(chicago):
+    with pytest.raises(TypeError, match="'sp'.*penalised"):
+        _fit(chicago, sp=[1, 1])
+    with pytest.raises(TypeError, match="'weights'.*var_weights"):
+        _fit(chicago, weights=np.ones(len(chicago)))
+
+
+def test_penalised_fit_keeps_its_lag_knots(chicago):
+    f = _fit(chicago, lag=2, argvar={"fun": "cr", "df": 6}, sp=[1.0])
+    assert f.cb.df[1] == 5
+
+
+def test_fractions_in_the_figure_warn(fit):
+    pytest.importorskip("matplotlib").use("Agg")
+    with pytest.warns(UserWarning, match="0 to 100"):
+        fit.figure(percentiles=(0.01, 0.5, 0.99))
 
 
 def test_single_stratum_overall_is_the_effect_on_every_lag(chicago):

@@ -38,7 +38,7 @@ Rules that prevent wrong answers:
 9. If the MMT or its interval sits on the 1st or 99th percentile, tell the user. The data do not identify a minimum there.
 10. Tell the user which lag, knots, df per year and reference you chose. They are modelling decisions, and they belong to the user.
 
-Do not write R-style formulas: `death ~ cb` does not work, because Python formulas do not expand a matrix. Use `dlnm()`, or `design_matrix` as in the README.
+Do not write R-style formulas such as `death ~ cb`. `fit_glm` sees only the columns of the data, and `crosspred` finds the coefficients by names such as `cb_v1_l1`. Use `dlnm()`, or `design_matrix` as in [Coming from R](https://logic06183.github.io/dlnmpy/coming-from-r.md).
 
 ## Changing this repository
 

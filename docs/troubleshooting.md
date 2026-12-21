@@ -11,7 +11,7 @@ description: Error messages and warnings with their fixes, and results that look
 | `fitting a model needs statsmodels` or `plotting needs matplotlib` | Only the core package is installed. | `pip install "dlnmpy[models,plot]"` |
 | `... is not a column of the data` | A column name is mistyped, or the column is the index. | Check `df.columns`. If the date is the index, use `df.reset_index()`. |
 | `'date' is not equally spaced and increasing` | Days are missing, repeated or out of order, so lags point at the wrong days. | Sort, then fill the gaps with `asfreq("D")`, as in [Using your own data](your-data.md). With several places in one table, pass `group=`. |
-| `time='date' holds text, not dates` | The date column was read as text. | `pd.to_datetime(df["date"], format="%d/%m/%Y")`, with the format your file uses. |
+| `time='date' holds text, and ... is not a clear date` | The date column was read as text. | `pd.to_datetime(df["date"], format="%d/%m/%Y")`, with the format your file uses. |
 | `percentiles run from 0 to 100` | You passed fractions. | `99`, where you had `0.99`. |
 | `centering value unspecified` | `crosspred` chose the middle of the exposure range as the reference. | Pass `cen=`, usually the MMT. The methods of `dlnm()` already do this. |
 | `found 0 coefficients matching basis 'cb'` | `crosspred` looks for columns called `cb_v1_l1` and the model has another name. | Pass the name you gave to `design_matrix` or `to_dataframe`, as in `name="cb_temp"`. |
@@ -40,8 +40,8 @@ description: Error messages and warnings with their fixes, and results that look
 After 0.8.6 (`dl.__version__` gives yours):
 
 - An unknown keyword to `dlnm()` or `fit_glm()` now raises `TypeError`. It used to be ignored, so `dlnm(..., penalized=True)` fitted an unpenalised model without a word. The spelling is `penalised`.
-- A `time` column of text raises an error unless the dates are written 2010-01-31. Other forms used to be guessed, and days could end up in the wrong order.
-- `dlnm()` with `lag=2` or `lag=3` and no `arglag` now uses fewer lag knots. The old default had more parameters than lags, and `mmt()` and `rr_at()` failed.
+- A `time` column of text such as 31/12/2015 raises an error, since the order of day and month is a guess. It used to be guessed, and days could end up in the wrong order or missing.
+- `dlnm()` with only three or four lags (`lag=2`, `lag=3`) and no `arglag` now uses fewer lag knots, unless the fit is penalised. The old default had more parameters than lags, and `mmt()` and `rr_at()` failed.
 
 From 0.7: `mixmeta` moved to the separate package [mixmetapy](https://github.com/Logic06183/mixmetapy). `dl.mixmeta`, `dl.MixMeta` and `dlnmpy.meta` still work until 1.0, with a `DeprecationWarning`.
 

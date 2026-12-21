@@ -79,7 +79,7 @@ Fixed on `main` and not yet in a release. They are listed apart so that the coun
 | Where | Defect | Silent? |
 |---|---|---|
 | `workflow.dlnm`, `model.fit_glm` (keywords) | Keywords that statsmodels does not know were discarded, so `penalized=True` or `weights=` had no effect | yes |
-| `workflow.dlnm` (default `arglag`) | For lags 0-2 and 0-3 the default lag basis had more columns than lags. Some were dropped as collinear, and `mmt()`, `rr_at()` and `figure()` failed | no |
+| `workflow.dlnm` (default `arglag`) | For three or four lags (0-2, 0-3) the default lag basis had more columns than lags. Some were dropped as collinear, and `mmt()`, `rr_at()` and `figure()` failed | no |
 | `workflow.dlnm` (`time=` as text) | Dates written as text were parsed by guessing. Dates such as 31/12/2015 could come out wrong or missing, with only the warning about unequal spacing | no |
 
 ## Summary

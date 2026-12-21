@@ -33,7 +33,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ._messages import GLM_FIT_OPTIONS, check_columns, check_keywords, check_percentiles
+from ._messages import (GLM_FIT_OPTIONS, check_columns, check_keywords, check_percentiles,
+                        explain_formula_error)
 from ._rcompat import quantile7
 from .attribution import MMTResult, attr_table, mmt as _mmt
 from .core import CrossBasis, crossbasis, onebasis
@@ -111,12 +112,19 @@ def _time_index(values, name: str = "time") -> np.ndarray:
     """
     arr = np.asarray(values)
     text = [v for v in arr.ravel() if isinstance(v, str)] if arr.dtype.kind in "OUST" else []
-    if text and not all(re.match(r"\d{4}-\d{2}-\d{2}", v) for v in text):
+    if text:
         # 03/04/2015 is March or April depending on who wrote it, and pandas
         # guesses from the first row and turns what does not fit into NaT
-        raise ValueError(f"time={name!r} holds text, not dates (first value {text[0]!r}). Convert it first, "
-                         f"giving the format: df[{name!r}] = pd.to_datetime(df[{name!r}], "
-                         "format=\"%d/%m/%Y\")")
+        unclear = [v for v in text if re.match(r"\s*\d{1,2}[/.\-]\d{1,2}[/.\-]\d", v)]
+        given = pd.Series(arr, dtype=object)
+        dates = pd.to_datetime(given, errors="coerce") if not unclear else None
+        if dates is not None:
+            unclear = [v for v in given[dates.isna() & given.notna()]]
+        if unclear:
+            raise ValueError(f"time={name!r} holds text, and {unclear[0]!r} is not a clear date. Convert the "
+                             f"column first and give its format, for example df[{name!r}] = "
+                             f"pd.to_datetime(df[{name!r}], format=\"%d/%m/%Y\")")
+        arr = dates.to_numpy()
     if np.issubdtype(arr.dtype, np.datetime64):
         days = (arr - np.nanmin(arr)) / np.timedelta64(1, "D")
         return np.asarray(days, dtype=float)
@@ -394,7 +402,8 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
         natural cubic spline with knots at the 10th, 75th and 90th percentiles
         of the exposure; a natural cubic spline of the lags with knots
         equally spaced on the log scale (``logknots(lag, 3)``, with fewer
-        knots for lags 0-2 and 0-3), or a single stratum for ``lag <= 1``.
+        knots when there are only three or four lags), or a single stratum
+        for ``lag <= 1``.
     time : str, optional
         Column with the day number or the date. A natural cubic spline of it is
         added to control for season and trend. Without ``time`` there is no such
@@ -470,7 +479,7 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
     named = {"outcome": outcome, "exposure": exposure, "time": time, "dow": dow,
              "offset": offset, "group": group}
     check_columns(data, **named)
-    controls = [controls] if isinstance(controls, str) else list(controls or ())
+    controls = [] if controls is None else [controls] if isinstance(controls, str) else list(controls)
     for c in controls:                      # anything that is not a plain name is a formula term
         if str(c).isidentifier():
             check_columns(data, controls=c)
@@ -491,10 +500,12 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
         argvar = {"fun": "ns", "knots": percentile_knots(x, (10, 75, 90))}
     if arglag is None:
         # a natural spline with k knots and an intercept has k + 2 columns, and
-        # there are only as many lags as nlag: with three knots on lags 0-2 or
-        # 0-3 the cross-basis is collinear and nothing can be predicted from it
+        # there are only as many lags as nlag: with three knots on three or
+        # four lags the cross-basis is collinear and nothing can be predicted
+        # from it. (A penalised fit copes, and keeps the three knots.)
         nlag = int(lag_[1] - lag_[0]) + 1
-        arglag = {"fun": "ns", "knots": logknots(lag_, min(3, nlag - 2))} if nlag > 2 else {}
+        nk = 3 if penalised or argvar.get("fun") in ("ps", "cr") else min(3, nlag - 2)
+        arglag = {"fun": "ns", "knots": logknots(lag_, nk)} if nlag > 2 else {}
     cb = crossbasis(data[exposure], lag=lag_, argvar=argvar, arglag=arglag,
                     group=None if group is None else data[group])
 
@@ -539,11 +550,19 @@ def dlnm(data: pd.DataFrame, outcome: str, exposure: str, lag, argvar=None, argl
     funs = (cb.argvar.get("fun"), cb.arglag.get("fun"))
     if penalised is None:
         penalised = any(f in ("ps", "cr") for f in funs)
-    if penalised:
-        from .penalized import fit_pgam
-        from .penalty import cbpen
-        model = fit_pgam(formula, frame, {name: cbpen(cb)}, family=family, method=method, **fit_kwargs)
-    else:
-        model = fit_glm(formula, frame, family=family, **fit_kwargs)
+    for k in () if penalised else ("sp", "weights"):
+        if k in fit_kwargs:
+            hint = "use var_weights or freq_weights" if k == "weights" else "pass penalised=True or a ps or cr basis"
+            raise TypeError(f"dlnm() takes {k!r} only for a penalised fit: {hint}")
+    try:
+        if penalised:
+            from .penalized import fit_pgam
+            from .penalty import cbpen
+            model = fit_pgam(formula, frame, {name: cbpen(cb)}, family=family, method=method, **fit_kwargs)
+        else:
+            model = fit_glm(formula, frame, family=family, **fit_kwargs)
+    except Exception as e:
+        explain_formula_error(e, controls, data.columns)
+        raise
     return DLNM(cb=cb, model=model, x=x, y=y, formula=formula, name=name, exposure=exposure,
                 outcome=outcome, family=family, data=data, group=glab)

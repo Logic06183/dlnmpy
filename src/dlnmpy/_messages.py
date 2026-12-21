@@ -48,6 +48,30 @@ def check_columns(data, **named):
                 f"Columns: {', '.join(map(str, data.columns))}")
 
 
+def explain_formula_error(error, controls, columns) -> None:
+    """Raise :class:`ColumnNotFoundError` when ``error`` comes from a formula
+    term in ``controls`` that uses a name the data do not have, or that is a
+    mistyped column name and not a formula at all. Otherwise do nothing."""
+    m = re.search(r"NameError: name '([^']+)' is not defined", str(error))
+    if m:
+        name = m.group(1)
+        used = [str(c) for c in controls if re.search(rf"\b{re.escape(name)}\b", str(c))]
+        if used:
+            raise ColumnNotFoundError(
+                f"controls={used[0]!r} uses {name!r}, which is not a column of the data."
+                f"{did_you_mean(name, columns)} Columns: {', '.join(map(str, columns))}") from None
+    if isinstance(error, SyntaxError) or type(error).__name__ == "PatsyError":
+        for c in map(str, controls):
+            if c in columns:
+                continue
+            try:                                # ":" is patsy's interaction, not Python
+                compile(c.replace(":", "+").strip(), "<control>", "eval")
+            except SyntaxError:
+                raise ColumnNotFoundError(
+                    f"controls={c!r} is neither a column of the data nor a formula term."
+                    f"{did_you_mean(c, columns)} Columns: {', '.join(map(str, columns))}") from None
+
+
 def check_percentiles(percentiles, stacklevel: int = 3) -> None:
     """Warn when percentiles look like fractions."""
     p = np.atleast_1d(np.asarray(percentiles, dtype=float))

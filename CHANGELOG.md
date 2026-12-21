@@ -10,12 +10,12 @@ Documentation and ease of use. No fitted number changes.
 - A mistyped column in `dlnm()` raises an error (still a `KeyError`) that names the argument and the closest column. `controls="rhum"` is read as one column, not as the letters r, h, u and m.
 - Percentiles that are all 1 or less, such as `rr_at([0.01, 0.99])`, give a warning: percentiles run from 0 to 100. The result is unchanged.
 - Without statsmodels or matplotlib, the error gives the `pip install` line. A mistyped family, basis argument or `name=` lists the valid choices, and `argvar="ns"` shows the dict to pass.
-- `dlnm(time=)` refuses a column of text dates unless they are ISO dates (2010-01-31), and shows the `pd.to_datetime` line. The format used to be guessed, and values that did not fit became missing.
-- `dlnm()` accepts column names with spaces or punctuation.
+- `dlnm(time=)` refuses text dates that start with the day or the month (31/12/2015), or that cannot be read, and shows the `pd.to_datetime` line. The format used to be guessed, and values that did not fit became missing.
+- `dlnm()` accepts column names with spaces or punctuation. `outcome`, `time`, `dow` and `group` must be column names, as documented. A formula such as `dow="date.dt.dayofweek"` happened to work before and is refused.
 
 **Fixed**
 
-- `dlnm()` with the default `arglag` and lags 0-2 or 0-3 built a lag basis with more columns than lags. The surplus columns were dropped from the model and `mmt()`, `rr_at()` and `figure()` then failed. It now uses fewer knots for these lags. Longer lags are unaffected.
+- `dlnm()` with the default `arglag` and only three or four lags (0-2, 0-3) built a lag basis with more columns than lags. The surplus columns were dropped from the model and `mmt()`, `rr_at()` and `figure()` then failed. It now uses fewer knots for these lags. Longer lags and penalised fits are unaffected.
 
 **Added**
 

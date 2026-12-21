@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use dlnmpy, please cite it as below, together with the methods papers listed in the README."
+message: "If you use dlnmpy, please cite it as below, together with the methods papers listed at https://logic06183.github.io/dlnmpy/references/."
 title: "dlnmpy: distributed lag non-linear models in Python"
 type: software
 version: 0.8.6

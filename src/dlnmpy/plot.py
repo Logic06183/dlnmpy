@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ._messages import need_matplotlib
+from ._messages import check_percentiles, need_matplotlib
 
 __all__ = ["plot_crosspred", "plot_crossreduce", "overlay_slices", "summary_figure",
            "plot_overall_risk", "plot_attributable", "set_style", "set_theme", "THEMES", "style"]
@@ -618,6 +618,8 @@ def plot_overall_risk(pred, x=None, mmt=None, percentiles=(1, 10, 50, 90, 99), h
     >>> m = fit.mmt(seed=1)
     >>> ax = dl.plot.plot_overall_risk(fit.predict(), x=df.temp, mmt=m, xlab="Temperature (°C)")
     """
+    if x is not None:
+        check_percentiles(percentiles, stacklevel=4)
     plt = _mpl()
     z = _z(pred, ci_level)
     f, noeff, e = _scale(pred, exp)

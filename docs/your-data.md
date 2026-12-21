@@ -28,7 +28,7 @@ df["dow"] = df["date"].dt.day_name()
 df[["deaths", "tmean"]].isna().sum()      # days without data
 ```
 
-If the dates in your file are not in the form 2010-01-31, say how they are written. `parse_dates` leaves a column it cannot read as text, without an error:
+If the dates in your file are written 31/01/2010 or 01/31/2010, say which. `parse_dates` leaves a column it cannot read as text, without an error:
 
 ```python
 raw = pd.read_csv("mortality_dmy.csv")

@@ -80,7 +80,7 @@ curve.overall().round(3)
 pooled.qtest()["I2"][0]                   # heterogeneity between cities, in per cent
 ```
 
-If the cities have very different climates, put the knots at percentiles of each city's own temperature. The curves are then pooled on the percentile scale, as in Gasparrini et al. (2015). `examples/two_stage.py` adds meta-regression and city-specific BLUPs.
+If the cities have very different climates, put the knots at percentiles of each city's own temperature. The curves are then pooled on the percentile scale, as in Gasparrini et al. (2015), and the pooled coefficients no longer belong to the temperatures of any one city. Predict from a basis built on the average temperature percentiles across the cities, not from `fits[1].cb`. `examples/lancet_2015.py` in the repository shows how. `examples/two_stage.py` adds meta-regression and city-specific BLUPs.
 
 ## Time-stratified case-crossover
 
