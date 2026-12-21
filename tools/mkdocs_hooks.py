@@ -82,7 +82,9 @@ def _signature(obj, name, skip_self=False):
     params = [p.replace(annotation=p.empty) for p in sig.parameters.values()]
     if skip_self:
         params = params[1:]
-    return name + str(sig.replace(parameters=params, return_annotation=sig.empty))
+    text = str(sig.replace(parameters=params, return_annotation=sig.empty))
+    # a function as a default prints with its address, which changes on every build
+    return name + re.sub(r"<function (\w+) at 0x[0-9a-f]+>", r"\1", text)
 
 
 def _render(obj, level):

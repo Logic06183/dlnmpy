@@ -78,6 +78,7 @@ def test_llms_full_documents_every_public_name(site):
             continue
         assert re.search(rf"^#+ dl\.{n}$", text, re.M), n
         assert inspect.getdoc(obj).split("\n")[0].split(":func:")[0][:40] in text, n
+    assert " at 0x" not in text and "criterion=qaic" in text
     # small enough for one prompt: about four characters a token
     assert len(text) < 200_000
 
