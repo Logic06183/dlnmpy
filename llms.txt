@@ -1,0 +1,71 @@
+# dlnmpy
+
+> Distributed lag non-linear models (DLNMs) in Python, checked against R. A port of R's dlnm for exposures with delayed effects, mostly temperature and daily deaths, with the minimum mortality temperature, attributable risk, two-stage designs and figures.
+
+Everything below except the optional pages is in one file: <https://logic06183.github.io/dlnmpy/llms-full.txt>
+
+Install with `pip install "dlnmpy[models,plot]"`. Plain `pip install dlnmpy` cannot fit models or plot.
+
+Start from `dlnm()`. Drop to `crossbasis`, `fit_glm` and `crosspred` only for something it does not cover.
+
+```python
+import dlnmpy as dl
+
+df = dl.datasets.chicago_nmmaps()     # yours: one row per day, sorted, no missing days
+fit = dl.dlnm(df, outcome="death", exposure="temp", lag=21,
+              time="date", df_per_year=7, dow="dow", controls=["rhum"])
+
+print(fit.summary())
+m = fit.mmt(seed=1)                   # m.mmt, m.low, m.high, m.percentile
+rr = fit.rr_at([1, 99])               # columns: percentile, temp (your exposure's name), rr, low, high
+tab = fit.attributable(seed=1)        # columns: component, range, an, an_low, an_high, af, af_low, af_high
+curve = fit.predict(at=[-10, 30]).overall()        # columns: var, fit, low, high
+fit.figure(xlab="Temperature (°C)").figure.savefig("curve.png")
+```
+
+Rules that prevent wrong answers:
+
+1. Lags are counted in rows. Make sure the date column holds dates and not text (`pd.to_datetime(df["date"], format="%d/%m/%Y")`), sort by it, and fill missing days with `asfreq("D")` before fitting.
+2. Always pass `time=`. Without it season is not controlled and the temperature effect is confounded.
+3. Percentile arguments run from 0 to 100: `rr_at([1, 99])`. Only `quantile7` takes 0 to 1.
+4. Every RR is relative to a reference, `cen`. The methods of `dlnm()` use the MMT. `crosspred` uses the middle of the range unless you pass `cen=`.
+5. `rr` and `overall()` are cumulative: the exposure held at that value on every lag, against `cen` on every lag. For one lag, use `pred.slice_lag(lag)` or `pred.slice_var(value)`.
+6. `af` is a proportion. `an` covers the whole series, not a year.
+7. Several places in one table need `group=`. For effects that may differ by place, fit one model each and pool with `stack_reduced`, `mixmetapy.mixmeta` and `predict_reduced`.
+8. `crosspred(..., name=)` must match the name given to `design_matrix` or `to_dataframe`.
+9. If the MMT or its interval sits on the 1st or 99th percentile, tell the user. The data do not identify a minimum there.
+10. Tell the user which lag, knots, df per year and reference you chose. They are modelling decisions, and they belong to the user.
+
+Do not write R-style formulas such as `death ~ cb`. `fit_glm` sees only the columns of the data, and `crosspred` finds the coefficients by names such as `cb_v1_l1`. Use `dlnm()`, or `design_matrix` as in [Coming from R](https://logic06183.github.io/dlnmpy/coming-from-r.md).
+
+## Guides
+
+- [Quickstart](https://logic06183.github.io/dlnmpy/quickstart.md): From pip install to a temperature-mortality curve in about ten lines
+- [Using your own data](https://logic06183.github.io/dlnmpy/your-data.md): What the table should look like, missing days, model choices, offsets and individual records
+- [Reading the results](https://logic06183.github.io/dlnmpy/reading-results.md): What the MMT, relative risks and attributable fractions mean, and what to check before trusting them
+- [Recipes](https://logic06183.github.io/dlnmpy/recipes.md): Heat only, several cities pooled in two stages, case-crossover, gridded exposures, other fitting libraries, figures
+- [Troubleshooting](https://logic06183.github.io/dlnmpy/troubleshooting.md): Error messages and warnings with their fixes, and results that look wrong
+- [Coming from R](https://logic06183.github.io/dlnmpy/coming-from-r.md): One analysis in R's dlnm and in dlnmpy, side by side
+- [From R `dlnm` to `dlnmpy`](https://logic06183.github.io/dlnmpy/r-to-python.md): Every R function and argument with its Python equivalent, and where behaviour differs
+- [Penalised DLNMs](https://logic06183.github.io/dlnmpy/penalized.md): Penalised DLNMs with fit_pgam, and how they compare with mgcv
+- [How to cite](https://logic06183.github.io/dlnmpy/references.md): The software paper, the methods papers and the BibTeX
+
+## API reference
+
+- [API reference](https://logic06183.github.io/dlnmpy/api/index.md): Which function to start with
+- [One-call workflow](https://logic06183.github.io/dlnmpy/api/workflow.md): dlnm(), the one-call workflow, and the DLNM object it returns
+- [Bases and cross-bases](https://logic06183.github.io/dlnmpy/api/bases.md): crossbasis, onebasis, the basis functions, knots, lags and exposure histories
+- [Prediction and reduction](https://logic06183.github.io/dlnmpy/api/predict.md): crosspred and crossreduce, and the objects they return
+- [Model fitting](https://logic06183.github.io/dlnmpy/api/models.md): fit_glm, fit_clogit, design_matrix and the penalised fitters
+- [Attributable risk and the MMT](https://logic06183.github.io/dlnmpy/api/attribution.md): mmt, attr_table, attrdl and findmin
+- [Uncertainty and model choice](https://logic06183.github.io/dlnmpy/api/uncertainty.md): Simulated intervals for any quantity, QAIC and model comparison
+- [Two-stage designs](https://logic06183.github.io/dlnmpy/api/twostage.md): stack_reduced and predict_reduced, for pooling several locations
+- [Plotting](https://logic06183.github.io/dlnmpy/api/plot.md): The figures, the two themes and how to adjust them
+- [Datasets](https://logic06183.github.io/dlnmpy/api/datasets.md): Chicago NMMAPS, the drug trial, the nested case-control study and simulated cities
+
+## Optional
+
+- [Validation](https://logic06183.github.io/dlnmpy/validation.md): How closely dlnmpy matches R, function by function and on six published analyses
+- [Distributed lag non-linear models: a language-neutral specification](https://logic06183.github.io/dlnmpy/theory.md): The mathematics of DLNMs written as a language-neutral specification
+- [Porting DLNMs to another language](https://logic06183.github.io/dlnmpy/porting-guide.md): How to port the method to another language and check it with the fixtures
+- [Defect ledger, 0.1.0 to 0.8.6](https://logic06183.github.io/dlnmpy/defects.md): Every defect found in dlnmpy, with the release that fixed it

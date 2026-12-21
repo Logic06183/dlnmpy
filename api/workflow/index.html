@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Distributed lag non-linear models (DLNMs) in Python, checked against R">
+        <meta name="description" content="dlnm(), the one-call workflow, and the DLNM object it returns">
       
       
         <meta name="author" content="Craig Parker">
@@ -63,7 +63,7 @@
 
     
     
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://logic06183.github.io/dlnmpy/api/workflow.md"></head>
   
   
     
@@ -320,6 +320,114 @@
   
   
     <li class="md-nav__item">
+      <a href="../../your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using your own data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reading-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../coming-from-r/" class="md-nav__link">
         
   
@@ -360,17 +468,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
     
   
-    Guides
+    Background
   
 
     
@@ -381,12 +489,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Guides
+    Background
   
 
           </label>
@@ -589,10 +697,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
             
   
   
@@ -610,8 +718,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -739,6 +847,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#dlnmpy.workflow.DLNM.lag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lag
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dlnmpy.workflow.DLNM.coef" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -838,6 +957,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#dlnmpy.workflow.DLNM.qaic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        qaic
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dlnmpy.workflow.DLNM.figure" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -853,6 +983,17 @@
     <span class="md-ellipsis">
       
         plot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.workflow.DLNM.summary_figure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        summary_figure
       
     </span>
   </a>
@@ -1137,6 +1278,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to cite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1185,6 +1353,17 @@
   
     <nav class="md-nav" aria-label="DLNM">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.workflow.DLNM.lag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lag
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#dlnmpy.workflow.DLNM.coef" class="md-nav__link">
@@ -1286,6 +1465,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#dlnmpy.workflow.DLNM.qaic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        qaic
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dlnmpy.workflow.DLNM.figure" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1301,6 +1491,17 @@
     <span class="md-ellipsis">
       
         plot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.workflow.DLNM.summary_figure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        summary_figure
       
     </span>
   </a>
@@ -1366,7 +1567,7 @@
 
 
 <h1 id="one-call-workflow">One-call workflow<a class="headerlink" href="#one-call-workflow" title="Permanent link">&para;</a></h1>
-<p><code>dlnm()</code> builds the cross-basis, adds the seasonal spline and day of the week, fits the model and returns a <code>DLNM</code> object that knows its own data. The MMT, relative risks, attributable fractions and the standard figure are then methods on that object.</p>
+<p><code>dlnm()</code>, in <code>dlnmpy.workflow</code>, builds the cross-basis, adds the seasonal spline and day of the week, fits the model and returns a <code>DLNM</code> object that knows its own data. The MMT, relative risks, attributable fractions and the standard figure are then methods on that object.</p>
 
 
 <div class="doc doc-object doc-function">
@@ -1471,7 +1672,8 @@
             </td>
             <td>
               <div class="doc-md-description">
-                
+                <p>Maximum lag in rows (days), or first and last lag. 21 is common when
+cold matters, 3 to 10 for heat alone.</p>
               </div>
             </td>
             <td>
@@ -1490,8 +1692,9 @@
                 <p>Basis specifications as for <code>dlnmpy.crossbasis</code>. Defaults: a
 natural cubic spline with knots at the 10th, 75th and 90th percentiles
 of the exposure; a natural cubic spline of the lags with knots
-equally spaced on the log scale (<code>logknots(lag, 3)</code>), or a single
-stratum for <code>lag &lt;= 1</code>.</p>
+equally spaced on the log scale (<code>logknots(lag, 3)</code>, with fewer
+knots when there are only three or four lags), or a single stratum
+for <code>lag &lt;= 1</code>.</p>
               </div>
             </td>
             <td>
@@ -1510,8 +1713,9 @@ stratum for <code>lag &lt;= 1</code>.</p>
                 <p>Basis specifications as for <code>dlnmpy.crossbasis</code>. Defaults: a
 natural cubic spline with knots at the 10th, 75th and 90th percentiles
 of the exposure; a natural cubic spline of the lags with knots
-equally spaced on the log scale (<code>logknots(lag, 3)</code>), or a single
-stratum for <code>lag &lt;= 1</code>.</p>
+equally spaced on the log scale (<code>logknots(lag, 3)</code>, with fewer
+knots when there are only three or four lags), or a single stratum
+for <code>lag &lt;= 1</code>.</p>
               </div>
             </td>
             <td>
@@ -1527,12 +1731,31 @@ stratum for <code>lag &lt;= 1</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Column with the time index (days). A natural cubic spline with
-<code>df_per_year</code> df per year is added to control for season and trend.</p>
+                <p>Column with the day number or the date. A natural cubic spline of it is
+added to control for season and trend. Without <code>time</code> there is no such
+control, and a temperature effect is confounded by season.</p>
               </div>
             </td>
             <td>
                   <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>df_per_year</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Degrees of freedom of that spline per year. 7 or 8 is usual for daily
+mortality. The spline gets <code>df_per_year * days / 365.25</code> df, rounded,
+with the days counted from the first to the last.</p>
+              </div>
+            </td>
+            <td>
+                  <code>7</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -1560,7 +1783,7 @@ stratum for <code>lag &lt;= 1</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Extra formula terms on columns of <code>data</code> (<code>"C(holiday)"</code>, <code>"pm10"</code>).</p>
+                <p>Column names or formula terms to adjust for (<code>"pm10"</code>, <code>"C(holiday)"</code>).</p>
               </div>
             </td>
             <td>
@@ -1643,6 +1866,22 @@ association may differ by location the usual design is one
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>method</code>
+            </td>
+            <td>
+                  <code>(&#39;reml&#39;, &#39;ml&#39;)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Smoothing criterion of a penalised fit.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;reml&#34;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>name</code>
             </td>
             <td>
@@ -1674,6 +1913,59 @@ association may differ by location the usual design is one
           </tr>
       </tbody>
     </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            DLNM
+
+
+  
+      dataclass
+   (dlnmpy.workflow.DLNM)" href="#dlnmpy.workflow.DLNM">DLNM</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The fitted model with its data. <code>mmt()</code>, <code>rr_at()</code>,
+<code>attributable()</code>, <code>figure()</code>, <code>predict()</code> and <code>reduce()</code> take it
+from there.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">dlnmpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dl</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">df</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">chicago_nmmaps</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">dlnm</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="s2">"death"</span><span class="p">,</span> <span class="s2">"temp"</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">dow</span><span class="o">=</span><span class="s2">"dow"</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="go">DLNM: death ~ temp, lag 0-21, quasipoisson</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">observations: 5114 (fitted: 5093)   cross-basis df: 4 x 5</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="go">minimum-risk temp: 23.9 (95% CI 22.5 to 28.6), percentile 90.6 (2000 draws, seed 0)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">RR at 1st percentile (-15.0): 1.267 (1.182, 1.357)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="go">RR at 99th percentile (28.6): 1.039 (0.976, 1.107)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="go">QAIC: 39664.5</span>
+</code></pre></div>
+    <p>Your own knots, a control for humidity, and one row per day with a date
+column:</p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">dlnm</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="s2">"death"</span><span class="p">,</span> <span class="s2">"temp"</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">... </span>              <span class="n">argvar</span><span class="o">=</span><span class="p">{</span><span class="s2">"fun"</span><span class="p">:</span> <span class="s2">"ns"</span><span class="p">,</span> <span class="s2">"knots"</span><span class="p">:</span> <span class="n">dl</span><span class="o">.</span><span class="n">percentile_knots</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">temp</span><span class="p">,</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">90</span><span class="p">])},</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">... </span>              <span class="n">arglag</span><span class="o">=</span><span class="p">{</span><span class="s2">"fun"</span><span class="p">:</span> <span class="s2">"ns"</span><span class="p">,</span> <span class="s2">"knots"</span><span class="p">:</span> <span class="n">dl</span><span class="o">.</span><span class="n">logknots</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">2</span><span class="p">)},</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">... </span>              <span class="n">time</span><span class="o">=</span><span class="s2">"date"</span><span class="p">,</span> <span class="n">df_per_year</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">dow</span><span class="o">=</span><span class="s2">"dow"</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="s2">"rhum"</span><span class="p">])</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">cb</span><span class="o">.</span><span class="n">df</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">(4, 4)</span>
+</code></pre></div>
 
 
     </div>
@@ -1779,6 +2071,27 @@ association may differ by location the usual design is one
     </table>
 
 
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">dlnmpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dl</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">df</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">chicago_nmmaps</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">dlnm</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="s2">"death"</span><span class="p">,</span> <span class="s2">"temp"</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">dow</span><span class="o">=</span><span class="s2">"dow"</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">mmt</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="go">MMTResult(mmt=23.90, 95% CI (22.60, 28.60), percentile=90.6)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">rr_at</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">99</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="go">   percentile    temp     rr    low   high</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">0         1.0 -15.000  1.267  1.182  1.357</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="go">1        99.0  28.611  1.039  0.976  1.107</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">attributable</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)[[</span><span class="s2">"component"</span><span class="p">,</span> <span class="s2">"af"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="go">  component      af</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="go">0     total  0.0819</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="go">1      cold  0.0802</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="go">2      heat  0.0017</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">at</span><span class="o">=</span><span class="p">[</span><span class="mi">30</span><span class="p">])</span><span class="o">.</span><span class="n">overall</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="go">    var    fit    low   high</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="go">0  30.0  1.063  0.969  1.165</span>
+</code></pre></div>
+
+
 
 
 
@@ -1795,6 +2108,30 @@ association may differ by location the usual design is one
 
 
 
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.workflow.DLNM.lag" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">lag</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.workflow.DLNM.lag" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">lag</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>First and last lag.</p>
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-attribute">
 
@@ -1998,6 +2335,9 @@ for a logit link it is an odds ratio, as R's <code>allRRfit</code> is, and
 <code>summary</code> labels it OR).
 For any other link (a Gaussian model, say) it is <code>effect</code>, on the
 scale of the linear predictor, since a ratio has no meaning there.</p>
+<p>Percentiles run from 0 to 100. Returns a DataFrame with columns
+<code>percentile</code>, the exposure under its own name, the effect, <code>low</code>
+and <code>high</code>.</p>
 
 
     </div>
@@ -2026,7 +2366,33 @@ scale of the linear predictor, since a ratio has no meaning there.</p>
 
         <p>Attributable numbers and fractions for total, cold and heat, and
 their extreme and moderate parts (<code>dlnmpy.attr_table</code>), with
-<code>cen</code> (default the MMT) as the counterfactual.</p>
+<code>cen</code> (default the MMT) as the counterfactual. Cold is everything
+below <code>cen</code> and heat everything above it. With a <code>cen</code> that is not
+the MMT, a side where the risk falls below that at <code>cen</code> has a
+negative fraction, which is a valid result.</p>
+<p>Returns a DataFrame with one row per component and columns
+<code>component</code>, <code>range</code>, <code>an</code>, <code>an_low</code>, <code>an_high</code>, <code>af</code>,
+<code>af_low</code> and <code>af_high</code>. <code>af</code> is a proportion (0.08 is 8%).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="dlnmpy.workflow.DLNM.qaic" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">qaic</span>
+
+
+<a href="#dlnmpy.workflow.DLNM.qaic" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">qaic</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Quasi-AIC of the model (<code>dlnmpy.qaic</code>). Lower is better.</p>
 
 
     </div>
@@ -2058,7 +2424,8 @@ their extreme and moderate parts (<code>dlnmpy.attr_table</code>), with
 
         <p>The overall cumulative exposure-response curve with the MMT, a
 percentile axis and the exposure distribution (see
-<code>dlnmpy.plot.plot_overall_risk</code>).</p>
+<code>dlnmpy.plot.plot_overall_risk</code>). With <code>cen</code>, the dashed line and
+the split between cold and heat are at that value.</p>
 
 
     </div>
@@ -2079,6 +2446,26 @@ percentile axis and the exposure distribution (see
     <div class="doc doc-contents ">
 
         <p>Any of the <code>CrossPred</code> plots (<code>overall</code>, <code>slices</code>, <code>contour</code>, <code>3d</code>).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="dlnmpy.workflow.DLNM.summary_figure" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">summary_figure</span>
+
+
+<a href="#dlnmpy.workflow.DLNM.summary_figure" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">summary_figure</span><span class="p">(</span><span class="n">cen</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The four-panel figure (<code>dlnmpy.plot.summary_figure</code>).</p>
 
 
     </div>
@@ -2134,6 +2521,84 @@ computed yet. The report states which draws it used.</p>
 NaN ignored), the usual placement for the exposure-response basis.</p>
 
 
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>x</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The exposure.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>percentiles</code>
+            </td>
+            <td>
+                  <code>sequence of float</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Percentiles from 0 to 100.</p>
+              </div>
+            </td>
+            <td>
+                  <code>(10, 75, 90)</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Knots, in the units of <code>x</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">dlnmpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dl</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">df</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">chicago_nmmaps</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">dl</span><span class="o">.</span><span class="n">percentile_knots</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">temp</span><span class="p">,</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">90</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">[-3.9, 19.4, 23.9]</span>
+</code></pre></div>
+
+
     </div>
 
 </div>
@@ -2154,6 +2619,84 @@ NaN ignored), the usual placement for the exposure-response basis.</p>
         <p>Empirical percentile (0-100) of each of <code>values</code> within <code>x</code>.</p>
 
 
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>x</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The exposure.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>values</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Values to place in the distribution of <code>x</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Percentiles from 0 to 100.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">dlnmpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dl</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">df</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">chicago_nmmaps</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">dl</span><span class="o">.</span><span class="n">percentile_of</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">temp</span><span class="p">,</span> <span class="p">[</span><span class="mi">30</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">[99.6]</span>
+</code></pre></div>
+
+
     </div>
 
 </div>
@@ -2163,6 +2706,9 @@ NaN ignored), the usual placement for the exposure-response basis.</p>
 
 
 
+
+  
+  
 
 
 

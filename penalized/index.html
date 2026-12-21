@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Distributed lag non-linear models (DLNMs) in Python, checked against R">
+        <meta name="description" content="Penalised DLNMs with fit_pgam, and how they compare with mgcv">
       
       
         <meta name="author" content="Craig Parker">
@@ -63,7 +63,7 @@
 
     
     
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://logic06183.github.io/dlnmpy/penalized.md"></head>
   
   
     
@@ -320,6 +320,114 @@
   
   
     <li class="md-nav__item">
+      <a href="../your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using your own data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reading-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../coming-from-r/" class="md-nav__link">
         
   
@@ -362,17 +470,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
     
   
-    Guides
+    Background
   
 
     
@@ -383,12 +491,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Guides
+    Background
   
 
           </label>
@@ -669,10 +777,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
             
   
   
@@ -690,8 +798,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -988,6 +1096,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to cite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1074,14 +1209,19 @@
 <li><code>cbpen(cb, add_slag=...)</code>, the expanded and rescaled penalties for the cross-basis (matches <code>cbPen</code>), and</li>
 <li><code>fit_pgam(formula, data, penalties={"cb": cbpen(cb)}, family=..., method="reml"|"ml")</code>, a penalised IRLS fitter whose smoothing parameters (and, for quasi families, the scale) maximise the Laplace-approximate REML or ML criterion of Wood (2011), with the terms of <code>mgcv::gam.fit3</code> (<code>fit_pglm</code> is the array-level version). One difference in how a term is evaluated: the log pseudo-determinant of the total penalty is taken directly from its eigenvalues, where mgcv uses Wood's (2011, Appendix B) stable similarity transform. The two agree to rounding error in ordinary use. The direct route loses accuracy when two smoothing parameters differ by a factor of about e^20 or more and the penalty with the smaller one penalises directions that the larger ones do not (an error of 3e-3 in the criterion at a log-ratio of 25 for the <code>ps</code> x <code>ps</code> cross-basis of the Chicago data, growing quickly beyond). When the penalties with large smoothing parameters are of full rank, as in the third London model of Gasparrini et al. (2017), where the ratio is about e^36, the computation is accurate to 1e-12. The outer search also evaluates the criterion from a warm-started P-IRLS, so repeated evaluations at the same smoothing parameters differ by about 5e-9, and <code>converged</code> can rest on a central-difference gradient of that slightly noisy function.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">cb</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">crossbasis</span><span class="p">(</span><span class="n">temp</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">argvar</span><span class="o">=</span><span class="p">{</span><span class="s2">"fun"</span><span class="p">:</span> <span class="s2">"cr"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">arglag</span><span class="o">=</span><span class="p">{</span><span class="s2">"fun"</span><span class="p">:</span> <span class="s2">"ps"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="mi">6</span><span class="p">})</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">fit</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">fit_pgam</span><span class="p">(</span><span class="s2">"death ~ "</span> <span class="o">+</span> <span class="s2">" + "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" + C(dow)"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>                  <span class="n">penalties</span><span class="o">=</span><span class="p">{</span><span class="s2">"cb"</span><span class="p">:</span> <span class="n">dl</span><span class="o">.</span><span class="n">cbpen</span><span class="p">(</span><span class="n">cb</span><span class="p">)},</span> <span class="n">family</span><span class="o">=</span><span class="s2">"quasipoisson"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"reml"</span><span class="p">)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">fit</span><span class="o">.</span><span class="n">sp</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">edf_by</span><span class="p">(</span><span class="s2">"cb_"</span><span class="p">),</span> <span class="n">fit</span><span class="o">.</span><span class="n">scale</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">pred</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">crosspred</span><span class="p">(</span><span class="n">cb</span><span class="p">,</span> <span class="n">fit</span><span class="p">,</span> <span class="n">cen</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cb"</span><span class="p">)</span>   <span class="c1"># works like any other model</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dlnmpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dl</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">data</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">chicago_nmmaps</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">2000</span><span class="p">]</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">cb</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">crossbasis</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">temp</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">argvar</span><span class="o">=</span><span class="p">{</span><span class="s2">"fun"</span><span class="p">:</span> <span class="s2">"cr"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">arglag</span><span class="o">=</span><span class="p">{</span><span class="s2">"fun"</span><span class="p">:</span> <span class="s2">"ps"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="mi">6</span><span class="p">})</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">X</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">design_matrix</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="s2">"cb"</span><span class="p">,</span> <span class="n">cb</span><span class="p">),</span> <span class="p">(</span><span class="s2">"season"</span><span class="p">,</span> <span class="n">dl</span><span class="o">.</span><span class="n">onebasis</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="s2">"ns"</span><span class="p">,</span> <span class="n">df</span><span class="o">=</span><span class="mi">38</span><span class="p">)),</span> <span class="n">intercept</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">fit</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">fit_pgam</span><span class="p">(</span><span class="s2">"death ~ "</span> <span class="o">+</span> <span class="s2">" + "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" + C(dow)"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">X</span><span class="p">),</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>                  <span class="n">penalties</span><span class="o">=</span><span class="p">{</span><span class="s2">"cb"</span><span class="p">:</span> <span class="n">dl</span><span class="o">.</span><span class="n">cbpen</span><span class="p">(</span><span class="n">cb</span><span class="p">)},</span> <span class="n">family</span><span class="o">=</span><span class="s2">"quasipoisson"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"reml"</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">fit</span><span class="o">.</span><span class="n">sp</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">edf_by</span><span class="p">(</span><span class="s2">"cb"</span><span class="p">),</span> <span class="n">fit</span><span class="o">.</span><span class="n">scale</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">pred</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">crosspred</span><span class="p">(</span><span class="n">cb</span><span class="p">,</span> <span class="n">fit</span><span class="p">,</span> <span class="n">cen</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cb"</span><span class="p">)</span>   <span class="c1"># works like any other model</span>
 </code></pre></div>
 <h2 id="agreement-with-mgcv">Agreement with mgcv<a class="headerlink" href="#agreement-with-mgcv" title="Permanent link">&para;</a></h2>
-<p><code>tools/make_fixtures_pen.R</code> fits the same models with <code>gam</code> (mgcv 1.9). At fixed smoothing parameters the REML score, coefficients, covariance, scale, effective degrees of freedom and deviance agree to 1e-8 or better, which pins the criterion itself. With smoothing parameters selected (Poisson REML, quasi-Poisson REML with the scale estimated, Poisson ML, <code>cr</code>/<code>cr</code> quasi-Poisson, and a P-spline cross-basis with an additional ridge penalty on the lag coefficients), the tests in <code>tests/test_penalized.py</code> require the optimised scores to agree to 1e-4, the smoothing parameters to 1e-3 relative (1e-4 for the added ridge penalty) and the cross-basis coefficients to between 1e-6 and 5e-3 absolute, depending on the model. The residual differences come from the two optimisers stopping at slightly different points on a flat criterion. These are the fixture models. On harder problems the selected smoothing parameters can differ by much more (see the README and <code>docs/validation.md</code>), and passing mgcv's <code>sp=</code> reproduces its fit. Two details are worth knowing:</p>
+<p><code>tools/make_fixtures_pen.R</code> fits the same models with <code>gam</code> (mgcv 1.9). At fixed smoothing parameters the REML score, coefficients, covariance, scale, effective degrees of freedom and deviance agree to 1e-8 or better, which pins the criterion itself. With smoothing parameters selected (Poisson REML, quasi-Poisson REML with the scale estimated, Poisson ML, <code>cr</code>/<code>cr</code> quasi-Poisson, and a P-spline cross-basis with an additional ridge penalty on the lag coefficients), the tests in <code>tests/test_penalized.py</code> require the optimised scores to agree to 1e-4, the smoothing parameters to 1e-3 relative (1e-4 for the added ridge penalty) and the cross-basis coefficients to between 1e-6 and 5e-3 absolute, depending on the model. The residual differences come from the two optimisers stopping at slightly different points on a flat criterion. These are the fixture models. On harder problems the selected smoothing parameters can differ by much more (see below and the <a href="../validation/">validation</a> page), and passing mgcv's <code>sp=</code> reproduces its fit. Two details are worth knowing:</p>
 <ul>
 <li>mgcv reports, and scales the covariance by, the Fletcher (2012) corrected Pearson estimate of the scale in place of the REML scale. <code>fit_pgam</code> does the same (<code>fit.scale</code>, with the REML value in <code>fit.reml_scale</code>).</li>
 <li>mgcv's ML criterion uses the log determinant of the penalised Hessian projected onto the range space of the penalty (the unpenalised coefficients are profiled instead of integrated). <code>method="ml"</code> reproduces that.</li>
@@ -1116,6 +1256,9 @@ models while the scores agreed to 1e-5 relative.</p>
 
 
 
+
+  
+  
 
 
 

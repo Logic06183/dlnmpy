@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Distributed lag non-linear models (DLNMs) in Python, checked against R">
+        <meta name="description" content="From pip install to a temperature-mortality curve in about ten lines">
       
       
         <meta name="author" content="Craig Parker">
@@ -18,7 +18,7 @@
         <link rel="prev" href="..">
       
       
-        <link rel="next" href="../coming-from-r/">
+        <link rel="next" href="../your-data/">
       
       
         
@@ -63,7 +63,7 @@
 
     
     
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://logic06183.github.io/dlnmpy/quickstart.md"></head>
   
   
     
@@ -433,6 +433,114 @@
   
   
     <li class="md-nav__item">
+      <a href="../your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using your own data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reading-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../coming-from-r/" class="md-nav__link">
         
   
@@ -473,17 +581,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
     
   
-    Guides
+    Background
   
 
     
@@ -494,12 +602,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Guides
+    Background
   
 
           </label>
@@ -700,10 +808,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
             
   
   
@@ -721,8 +829,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1019,6 +1127,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to cite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1138,6 +1273,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"dlnmpy[models,plot]"</span>
 </code></pre></div>
 <p>The core needs only numpy, scipy and pandas. The <code>models</code> extra adds statsmodels for model fitting and <code>plot</code> adds matplotlib for the figures. Python 3.9 or later.</p>
+<p>Add <code>twostage</code> for several cities. For the development version, use <code>pip install git+https://github.com/Logic06183/dlnmpy.git</code>. With conda, <code>environment.yml</code> in the repository creates an environment: <code>conda env create -f environment.yml</code>.</p>
 <h2 id="load-the-data">Load the data<a class="headerlink" href="#load-the-data" title="Permanent link">&para;</a></h2>
 <p>The Chicago NMMAPS data from the R package ship with dlnmpy: daily deaths and temperature (°C) for Chicago, 1987 to 2000.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dlnmpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dl</span>
@@ -1157,25 +1293,33 @@
 <p><img alt="Overall cumulative exposure-response curve for temperature and mortality in Chicago" src="../assets/quickstart_curve.png" /></p>
 <p>The figure shows the relative risk of death over lags 0 to 21, relative to the minimum mortality temperature (the dashed line), with the cold side in light grey and the heat side in dark grey. The percentiles of temperature run along the top and the distribution of daily temperature sits underneath.</p>
 <h2 id="get-the-numbers">Get the numbers<a class="headerlink" href="#get-the-numbers" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">fit</span><span class="o">.</span><span class="n">mmt</span><span class="p">()</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">fit</span><span class="o">.</span><span class="n">mmt</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># MMTResult(mmt=23.90, 95% CI (22.60, 28.60), percentile=90.6)</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">fit</span><span class="o">.</span><span class="n">rr_at</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">99</span><span class="p">])</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">fit</span><span class="o">.</span><span class="n">rr_at</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">99</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1">#    percentile    temp     rr    low   high</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># 0         1.0 -15.000  1.267  1.182  1.357</span>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># 1        99.0  28.611  1.039  0.976  1.107</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">fit</span><span class="o">.</span><span class="n">attributable</span><span class="p">()</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># attributable numbers and fractions with 95% intervals for</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># total, cold, heat, extreme cold, moderate cold, moderate heat, extreme heat</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># deaths attributable to cold, heat and their extreme and moderate parts</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">fit</span><span class="o">.</span><span class="n">attributable</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)[[</span><span class="s2">"component"</span><span class="p">,</span> <span class="s2">"an"</span><span class="p">,</span> <span class="s2">"af"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1">#        component         an     af</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># 0          total  48340.813  0.082</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># 1           cold  47362.024  0.080</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># 2           heat    993.621  0.002</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># 3   extreme cold   3706.318  0.006</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># 4  moderate cold  43816.310  0.074</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># 5  moderate heat    185.205  0.000</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># 6   extreme heat    811.955  0.001</span>
 </code></pre></div>
 <p>The intervals for the MMT and the attributable fractions come from Monte Carlo simulation of the coefficients. Pass <code>seed=</code> to fix them.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Choose your own bases with <code>argvar</code> and <code>arglag</code>, as in the <a href="../api/workflow/">API reference for <code>dlnm</code></a>.</li>
-<li>Build each step yourself (cross-basis, model, prediction) as in R: see <a href="../coming-from-r/">Coming from R</a>.</li>
-<li>Pool several cities with a <a href="../api/twostage/">two-stage design</a>.</li>
-<li>The <code>examples/</code> folder in the repository reproduces the R vignette and six published analyses.</li>
+<li><a href="../reading-results/">Reading the results</a>: what these numbers mean and what to check.</li>
+<li><a href="../your-data/">Using your own data</a>: from a CSV to this point.</li>
+<li><a href="../recipes/">Recipes</a>: heat only, several cities, case-crossover, gridded exposures.</li>
+<li>The <a href="https://github.com/Logic06183/dlnmpy/tree/main/examples"><code>examples/</code></a> folder reproduces the R vignette and six published analyses.</li>
+<li><a href="../coming-from-r/">Coming from R</a>: each step on its own, next to the R code.</li>
 </ul>
 
 
@@ -1183,6 +1327,9 @@
 
 
 
+
+  
+  
 
 
 
@@ -1231,13 +1378,13 @@
         
         
           
-          <a href="../coming-from-r/" class="md-footer__link md-footer__link--next" aria-label="Next: Coming from R">
+          <a href="../your-data/" class="md-footer__link md-footer__link--next" aria-label="Next: Using your own data">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Coming from R
+                Using your own data
               </div>
             </div>
             <div class="md-footer__button md-icon">

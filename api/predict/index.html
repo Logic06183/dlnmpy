@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Distributed lag non-linear models (DLNMs) in Python, checked against R">
+        <meta name="description" content="crosspred and crossreduce, and the objects they return">
       
       
         <meta name="author" content="Craig Parker">
@@ -63,7 +63,7 @@
 
     
     
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://logic06183.github.io/dlnmpy/api/predict.md"></head>
   
   
     
@@ -320,6 +320,114 @@
   
   
     <li class="md-nav__item">
+      <a href="../../your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using your own data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reading-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../coming-from-r/" class="md-nav__link">
         
   
@@ -360,17 +468,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
     
   
-    Guides
+    Background
   
 
     
@@ -381,12 +489,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Guides
+    Background
   
 
           </label>
@@ -589,10 +697,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
             
   
   
@@ -610,8 +718,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -795,6 +903,204 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.z" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        z
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.predlag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        predlag
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.is_exp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_exp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.matlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        matlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.mathigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mathigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.alllow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        alllow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.allhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.cumlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cumlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.cumhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cumhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.matRRfit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        matRRfit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.matRRlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        matRRlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.matRRhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        matRRhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.allRRfit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allRRfit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.allRRlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allRRlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.allRRhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allRRhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.cumRRfit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cumRRfit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.cumRRlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cumRRlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.cumRRhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cumRRhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dlnmpy.predict.CrossPred.overall" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -838,6 +1144,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -867,10 +1195,109 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.z" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        z
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.is_exp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_exp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dlnmpy.predict.CrossReduce.x" class="md-nav__link">
     <span class="md-ellipsis">
       
         x
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.low" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        low
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.high" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        high
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.RRfit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RRfit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.RRlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RRlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.RRhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RRhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.to_dataframe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_dataframe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot
       
     </span>
   </a>
@@ -1066,6 +1493,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to cite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1116,6 +1570,204 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.z" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        z
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.predlag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        predlag
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.is_exp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_exp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.matlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        matlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.mathigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mathigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.alllow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        alllow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.allhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.cumlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cumlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.cumhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cumhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.matRRfit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        matRRfit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.matRRlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        matRRlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.matRRhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        matRRhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.allRRfit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allRRfit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.allRRlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allRRlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.allRRhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allRRhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.cumRRfit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cumRRfit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.cumRRlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cumRRlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.cumRRhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cumRRhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dlnmpy.predict.CrossPred.overall" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1159,6 +1811,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossPred.plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1188,10 +1862,109 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.z" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        z
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.is_exp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_exp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dlnmpy.predict.CrossReduce.x" class="md-nav__link">
     <span class="md-ellipsis">
       
         x
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.low" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        low
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.high" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        high
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.RRfit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RRfit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.RRlow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RRlow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.RRhigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RRhigh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.to_dataframe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_dataframe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dlnmpy.predict.CrossReduce.plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot
       
     </span>
   </a>
@@ -1529,6 +2302,51 @@ given to <code>to_dataframe</code>).</p>
     </table>
 
 
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            CrossPred
+
+
+  
+      dataclass
+   (dlnmpy.predict.CrossPred)" href="#dlnmpy.predict.CrossPred">CrossPred</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Estimates by exposure and lag, and the overall cumulative association.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">dlnmpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dl</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">df</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">chicago_nmmaps</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">dlnm</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="s2">"death"</span><span class="p">,</span> <span class="s2">"temp"</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">dow</span><span class="o">=</span><span class="s2">"dow"</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">pred</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">crosspred</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">cb</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">at</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span> <span class="n">cen</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cb"</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">pred</span><span class="o">.</span><span class="n">overall</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>               <span class="c1"># RR over lags 0 to 21, relative to 21 °C</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">    var    fit    low   high</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="go">0 -10.0  1.200  1.131  1.273</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">1  30.0  1.048  0.953  1.153</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">pred</span><span class="o">.</span><span class="n">slice_var</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>   <span class="c1"># RR at 30 °C, lag by lag</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="go">   lag    fit    low   high</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="go">0  0.0  1.053  1.026  1.080</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="go">1  1.0  1.090  1.076  1.103</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="go">2  2.0  1.074  1.059  1.089</span>
+</code></pre></div>
+
+
     </div>
 
 </div>
@@ -1580,6 +2398,20 @@ effects over integer lags. Exponentiated versions (<code>allRRfit</code>,
 model link (log or logit) makes them the natural scale.</p>
 
 
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">dlnmpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dl</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">df</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">chicago_nmmaps</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">dlnm</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="s2">"death"</span><span class="p">,</span> <span class="s2">"temp"</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">dow</span><span class="o">=</span><span class="s2">"dow"</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">pred</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">at</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span> <span class="n">cen</span><span class="o">=</span><span class="mi">21</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">pred</span><span class="o">.</span><span class="n">allRRfit</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>       <span class="c1"># overall cumulative RR</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">[1.2, 1.048]</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">pred</span><span class="o">.</span><span class="n">matRRfit</span><span class="o">.</span><span class="n">shape</span>                   <span class="c1"># exposure values by lags</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">(2, 22)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">pred</span><span class="o">.</span><span class="n">to_dataframe</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>             <span class="c1"># the same as a long table</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="go">(44, 6)</span>
+</code></pre></div>
+
+
 
 
 
@@ -1597,6 +2429,438 @@ model link (log or logit) makes them the natural scale.</p>
 
 
 
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.z" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">z</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.z" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">z</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Normal quantile for <code>ci_level</code> (1.96 for 95%).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.predlag" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">predlag</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.predlag" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">predlag</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The lags of the columns of <code>matfit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.is_exp" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">is_exp</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.is_exp" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">is_exp</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>True for a log or logit link, where effects are reported as ratios.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.matlow" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">matlow</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.matlow" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">matlow</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Lower limit of <code>matfit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.mathigh" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">mathigh</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.mathigh" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">mathigh</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Upper limit of <code>matfit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.alllow" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">alllow</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.alllow" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">alllow</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Lower limit of <code>allfit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.allhigh" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">allhigh</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.allhigh" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">allhigh</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Upper limit of <code>allfit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.cumlow" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">cumlow</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.cumlow" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">cumlow</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Lower limit of <code>cumfit</code>, or None.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.cumhigh" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">cumhigh</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.cumhigh" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">cumhigh</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Upper limit of <code>cumfit</code>, or None.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.matRRfit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">matRRfit</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.matRRfit" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">matRRfit</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Lag-specific effects, exponentiated (exposure values by lags).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.matRRlow" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">matRRlow</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.matRRlow" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">matRRlow</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Lower limit of <code>matRRfit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.matRRhigh" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">matRRhigh</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.matRRhigh" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">matRRhigh</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Upper limit of <code>matRRfit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.allRRfit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">allRRfit</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.allRRfit" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">allRRfit</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Overall cumulative effect, exponentiated: the RR (or OR) at each exposure.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.allRRlow" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">allRRlow</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.allRRlow" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">allRRlow</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Lower limit of <code>allRRfit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.allRRhigh" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">allRRhigh</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.allRRhigh" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">allRRhigh</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Upper limit of <code>allRRfit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.cumRRfit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">cumRRfit</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.cumRRfit" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">cumRRfit</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Incremental cumulative effects, exponentiated, or None.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.cumRRlow" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">cumRRlow</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.cumRRlow" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">cumRRlow</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Lower limit of <code>cumRRfit</code>, or None.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossPred.cumRRhigh" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">cumRRhigh</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossPred.cumRRhigh" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">cumRRhigh</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Upper limit of <code>cumRRfit</code>, or None.</p>
+
+    </div>
+
+</div>
+
 
 
 
@@ -1613,7 +2877,10 @@ model link (log or logit) makes them the natural scale.</p>
 
     <div class="doc doc-contents ">
 
-        <p>DataFrame of the overall cumulative association.</p>
+        <p>DataFrame of the overall cumulative association, with columns
+<code>var</code>, <code>fit</code>, <code>low</code> and <code>high</code>: the effect of an exposure held at
+<code>var</code> on every lag, relative to one held at <code>cen</code>. <code>exp=False</code>
+gives the log scale.</p>
 
 
     </div>
@@ -1684,6 +2951,47 @@ pandas, seaborn, plotnine or export.</p>
 
 </div>
 
+<div class="doc doc-object doc-function">
+
+
+<h3 id="dlnmpy.predict.CrossPred.summary" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">summary</span>
+
+
+<a href="#dlnmpy.predict.CrossPred.summary" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">summary</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>What was predicted and from which model, as text to print.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="dlnmpy.predict.CrossPred.plot" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">plot</span>
+
+
+<a href="#dlnmpy.predict.CrossPred.plot" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">plot</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Plot with <code>dlnmpy.plot.plot_crosspred</code>: <code>plot("overall")</code>,
+<code>plot("slices", var=..., lag=...)</code>, <code>plot("contour")</code> or <code>plot("3d")</code>.</p>
+
+
+    </div>
+
+</div>
+
 
 
   </div>
@@ -1730,6 +3038,320 @@ reduced coefficients/vcov can be used, e.g., in multivariate
 meta-analysis.</p>
 
 
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>basis</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            CrossBasis
+
+
+  
+      dataclass
+   (dlnmpy.core.CrossBasis)" href="../bases/#dlnmpy.core.CrossBasis">CrossBasis</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>model</code>
+            </td>
+            <td>
+                  <code>fitted model</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>type</code>
+            </td>
+            <td>
+                  <code>(&#39;overall&#39;, &#39;lag&#39;, &#39;var&#39;)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Which one-dimensional summary to take.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;overall&#34;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The lag or the exposure, for <code>type="lag"</code> and <code>type="var"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>coef</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Coefficients and covariance matrix, instead of <code>model</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>vcov</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Coefficients and covariance matrix, instead of <code>model</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>model_link</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>at</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Exposure grid, as in <code>crosspred</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>from_</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Exposure grid, as in <code>crosspred</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>to</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Exposure grid, as in <code>crosspred</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>by</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Exposure grid, as in <code>crosspred</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>lag</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> or (<span title="int">int</span>, <span title="int">int</span>)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Lag period to reduce over.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>bylag</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Step along the lags, for <code>type="var"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cen</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> or <span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Reference exposure, as in <code>crosspred</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>ci_level</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+            <td>
+                  <code>0.95</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Name of the basis columns in the model.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;cb&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            CrossReduce
+
+
+  
+      dataclass
+   (dlnmpy.predict.CrossReduce)" href="#dlnmpy.predict.CrossReduce">CrossReduce</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Reduced <code>coef</code> and <code>vcov</code>, and the fitted curve.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">dlnmpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dl</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">df</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">chicago_nmmaps</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">dlnm</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="s2">"death"</span><span class="p">,</span> <span class="s2">"temp"</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">dow</span><span class="o">=</span><span class="s2">"dow"</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">red</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">crossreduce</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">cb</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">cen</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cb"</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">cb</span><span class="o">.</span><span class="n">ncol</span><span class="p">,</span> <span class="n">red</span><span class="o">.</span><span class="n">coef</span><span class="o">.</span><span class="n">size</span>            <span class="c1"># 20 parameters become 4</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">(20, 4)</span>
+</code></pre></div>
+
+
     </div>
 
 </div>
@@ -1772,6 +3394,18 @@ meta-analysis.</p>
         <p>Reduced one-dimensional summary of a DLNM (see <code>crossreduce</code>).</p>
 
 
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">dlnmpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dl</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">df</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">chicago_nmmaps</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">dl</span><span class="o">.</span><span class="n">dlnm</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="s2">"death"</span><span class="p">,</span> <span class="s2">"temp"</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">dow</span><span class="o">=</span><span class="s2">"dow"</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">red</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">reduce</span><span class="p">(</span><span class="n">cen</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">at</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">red</span><span class="o">.</span><span class="n">to_dataframe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">    var    fit    low   high</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="go">0 -10.0  1.200  1.131  1.273</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">1  30.0  1.048  0.953  1.153</span>
+</code></pre></div>
+
+
 
 
 
@@ -1788,6 +3422,54 @@ meta-analysis.</p>
 
 
 
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossReduce.z" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">z</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossReduce.z" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">z</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Normal quantile for <code>ci_level</code> (1.96 for 95%).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossReduce.is_exp" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">is_exp</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossReduce.is_exp" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">is_exp</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>True for a log or logit link, where effects are reported as ratios.</p>
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-attribute">
 
@@ -1813,8 +3495,169 @@ meta-analysis.</p>
 
 </div>
 
+<div class="doc doc-object doc-attribute">
 
 
+
+<h3 id="dlnmpy.predict.CrossReduce.low" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">low</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossReduce.low" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">low</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Lower limit of <code>fit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossReduce.high" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">high</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossReduce.high" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">high</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Upper limit of <code>fit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossReduce.RRfit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">RRfit</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossReduce.RRfit" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">RRfit</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><code>fit</code>, exponentiated.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossReduce.RRlow" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">RRlow</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossReduce.RRlow" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">RRlow</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Lower limit of <code>RRfit</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dlnmpy.predict.CrossReduce.RRhigh" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">RRhigh</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#dlnmpy.predict.CrossReduce.RRhigh" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">RRhigh</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Upper limit of <code>RRfit</code>.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="dlnmpy.predict.CrossReduce.to_dataframe" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">to_dataframe</span>
+
+
+<a href="#dlnmpy.predict.CrossReduce.to_dataframe" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">to_dataframe</span><span class="p">(</span><span class="n">exp</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The curve as a DataFrame with <code>var</code> (or <code>lag</code>), <code>fit</code>, <code>low</code> and
+<code>high</code>, exponentiated for a log or logit link unless <code>exp</code> says otherwise.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="dlnmpy.predict.CrossReduce.plot" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">plot</span>
+
+
+<a href="#dlnmpy.predict.CrossReduce.plot" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">plot</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Plot with <code>dlnmpy.plot.plot_crossreduce</code>.</p>
+
+
+    </div>
+
+</div>
 
 
 
@@ -1829,6 +3672,9 @@ meta-analysis.</p>
 
 
 
+
+  
+  
 
 
 

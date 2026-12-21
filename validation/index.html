@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Distributed lag non-linear models (DLNMs) in Python, checked against R">
+        <meta name="description" content="How closely dlnmpy matches R, function by function and on six published analyses">
       
       
         <meta name="author" content="Craig Parker">
@@ -63,7 +63,7 @@
 
     
     
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://logic06183.github.io/dlnmpy/validation.md"></head>
   
   
     
@@ -320,6 +320,114 @@
   
   
     <li class="md-nav__item">
+      <a href="../your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using your own data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reading-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../coming-from-r/" class="md-nav__link">
         
   
@@ -362,17 +470,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
     
   
-    Guides
+    Background
   
 
     
@@ -383,12 +491,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Guides
+    Background
   
 
           </label>
@@ -487,6 +595,39 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unit-fixtures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unit fixtures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#points-about-equivalence-with-r" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Points about equivalence with R
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#gasparrini-et-al-2015-lancet-england-wales" class="md-nav__link">
@@ -769,10 +910,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
             
   
   
@@ -790,8 +931,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1088,6 +1229,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to cite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1113,6 +1281,39 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unit-fixtures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unit fixtures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#points-about-equivalence-with-r" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Points about equivalence with R
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#gasparrini-et-al-2015-lancet-england-wales" class="md-nav__link">
@@ -1283,6 +1484,116 @@ the conventions that differ from <code>mvmeta</code>, are in its <code>docs/vali
 The two published analyses below stay here because they run both stages.
 Their meta-analysis rows are repeated there. The numbers below were produced
 before the split and reproduced unchanged after it (18 September 2026).</p>
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Agreement with R</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basis and cross-basis matrices (36 basis specs, 12 cross-bases)</td>
+<td>1e-12</td>
+<td><code>tests/</code>, fixtures from <code>tools/make_fixtures.R</code></td>
+</tr>
+<tr>
+<td><code>crosspred</code> / <code>crossreduce</code> fits, standard errors, reduced coefficients</td>
+<td>1e-12</td>
+<td><code>tests/</code></td>
+</tr>
+<tr>
+<td><code>glm()</code> coefficients through statsmodels (<code>fit_glm</code>)</td>
+<td>1e-14</td>
+<td><code>tests/test_model.py</code></td>
+</tr>
+<tr>
+<td>Five complete analyses end to end, 102 quantities (GLM, OLS, logistic, conditional logistic)</td>
+<td>better than 1e-8, most 1e-12</td>
+<td><code>tools/side_by_side.py</code></td>
+</tr>
+<tr>
+<td>64 edge cases (negative lags, sub-periods, exposure histories, <code>bylag</code>, <code>group</code>, explicit knots, <code>attrdl</code> variants)</td>
+<td>1e-6 or better, most 1e-12</td>
+<td>audit for 0.6.0, see <code>CHANGELOG.md</code></td>
+</tr>
+<tr>
+<td><code>dlnm()</code> one-call workflow (single and grouped series), <code>fit_glm</code> with an offset and aliased columns, <code>fit_clogit</code> with missing rows, <code>attrdl(group=)</code></td>
+<td>coefficients 1e-13, intervals 1e-11, AF 1e-15</td>
+<td>audit for 0.7.0, see <code>CHANGELOG.md</code></td>
+</tr>
+<tr>
+<td><code>attrdl.R</code>, <code>findmin.R</code> (attributable risk, MMT)</td>
+<td>1e-8</td>
+<td><code>tests/test_attribution.py</code></td>
+</tr>
+<tr>
+<td><code>mixmeta</code> (REML, BLUPs, predictions, Q, I²), in the companion package <a href="https://github.com/Logic06183/mixmetapy">mixmetapy</a></td>
+<td>1e-5 on the validation fixture; a few times 1e-5 on <code>Psi</code> and BLUPs for other designs, where these flat likelihoods leave R's optimiser short of Python's</td>
+<td><code>tests/test_mixmeta.py</code> there; the two-stage pipeline in <code>tests/test_twostage.py</code></td>
+</tr>
+<tr>
+<td><code>mgcv::gam</code> penalised DLNMs: penalty matrices and the REML/ML criterion</td>
+<td>machine precision; coefficients to 1e-10 <strong>at matched smoothing parameters</strong></td>
+<td><code>tests/test_penalized.py</code></td>
+</tr>
+<tr>
+<td>the same, end to end (dlnmpy choosing its own smoothing parameters)</td>
+<td>scores to 1e-5 relative, but smoothing parameters and coefficients can differ materially (see the <a href="../penalized/">penalised DLNMs</a> page)</td>
+<td><code>tests/test_penalized.py</code></td>
+</tr>
+<tr>
+<td>Gasparrini et al. 2015 <em>Lancet</em>, England and Wales, 10 regions</td>
+<td>2,545 comparisons, 0 failures; identical MMT percentiles; AF to 4e-5 points</td>
+<td><code>examples/lancet_2015.py</code>, <code>examples/lancet2015_vs_r.py</code></td>
+</tr>
+<tr>
+<td>Gasparrini and Armstrong 2013 <em>BMC MRM</em></td>
+<td>22,771 intermediates, 0 failures; reductions to 1e-13</td>
+<td><code>examples/bmcmrm_2013.py</code>, <code>examples/bmcmrm2013_vs_r.py</code></td>
+</tr>
+<tr>
+<td>Gasparrini 2014 <em>Stat Med</em> (miners cohort, Cox)</td>
+<td>102,224 comparisons, 0 failures</td>
+<td><code>examples/statmed2014.py</code></td>
+</tr>
+<tr>
+<td>Gasparrini and Leone 2014 <em>BMC MRM</em> (attributable risk)</td>
+<td>22,690 comparisons, 0 failures; AF to 1e-13</td>
+<td><code>examples/leone2014.py</code></td>
+</tr>
+<tr>
+<td>Vicedo-Cabrera et al. 2019 <em>Epidemiology</em> (projections)</td>
+<td>11,060 comparisons, 0 failures; AF to 1e-12</td>
+<td><code>examples/vicedo2019.py</code></td>
+</tr>
+<tr>
+<td>Gasparrini et al. 2017 <em>Biometrics</em> (penalised)</td>
+<td>66 comparisons at mgcv's smoothing parameters, 0 failures</td>
+<td><code>examples/biomet2017.py</code></td>
+</tr>
+<tr>
+<td>CHAP-EWARS early-warning model, ported to Python independently by Geir Kjetil Sandve: six cross-bases (two datasets, lags 1-3 and 1-6, grouped by location)</td>
+<td>382,206 values, 0 failures; max difference 3.9e-15 on macOS arm64, 3.1e-14 on Linux x86_64</td>
+<td><code>examples/chap_ewars_vs_r.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>The tests and scripts named here are in the <a href="https://github.com/Logic06183/dlnmpy">repository</a>. If you find a number that differs from R, open an issue with the R code and the Python code side by side.</p>
+<h2 id="unit-fixtures">Unit fixtures<a class="headerlink" href="#unit-fixtures" title="Permanent link">&para;</a></h2>
+<p><code>tools/make_fixtures.R</code> runs the R package on the vignette examples and writes every intermediate object to <code>tests/fixtures/</code> as CSV and JSON: 36 basis-function specifications (with and without values outside the fitting range), 12 cross-bases, 12 prediction objects, 7 reductions, the penalty matrices, and R's <code>pretty()</code>, <code>quantile()</code> and knot helpers. The Python test-suite compares against these numbers with absolute tolerances of 1e-10 to 1e-12.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest            # 390 tests: 383 run by default, 7 in the slow tier; some skip without the [dev,docs] extras
+</code></pre></div>
+<p>A second, independent check lives in <code>tools/side_by_side.R</code> / <code>tools/side_by_side.py</code>: five complete analyses are run end to end in both languages, including the model fit, on data and specifications not used for the unit-test fixtures (the <code>drug</code> trial with OLS on exposure histories, the <code>nested</code> case-control study with conditional logistic regression, a logistic and a quasi-Poisson Chicago model with threshold, polynomial, strata and integer bases, 80% and 90% intervals, exposure-history matrices passed to <code>at</code>, and a four-city simulation with known truth). All 98 quantities compared with R agree to better than 1e-8, and most to 1e-12. The other four checks are of the simulated cities against their known truth. The report is printed by <code>python tools/side_by_side.py</code> and the test-suite runs it too.</p>
+<h2 id="points-about-equivalence-with-r">Points about equivalence with R<a class="headerlink" href="#points-about-equivalence-with-r" title="Permanent link">&para;</a></h2>
+<ul>
+<li>R's <code>glm</code> handles rank-deficient designs by dropping aliased columns (reported as <code>NA</code>), whereas statsmodels uses a pseudo-inverse and a numerical rank. <code>fit_glm</code> reproduces R's behaviour (drops aliased columns using the same criterion as LINPACK's <code>dqrdc2</code>, solves the IRLS step by QR, and computes the quasi-likelihood dispersion with R's residual degrees of freedom). This is why the example-1 coefficients agree to 1e-14. Without it they would agree only to 1e-6.</li>
+<li>R's <code>glm</code> stops iterating at a looser tolerance (<code>epsilon = 1e-8</code>) than <code>fit_glm</code> does. With R's default settings, standard errors differ from Python's at about 1e-7. Tightening R's <code>glm.control(epsilon = 1e-14)</code> brings the two to 1e-15, so the difference comes from R's convergence criterion and the algorithms themselves agree.</li>
+<li>For conditional logistic regression, statsmodels' default optimiser (BFGS) can stop on a flat likelihood with coefficients 0.02 away from <code>survival::clogit</code>, and its covariance is a numerical approximation. <code>fit_clogit</code> uses Newton-Raphson and an extrapolated finite-difference Hessian of the analytic score, which matches R to 1e-9.</li>
+<li>The reference level of categorical terms in patsy formulas is the first level in alphabetical order, as in R for character vectors. R factors with explicit levels may differ. This does not affect the cross-basis coefficients.</li>
+</ul>
 <h2 id="gasparrini-et-al-2015-lancet-england-wales">Gasparrini et al. (2015) <em>Lancet</em>, England &amp; Wales<a class="headerlink" href="#gasparrini-et-al-2015-lancet-england-wales" title="Permanent link">&para;</a></h2>
 <blockquote>
 <p>Gasparrini A, Guo Y, Hashizume M, et al. Mortality risk attributable to high
@@ -1686,6 +1997,9 @@ dropped from the fit (3,208 of 5,114 in a test with 200 missing exposures and
 
 
 
+
+  
+  
 
 
 

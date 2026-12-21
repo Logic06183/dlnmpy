@@ -1,0 +1,3814 @@
+# dlnmpy
+
+> Distributed lag non-linear models (DLNMs) in Python, checked against R. A port of R's dlnm for exposures with delayed effects, mostly temperature and daily deaths, with the minimum mortality temperature, attributable risk, two-stage designs and figures.
+
+## Using dlnmpy
+
+Install with `pip install "dlnmpy[models,plot]"`. Plain `pip install dlnmpy` cannot fit models or plot.
+
+Start from `dlnm()`. Drop to `crossbasis`, `fit_glm` and `crosspred` only for something it does not cover.
+
+```python
+import dlnmpy as dl
+
+df = dl.datasets.chicago_nmmaps()     # yours: one row per day, sorted, no missing days
+fit = dl.dlnm(df, outcome="death", exposure="temp", lag=21,
+              time="date", df_per_year=7, dow="dow", controls=["rhum"])
+
+print(fit.summary())
+m = fit.mmt(seed=1)                   # m.mmt, m.low, m.high, m.percentile
+rr = fit.rr_at([1, 99])               # columns: percentile, temp (your exposure's name), rr, low, high
+tab = fit.attributable(seed=1)        # columns: component, range, an, an_low, an_high, af, af_low, af_high
+curve = fit.predict(at=[-10, 30]).overall()        # columns: var, fit, low, high
+fit.figure(xlab="Temperature (°C)").figure.savefig("curve.png")
+```
+
+Rules that prevent wrong answers:
+
+1. Lags are counted in rows. Make sure the date column holds dates and not text (`pd.to_datetime(df["date"], format="%d/%m/%Y")`), sort by it, and fill missing days with `asfreq("D")` before fitting.
+2. Always pass `time=`. Without it season is not controlled and the temperature effect is confounded.
+3. Percentile arguments run from 0 to 100: `rr_at([1, 99])`. Only `quantile7` takes 0 to 1.
+4. Every RR is relative to a reference, `cen`. The methods of `dlnm()` use the MMT. `crosspred` uses the middle of the range unless you pass `cen=`.
+5. `rr` and `overall()` are cumulative: the exposure held at that value on every lag, against `cen` on every lag. For one lag, use `pred.slice_lag(lag)` or `pred.slice_var(value)`.
+6. `af` is a proportion. `an` covers the whole series, not a year.
+7. Several places in one table need `group=`. For effects that may differ by place, fit one model each and pool with `stack_reduced`, `mixmetapy.mixmeta` and `predict_reduced`.
+8. `crosspred(..., name=)` must match the name given to `design_matrix` or `to_dataframe`.
+9. If the MMT or its interval sits on the 1st or 99th percentile, tell the user. The data do not identify a minimum there.
+10. Tell the user which lag, knots, df per year and reference you chose. They are modelling decisions, and they belong to the user.
+
+Do not write R-style formulas such as `death ~ cb`. `fit_glm` sees only the columns of the data, and `crosspred` finds the coefficients by names such as `cb_v1_l1`. Use `dlnm()`, or `design_matrix` as in [Coming from R](https://logic06183.github.io/dlnmpy/coming-from-r.md).
+
+---
+
+# Quickstart
+
+From `pip install` to a heat-mortality curve in about ten lines.
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Logic06183/dlnmpy/blob/main/examples/quickstart.ipynb)
+
+## Install
+
+```bash
+pip install "dlnmpy[models,plot]"
+```
+
+The core needs only numpy, scipy and pandas. The `models` extra adds statsmodels for model fitting and `plot` adds matplotlib for the figures. Python 3.9 or later.
+
+Add `twostage` for several cities. For the development version, use `pip install git+https://github.com/Logic06183/dlnmpy.git`. With conda, `environment.yml` in the repository creates an environment: `conda env create -f environment.yml`.
+
+## Load the data
+
+The Chicago NMMAPS data from the R package ship with dlnmpy: daily deaths and temperature (°C) for Chicago, 1987 to 2000.
+
+```python
+import dlnmpy as dl
+
+chicago = dl.datasets.chicago_nmmaps()
+chicago[["date", "death", "temp", "dow"]].head()
+```
+
+## Fit the model
+
+One call builds the cross-basis for temperature over lags 0 to 21, adds a seasonal spline with 7 df per year and day of the week, and fits a quasi-Poisson model.
+
+```python
+fit = dl.dlnm(chicago, outcome="death", exposure="temp", lag=21,
+              time="time", df_per_year=7, dow="dow")
+```
+
+With no `argvar` or `arglag` given, dlnmpy uses the usual defaults from the literature: a natural cubic spline of temperature with knots at the 10th, 75th and 90th percentiles, and a natural cubic spline of the lags with knots equally spaced on the log scale.
+
+## Plot the curve
+
+```python
+fit.figure(xlab="Temperature (°C)")
+```
+
+![Overall cumulative exposure-response curve for temperature and mortality in Chicago](https://logic06183.github.io/dlnmpy/assets/quickstart_curve.png)
+
+The figure shows the relative risk of death over lags 0 to 21, relative to the minimum mortality temperature (the dashed line), with the cold side in light grey and the heat side in dark grey. The percentiles of temperature run along the top and the distribution of daily temperature sits underneath.
+
+## Get the numbers
+
+```python
+fit.mmt(seed=1)
+# MMTResult(mmt=23.90, 95% CI (22.60, 28.60), percentile=90.6)
+
+fit.rr_at([1, 99]).round(3)
+#    percentile    temp     rr    low   high
+# 0         1.0 -15.000  1.267  1.182  1.357
+# 1        99.0  28.611  1.039  0.976  1.107
+
+# deaths attributable to cold, heat and their extreme and moderate parts
+fit.attributable(seed=1)[["component", "an", "af"]].round(3)
+#        component         an     af
+# 0          total  48340.813  0.082
+# 1           cold  47362.024  0.080
+# 2           heat    993.621  0.002
+# 3   extreme cold   3706.318  0.006
+# 4  moderate cold  43816.310  0.074
+# 5  moderate heat    185.205  0.000
+# 6   extreme heat    811.955  0.001
+```
+
+The intervals for the MMT and the attributable fractions come from Monte Carlo simulation of the coefficients. Pass `seed=` to fix them.
+
+## Next steps
+
+- [Reading the results](https://logic06183.github.io/dlnmpy/reading-results.md): what these numbers mean and what to check.
+- [Using your own data](https://logic06183.github.io/dlnmpy/your-data.md): from a CSV to this point.
+- [Recipes](https://logic06183.github.io/dlnmpy/recipes.md): heat only, several cities, case-crossover, gridded exposures.
+- The [`examples/`](https://github.com/Logic06183/dlnmpy/tree/main/examples) folder reproduces the R vignette and six published analyses.
+- [Coming from R](https://logic06183.github.io/dlnmpy/coming-from-r.md): each step on its own, next to the R code.
+
+---
+
+# Using your own data
+
+dlnmpy needs a pandas data frame with one row per day. Three columns are enough: the date, the daily count and the exposure.
+
+| date | deaths | tmean |
+|---|---|---|
+| 2010-01-01 | 41 | 23.4 |
+| 2010-01-02 | 38 | 25.1 |
+
+The names are up to you, spaces and brackets included, and extra columns do no harm.
+
+## Read it and check the days
+
+Lags are counted in rows, as in R. If a day is missing, every lag after it points at the wrong day, so put the missing days back as empty rows first.
+
+```python
+import pandas as pd
+import dlnmpy as dl
+
+df = pd.read_csv("mortality.csv", parse_dates=["date"])
+df = df.sort_values("date").set_index("date").asfreq("D").reset_index()
+df["dow"] = df["date"].dt.day_name()
+
+df[["deaths", "tmean"]].isna().sum()      # days without data
+```
+
+If the dates in your file are written 31/01/2010 or 01/31/2010, say which. `parse_dates` leaves a column it cannot read as text, without an error:
+
+```python
+raw = pd.read_csv("mortality_dmy.csv")
+raw["date"] = pd.to_datetime(raw["date"], format="%d/%m/%Y")
+raw["date"].dtype                         # datetime64, not object or str
+```
+
+`asfreq("D")` leaves the new rows empty. A day with a missing exposure drops out of the model together with the days whose lag history includes it. A day with a missing count drops out on its own. If no row in your file really means no deaths, fill the count with zero.
+
+## Fit and read the results
+
+```python
+fit = dl.dlnm(df, outcome="deaths", exposure="tmean", lag=21,
+              time="date", df_per_year=7, dow="dow")
+
+print(fit.summary())
+fit.mmt(seed=1)                 # minimum mortality temperature
+fit.rr_at([1, 99])              # relative risk at the 1st and 99th percentiles
+fit.attributable(seed=1)        # attributable numbers and fractions
+ax = fit.figure(xlab="Mean temperature (°C)")
+ax.figure.savefig("curve.png", dpi=300)
+```
+
+[Reading the results](https://logic06183.github.io/dlnmpy/reading-results.md) explains each of these, and what to check before you trust them.
+
+## Choices you will have to defend
+
+| Choice | Default | When to change it |
+|---|---|---|
+| `lag` | none, you must give it | 21 days when cold matters, since its effect is slow. 3 to 10 days for heat alone. |
+| `argvar` | natural spline, knots at the 10th, 75th and 90th percentiles | Place the knots where you expect the curve to bend. Use fewer with short series or small counts. |
+| `arglag` | natural spline, 3 knots equally spaced on the log scale | Rarely. Fewer knots with few deaths. |
+| `df_per_year` | 7 | 6 to 10 are common. Try more to see whether season is still confounding the result. |
+| `dow` | not included | Include it for deaths and admissions. |
+| `controls` | none | Humidity, public holidays, influenza, a policy change. |
+| `family` | `"quasipoisson"` | It allows for overdispersion, which daily counts nearly always have. |
+
+Leave out `time` and there is no control for season at all, so a temperature effect will mostly be a winter effect.
+
+```python
+fit = dl.dlnm(df, "deaths", "tmean", lag=14,
+              argvar={"fun": "ns", "knots": dl.percentile_knots(df["tmean"], [10, 75, 90])},
+              arglag={"fun": "ns", "knots": dl.logknots(14, 2)},      # the default is 3 knots
+              time="date", df_per_year=8, dow="dow",
+              controls=["rhum", "C(holiday)"])
+```
+
+`controls` takes column names or formula terms. Inside a formula term, a name with a space needs `Q()`, as in `"np.log(Q('rel hum'))"`. Wrap a category stored as a number in `C()`.
+
+## Records of individual deaths
+
+Count them by day first, and give the days without a death a zero:
+
+```python
+people = pd.read_csv("deaths_line_list.csv", parse_dates=["date_of_death"])
+counts = people.groupby("date_of_death").size()
+daily = counts.reindex(pd.date_range(counts.index.min(), counts.index.max()), fill_value=0)
+daily = daily.rename_axis("date").reset_index(name="deaths")
+```
+
+Then join the exposure on the date with `daily.merge(weather, on="date", how="left")`. If the analysis has to stay at the level of the person, use a [case-crossover design](https://logic06183.github.io/dlnmpy/recipes.md#time-stratified-case-crossover).
+
+## A population that changes
+
+For a long series, put the log of the population in the model as an offset:
+
+```python
+import numpy as np
+
+df["log_pop"] = np.log(df["population"])
+fit = dl.dlnm(df, "deaths", "tmean", lag=21, time="date", dow="dow", offset="log_pop")
+```
+
+## Several places
+
+Fit one model per place and pool the curves, as in the [two-stage recipe](https://logic06183.github.io/dlnmpy/recipes.md#several-cities-two-stage). Do not stack the places in one data frame without `group=`, or the last days of one become the lags of the next.
+
+If your exposure is a grid (ERA5, CHIRTS, a satellite product), see [from a grid to a daily series](https://logic06183.github.io/dlnmpy/recipes.md#from-a-grid-to-a-daily-series).
+
+---
+
+# Reading the results
+
+This page uses the Chicago data from the [quickstart](https://logic06183.github.io/dlnmpy/quickstart.md).
+
+```python
+import dlnmpy as dl
+
+df = dl.datasets.chicago_nmmaps()
+fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+```
+
+## The minimum mortality temperature
+
+```python
+fit.mmt(seed=1)
+# MMTResult(mmt=23.90, 95% CI (22.60, 28.60), percentile=90.6)
+```
+
+Mortality is lowest at 23.9 °C, the 91st percentile of daily temperature. Every relative risk below is relative to this value unless you pass `cen=`.
+
+The search runs from the 1st to the 99th percentile. In Chicago the 99th percentile is 28.6 °C, and the interval stops exactly there. That means the data do not say where the minimum ends on the warm side, so report it as such. If the estimate itself sits on a limit, there is no minimum inside the range and the MMT is not a useful reference. Pick one with `cen=`, or revisit the knots.
+
+## The relative risks
+
+```python
+fit.rr_at([1, 99]).round(3)
+#    percentile    temp     rr    low   high
+# 0         1.0 -15.000  1.267  1.182  1.357
+# 1        99.0  28.611  1.039  0.976  1.107
+```
+
+A day at -15 °C, the 1st percentile, goes with a 27% higher risk of death (95% CI 18% to 36%) than a day at 23.9 °C, added up over that day and the 21 days after it. At the 99th percentile the interval includes 1.
+
+- Percentiles run from 0 to 100, so the 99th is `99`.
+- These are cumulative over the whole lag period. For a single lag, use `fit.predict(at=[28.6]).slice_var(28.6)`.
+- With a logistic model the column is still called `rr`, and it holds odds ratios.
+
+## The attributable fraction
+
+```python
+tab = fit.attributable(seed=1)
+tab[["component", "af", "af_low", "af_high"]].round(3)
+#        component     af  af_low  af_high
+# 0          total  0.082   0.048    0.115
+# 1           cold  0.080   0.047    0.112
+# 2           heat  0.002  -0.001    0.004
+# 3   extreme cold  0.006   0.005    0.008
+# 4  moderate cold  0.074   0.043    0.106
+# 5  moderate heat  0.000  -0.000    0.001
+# 6   extreme heat  0.001  -0.000    0.003
+```
+
+`af` is a proportion, so 8.2% of deaths in this series are attributed to temperatures other than the MMT. `an` in the same table is the number of deaths over the whole series, not per year. Extreme means beyond the 2.5th and 97.5th percentiles.
+
+Cold is everything below the reference and heat everything above it. With the MMT as the reference, fractions are normally positive. With another reference (`cen=20`, say) one side can come out below 1 in the relative risks and negative here, because the risk there is lower than at the reference. That is a valid result, so report it with its sign. It is also a net figure: a negative total for heat can hide extreme heat that is harmful, so read it with the extreme and moderate rows and the curve.
+
+Cold and heat do not add up exactly to the total. Under the default backward perspective each day's fraction combines its whole lag history, and those do not add. `dir="forw"` gives components that do.
+
+Most of the cold deaths come from moderate cold: the risk is lower than on the coldest days, but there are many more such days.
+
+## The figure
+
+```python
+ax = fit.figure(xlab="Temperature (°C)")
+```
+
+![Overall cumulative curve for Chicago](https://logic06183.github.io/dlnmpy/assets/quickstart_curve.png)
+
+The line is the overall cumulative relative risk, the band its 95% interval, and the dashed line the MMT. Percentiles of temperature run along the top, with the distribution of days underneath. Do not read much into the ends of the curve, where there are few days.
+
+`fit.summary_figure()` adds the lag dimension: the surface, the curves at single exposures and the curves at single lags.
+
+## Before you believe it
+
+Refit with other reasonable choices and see whether the answer moves.
+
+```python
+import pandas as pd
+
+variants = {
+    "main": {},
+    "lag 14": {"lag": 14},
+    "10 df a year": {"df_per_year": 10},
+    "other knots": {"argvar": {"fun": "ns", "knots": dl.percentile_knots(df.temp, [10, 50, 90])}},
+}
+rows = []
+for label, change in variants.items():
+    f = dl.dlnm(df, "death", "temp", **{"lag": 21, "time": "time", "dow": "dow", **change})
+    cold, heat = f.rr_at([1, 99], cen=21).rr
+    rows.append({"model": label, "mmt": f.mmt(seed=1).mmt, "RR at P1": cold, "RR at P99": heat})
+pd.DataFrame(rows).round(2)
+#           model   mmt  RR at P1  RR at P99
+# 0          main  23.9      1.25       1.02
+# 1        lag 14  23.1      1.22       1.13
+# 2  10 df a year  23.3      1.19       1.07
+# 3   other knots  28.6      1.23       0.97
+```
+
+Here the cold effect holds up and the heat effect does not. With the last set of knots the MMT lands on the search limit, the warning sign described above. The comparison uses a fixed reference (`cen=21`) so that all four models are measured from the same point.
+
+`fit.qaic()` compares specifications fitted to the same days, where lower is better. Models with different maximum lags drop different numbers of days, so their QAICs are not comparable.
+
+## What to report
+
+State the lag period, the basis and knots for the exposure and the lags, the control for season (df per year) and the other covariates, the reference temperature and how it was chosen, the number of simulations and the seed, and the dlnmpy version (`dl.__version__`). `print(fit.cb.summary())` lists the knots. [How to cite](https://logic06183.github.io/dlnmpy/references.md) has the references.
+
+---
+
+# Recipes
+
+Each recipe runs on its own with data that ship with dlnmpy.
+
+## Heat only, in the warm season
+
+Keep the warm months and treat each summer as a separate series with `group`, so that no lag reaches from one June back to the previous September.
+
+```python
+import dlnmpy as dl
+
+df = dl.datasets.chicago_nmmaps()
+summer = df[df["month"].between(6, 9)].reset_index(drop=True)
+
+fit = dl.dlnm(summer, "death", "temp", lag=7,
+              argvar={"fun": "ns", "knots": dl.percentile_knots(summer["temp"], [50, 90])},
+              time="date", df_per_year=12, dow="dow", group="year")
+fit.rr_at([90, 99], cen=summer["temp"].median()).round(3)
+#    percentile    temp     rr    low   high
+# 0        90.0  26.667  0.995  0.966  1.024
+# 1        99.0  30.278  1.501  1.410  1.597
+```
+
+`df_per_year` still counts per 365 days, so 12 gives about 4 df for each four-month summer. Chicago had a severe heatwave in July 1995. Leave that year out and about half of the excess risk at the 99th percentile goes with it.
+
+## Your own reference temperature
+
+```python
+import dlnmpy as dl
+
+df = dl.datasets.chicago_nmmaps()
+fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+fit.predict(at=[-10, 0, 30], cen=20).overall().round(3)
+fit.attributable(cen=20, seed=1)
+ax = fit.figure(cen=20)                   # the dashed line and the colours split at 20 °C
+```
+
+If 20 °C is not the minimum, some relative risks are below 1 and an attributable fraction can be negative. See [Reading the results](https://logic06183.github.io/dlnmpy/reading-results.md#the-attributable-fraction).
+
+## How the effect plays out over the lags
+
+```python
+import dlnmpy as dl
+
+df = dl.datasets.chicago_nmmaps()
+fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+
+pred = fit.predict(at=[-10, 30], cen=21)
+pred.slice_var(30).head()                 # RR at 30 °C for each lag
+axes = pred.plot("slices", var=[-10, 30])
+pred.to_dataframe().to_csv("surface.csv", index=False)
+```
+
+## Several cities, two-stage
+
+Fit each city with the same knots, reduce each model to its overall curve, pool the coefficients, and turn the pooled coefficients back into a curve. The pooling is in [mixmetapy](https://github.com/Logic06183/mixmetapy): `pip install "dlnmpy[models,plot,twostage]"`.
+
+```python
+import dlnmpy as dl
+from mixmetapy import mixmeta
+
+cities = dl.datasets.simulate_cities(n_cities=8, n_days=1500)     # columns: city, time, tmean, y
+
+# the same knots and boundaries everywhere, so that coefficients are comparable;
+# the boundaries should cover the range of every city
+argvar = {"fun": "ns", "knots": [8, 15, 22], "boundary_knots": [-5, 40]}
+fits = {}
+for city, d in cities.groupby("city"):
+    fits[city] = dl.dlnm(d, "y", "tmean", lag=10, argvar=argvar, time="time")
+
+y, S = dl.stack_reduced([f.reduce(cen=18) for f in fits.values()])
+pooled = mixmeta(y, S, method="reml")
+
+any_city = next(iter(fits.values()))      # the bases are the same in every city
+curve = dl.predict_reduced(any_city.cb, pooled.coef_vec, pooled.vcov, at=range(0, 31, 5), cen=18)
+curve.overall().round(3)
+pooled.qtest()["I2"][0]                   # I2 in per cent: overall first, then per coefficient
+```
+
+With real data, prepare each city as in [Using your own data](https://logic06183.github.io/dlnmpy/your-data.md): sort by date, fill the missing days, and pass `time="date"`.
+
+If the cities have very different climates, put the knots at percentiles of each city's own temperature. The curves are then pooled on the percentile scale, as in Gasparrini et al. (2015), and the pooled coefficients no longer belong to the temperatures of any one city. Predict from a basis built on the average percentiles across the cities:
+
+```python
+import numpy as np
+
+# the default knots are at the 10th, 75th and 90th percentiles of each city
+fits = [dl.dlnm(d, "y", "tmean", lag=10, time="time") for _, d in cities.groupby("city")]
+y, S = dl.stack_reduced([f.reduce(cen=18) for f in fits])
+pooled = mixmeta(y, S, method="reml")
+
+average = np.mean([f.quantile([0, 10, 75, 90, 100]) for f in fits], axis=0)
+basis = dl.onebasis(average, "ns", knots=average[1:4], boundary_knots=average[[0, 4]])
+dl.predict_reduced(basis, pooled.coef_vec, pooled.vcov, at=[5, 28], cen=18).overall().round(3)
+```
+
+`examples/two_stage.py` adds meta-regression and city-specific BLUPs.
+
+## Time-stratified case-crossover
+
+Each death is compared with the other days of the same month, year and day of the week. You need two tables: one row per death with its date, and one row per day with the exposure. Every row of the design is a person-day with its own exposure history.
+
+```python
+import pandas as pd
+import dlnmpy as dl
+
+df = dl.datasets.chicago_nmmaps()
+weather = df[["date", "temp"]]            # one row per day, sorted, no missing days
+deaths = df[["date"]].sample(500, weights=df["death"], replace=True, random_state=1)
+deaths = deaths.reset_index(drop=True).rename_axis("person").reset_index()     # person, date
+
+# control days share the year, month and day of the week
+def stratum(d):
+    return d.dt.strftime("%Y-%m-") + d.dt.day_name()
+
+days = pd.DataFrame({"day": weather["date"], "stratum": stratum(weather["date"])})
+deaths["stratum"] = stratum(deaths["date"])
+sets = deaths.merge(days, on="stratum")
+sets["case"] = (sets["day"] == sets["date"]).astype(int)
+
+assert (sets.groupby("person")["case"].sum() == 1).all()      # each death has its own day
+sets["person"].nunique()                  # deaths kept: those outside the weather record are lost
+
+# exposure at lags 0 to 3 for each of those days
+history = pd.DataFrame(dl.lag_matrix(weather["temp"], range(4)), index=weather["date"])
+Q = history.loc[sets["day"]].to_numpy()
+
+cb = dl.crossbasis(Q, lag=3, argvar={"fun": "ns", "df": 3}, arglag={"fun": "strata"})
+res = dl.fit_clogit(sets["case"], cb.to_dataframe("cb"), groups=sets["person"])
+dl.crosspred(cb, res, at=[-10, 0, 30], cen=20, name="cb").overall().round(2)    # odds ratios
+```
+
+For one odds ratio per 10 °C over lags 0 to 3, make both dimensions linear and constant, and predict at 10 with a reference of 0:
+
+```python
+cb = dl.crossbasis(Q, lag=3, argvar={"fun": "lin"}, arglag={"fun": "strata"})
+res = dl.fit_clogit(sets["case"], cb.to_dataframe("cb"), groups=sets["person"])
+dl.crosspred(cb, res, at=[10], cen=0, name="cb").overall().round(3)
+```
+
+This is the effect of 10 °C more on all four days, the same number as a model of the four-day mean gives. The coefficient itself is per lag, a quarter of that on the log scale.
+
+Add confounders that vary from day to day as extra columns: `cb.to_dataframe("cb").assign(rhum=...)`.
+
+## From a grid to a daily series
+
+A DLNM takes one exposure value per day and place. With gridded data, average the cells of each place, weighted by the people who live in them. Here `temp` stands in for a gridded product with dimensions day, latitude and longitude, in kelvin.
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(1)
+dates = pd.date_range("2015-01-01", "2017-12-31")
+season = 291 + 6 * np.cos(2 * np.pi * dates.dayofyear.to_numpy() / 365.25)
+temp = season[:, None, None] + rng.normal(0, 2, (len(dates), 5, 5))    # day, lat, lon
+population = rng.integers(0, 5000, (5, 5)).astype(float)               # lat, lon
+district = np.repeat([1, 1, 2, 2, 2], 5).reshape(5, 5)                 # lat, lon
+
+series = {}
+for d in np.unique(district):
+    w = np.where(district == d, population, 0.0)
+    series[d] = (temp * w).sum(axis=(1, 2)) / w.sum() - 273.15
+
+tmean = pd.DataFrame(series, index=dates).rename_axis("date")
+tmean.columns = [f"district_{d}" for d in tmean.columns]
+tmean.round(1).head(3)
+```
+
+With xarray the weighted mean is `ds["t2m"].weighted(population).mean(["latitude", "longitude"])`. Three things go wrong often:
+
+- ERA5 is hourly in UTC. Shift it to local time before taking daily means, or the day starts at the wrong hour.
+- Cells over the sea or with no people should carry no weight. An unweighted mean over a bounding box is a different exposure.
+- Join the health data on the date with `merge`. Pasting columns side by side hides a one-day shift.
+
+Then fit one model per district and pool them as in the two-stage recipe.
+
+## A different kind of model
+
+`crosspred` needs only the coefficients of the cross-basis and their covariance matrix, so the model can come from anywhere (R, Stan, scikit-learn, a mixed model).
+
+```python
+import dlnmpy as dl
+
+df = dl.datasets.chicago_nmmaps()
+fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+beta, V = fit.coef, fit.vcov              # from your own model, in the order of cb.colnames
+
+pred = dl.crosspred(fit.cb, coef=beta, vcov=V, model_link="log", cen=21, at=[30])
+pred.overall().round(3)
+```
+
+## Compare specifications
+
+```python
+import dlnmpy as dl
+
+df = dl.datasets.chicago_nmmaps()
+
+def fit_one(spec):
+    knots = dl.percentile_knots(df["temp"], spec["percentiles"])
+    return dl.dlnm(df, "death", "temp", lag=21, argvar={"fun": "ns", "knots": knots},
+                   time="time", dow="dow").model
+
+grid = dl.model_grid([{"percentiles": [10, 75, 90]}, {"percentiles": [25, 50, 75]}], fit_one)
+grid[["percentiles", "criterion", "delta"]].round(1)
+```
+
+## Colour figures and several panels
+
+```python
+import matplotlib.pyplot as plt
+import dlnmpy as dl
+
+df = dl.datasets.chicago_nmmaps()
+fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+
+dl.plot.set_theme("colour")
+with dl.plot.style():
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 3.5))
+fit.figure(ax=left, xlab="Temperature (°C)")
+dl.plot.plot_attributable(fit.attributable(seed=1), ax=right)
+figure.savefig("figure.pdf")
+dl.plot.set_theme("journal")              # back to greyscale
+```
+
+---
+
+# Troubleshooting
+
+## Messages
+
+| Message | What it means | What to do |
+|---|---|---|
+| `fitting a model needs statsmodels` or `plotting needs matplotlib` | Only the core package is installed. | `pip install "dlnmpy[models,plot]"` |
+| `... is not a column of the data` | A column name is mistyped, or the column is the index. | Check `df.columns`. If the date is the index, use `df.reset_index()`. |
+| `'date' is not equally spaced and increasing` | Days are missing, repeated or out of order, so lags point at the wrong days. | Sort, then fill the gaps with `asfreq("D")`, as in [Using your own data](https://logic06183.github.io/dlnmpy/your-data.md). With several places in one table, pass `group=`. |
+| `time='date' holds text, and ... is not a clear date` | The date column was read as text. | `pd.to_datetime(df["date"], format="%d/%m/%Y")`, with the format your file uses. |
+| `percentiles run from 0 to 100` | You passed fractions. | `99`, where you had `0.99`. |
+| `centering value unspecified` | `crosspred` chose the middle of the exposure range as the reference. | Pass `cen=`, usually the MMT. The methods of `dlnm()` already do this. |
+| `found 0 coefficients matching basis 'cb'` | `crosspred` looks for columns called `cb_v1_l1` and the model has another name. | Pass the name you gave to `design_matrix` or `to_dataframe`, as in `name="cb_temp"`. |
+| `... were dropped from the model because they are collinear` | The cross-basis has more parameters than the lags or the data can support, or another term repeats it. | Use fewer df. The lag basis cannot have more columns than there are lags. |
+| `the seasonal spline ... would need ... degrees of freedom` | The `time` column is not in days. | Pass the date column. |
+| `the cross-basis was built with 'group' but attrdl() was not given one` | Several series are stacked and the lags would run across them. | Pass the same `group=`. |
+| `'data' has a repeated index` | Data frames were stacked with `pd.concat`. | `df.reset_index(drop=True)` |
+| `ConvergenceWarning` | A penalised or conditional logistic fit did not settle. | Check `.converged`, then use a simpler basis. |
+
+## Results that look wrong
+
+**The minimum mortality temperature is at the very edge of the range.** The curve has no minimum inside the 1st to 99th percentiles. Try fewer knots, look at `fit.figure()`, and use a fixed reference if it stays there. [Reading the results](https://logic06183.github.io/dlnmpy/reading-results.md#before-you-believe-it) has an example.
+
+**The numbers differ from R.** Check these in order: the reference (`cen`), the knots (percentiles of the same series), the df of the seasonal spline, and whether both models use the same days. `print(fit.cb.summary())` prints the same information as `summary(cb)` in R. If they still differ, [open an issue](https://github.com/Logic06183/dlnmpy/issues) with both scripts.
+
+**The interval is very wide.** There are too few deaths for that many parameters. The default cross-basis has 4 x 5 = 20. Try a shorter lag, fewer knots, or a `strata` lag basis.
+
+**Fewer days were fitted than you have.** `print(fit.summary())` gives both numbers. The first `lag` days always go, because their history is incomplete, and so does every day with a missing exposure in its lag history.
+
+**The intervals change slightly from run to run.** The MMT and attributable risk intervals are simulated. Pass `seed=`.
+
+**A penalised fit is slow.** It uses numerical derivatives. A few seconds is normal, and an unpenalised spline is much faster.
+
+## Upgrading
+
+Changes made after 0.8.6. If `dl.__version__` is 0.8.6 and you installed from PyPI, you do not have them yet:
+
+- An unknown keyword to `dlnm()` or `fit_glm()` now raises `TypeError`. It used to be ignored, so `dlnm(..., penalized=True)` fitted an unpenalised model without a word. The spelling is `penalised`.
+- A `time` column of text such as 31/12/2015 raises an error, since the order of day and month is a guess. It used to be guessed, and days could end up in the wrong order or missing.
+- `dlnm()` with only three or four lags (`lag=2`, `lag=3`) and no `arglag` now uses fewer lag knots, unless the fit is penalised. The old default had more parameters than lags, and `mmt()` and `rr_at()` failed.
+
+From 0.7: `mixmeta` moved to the separate package [mixmetapy](https://github.com/Logic06183/mixmetapy). `dl.mixmeta`, `dl.MixMeta` and `dlnmpy.meta` still work until 1.0, with a `DeprecationWarning`.
+
+## Asking for help
+
+Open an issue at [github.com/Logic06183/dlnmpy](https://github.com/Logic06183/dlnmpy/issues) with the code, the full message and `dl.__version__`. If the data are confidential, try to show the problem on `dl.datasets.chicago_nmmaps()`.
+
+---
+
+# Coming from R
+
+If you know `dlnm` in R, you already know dlnmpy. The functions have the same names, take the same arguments and return the same numbers. This page runs one analysis in both languages: example 3 of Gasparrini's vignette *Distributed lag linear and non-linear models for time series data*, a temperature DLNM over lags 0 to 30 in Chicago.
+
+## 1. Load the data
+
+```r title="R"
+library(dlnm)
+library(splines)
+
+data(chicagoNMMAPS)
+```
+
+```python title="Python"
+import dlnmpy as dl
+
+chicago = dl.datasets.chicago_nmmaps()
+```
+
+## 2. Build the cross-bases
+
+A B-spline for temperature with equally spaced knots, a natural spline for the lags with knots on the log scale, and PM10 at lags 0 to 1 as a confounder.
+
+```r title="R"
+cb3.pm <- crossbasis(chicagoNMMAPS$pm10, lag = 1,
+  argvar = list(fun = "lin"),
+  arglag = list(fun = "strata"))
+
+varknots <- equalknots(chicagoNMMAPS$temp,
+  fun = "bs", df = 5, degree = 2)
+lagknots <- logknots(30, 3)
+
+cb3.temp <- crossbasis(chicagoNMMAPS$temp, lag = 30,
+  argvar = list(fun = "bs", knots = varknots),
+  arglag = list(knots = lagknots))
+```
+
+```python title="Python"
+cb3_pm = dl.crossbasis(chicago.pm10, lag=1,
+    argvar={"fun": "lin"},
+    arglag={"fun": "strata"})
+
+varknots = dl.equalknots(chicago.temp,
+    fun="bs", df=5, degree=2)
+lagknots = dl.logknots(30, 3)
+
+cb3_temp = dl.crossbasis(chicago.temp, lag=30,
+    argvar={"fun": "bs", "knots": varknots},
+    arglag={"knots": lagknots})
+```
+
+`list(...)` becomes a `dict`, and `$` becomes a dot. Everything else is the same.
+
+As in R, the spline here is cubic: `degree` in `equalknots` only sets the number of knots. For a quadratic spline put the degree in the basis as well, `argvar={"fun": "bs", "degree": 2, "knots": varknots}`.
+
+## 3. Fit the model
+
+```r title="R"
+model3 <- glm(
+  death ~ cb3.pm + cb3.temp + ns(time, 7 * 14) + dow,
+  family = quasipoisson(), chicagoNMMAPS)
+```
+
+```python title="Python"
+ns_time = dl.onebasis(chicago.time, "ns", df=7 * 14)
+X = dl.design_matrix(chicago, ("cb3_pm", cb3_pm),
+    ("cb3_temp", cb3_temp), ("ns_time", ns_time),
+    intercept=False)
+
+model3 = dl.fit_glm(
+    "death ~ " + " + ".join(X.columns) + " + C(dow)",
+    chicago.join(X), family="quasipoisson")
+```
+
+This is the one step that reads differently. R's formula expands a cross-basis into its columns by itself. In Python, `design_matrix` names the columns (`cb3_temp_v1_l1`, and so on) and they go into the formula. `fit_glm` reproduces R's `glm`, including how it drops aliased columns, so the coefficients agree to about 1e-14. Any other fitting library works too, since `crosspred` only needs the coefficients and their covariance matrix.
+
+If you do not need the separate steps, `dl.dlnm()` does steps 2 and 3 in one call (see the [Quickstart](https://logic06183.github.io/dlnmpy/quickstart.md)).
+
+## 4. Predict and plot
+
+```r title="R"
+pred3.temp <- crosspred(cb3.temp, model3,
+  cen = 21, by = 1)
+
+plot(pred3.temp, "overall",
+  xlab = "Temperature", ylab = "RR")
+plot(pred3.temp, "slices",
+  var = c(-20, 33), lag = c(0, 5))
+
+pred3.temp$allRRfit[c("-20", "33")]
+```
+
+```python title="Python"
+pred3_temp = dl.crosspred(cb3_temp, model3,
+    cen=21, by=1, name="cb3_temp")
+
+pred3_temp.plot("overall",
+    xlab="Temperature", ylab="RR")
+pred3_temp.plot("slices",
+    var=[-20, 33], lag=[0, 5])
+
+pred3_temp.overall().query("var in [-20, 33]")
+```
+
+The `name=` argument tells `crosspred` which columns of the model belong to this cross-basis. In R the model object carries that link itself.
+
+## 5. Compare the numbers
+
+The overall cumulative relative risk over lags 0 to 30, relative to 21 °C:
+
+| Temperature | R | dlnmpy |
+|---|---|---|
+| −20 °C | 1.182796 (1.025958 to 1.363609) | 1.182796 (1.025958 to 1.363609) |
+| 33 °C | 1.979095 (1.425493 to 2.747694) | 1.979095 (1.425493 to 2.747694) |
+
+The R values are from `tools/make_fixtures.R` in the repository (stored in `tests/fixtures/cases.json`), and the test suite checks the whole prediction against them to 1e-12.
+
+## What changes, in short
+
+| R | Python |
+|---|---|
+| `list(fun = "ns", df = 4)` | `{"fun": "ns", "df": 4}` |
+| `lag = c(2, 8)` | `lag=(2, 8)` |
+| `from = -10` | `from_=-10` |
+| `model.link = "log"`, `Boundary.knots = b` | `model_link="log"`, `boundary_knots=b` (the R spellings are accepted too) |
+| `pred$allRRfit["33"]` | `pred.overall().query("var == 33")`, or `pred.allRRfit` as an array |
+| `plot(pred, "contour")` | `pred.plot("contour")` |
+| `attrdl(...)`, `findmin(...)` from Gasparrini's scripts | `dl.attrdl(...)`, `dl.findmin(...)` built in |
+| `mixmeta(...)` | `mixmetapy.mixmeta(...)`, with `pip install "dlnmpy[twostage]"` |
+
+The [R to Python mapping](https://logic06183.github.io/dlnmpy/r-to-python.md) lists every function and the few places where behaviour differs.
+
+---
+
+# From R `dlnm` to `dlnmpy`
+
+The public API mirrors the R package so that existing R analyses translate almost line by line. This page lists the mapping and the places where the two differ.
+
+## Functions and objects
+
+| R | Python |
+|---|---|
+| `onebasis(x, fun="ns", df=5)` | `dl.onebasis(x, "ns", df=5)` |
+| `crossbasis(x, lag=21, argvar=list(fun="ns", df=4), arglag=list(fun="ns", df=4))` | `dl.crossbasis(x, lag=21, argvar={"fun": "ns", "df": 4}, arglag={"fun": "ns", "df": 4})` |
+| `crossbasis(x, lag=c(2, 8), ...)` | `dl.crossbasis(x, lag=(2, 8), ...)` |
+| `crossbasis(..., group=data$year)` | `dl.crossbasis(..., group=data.year)` |
+| `argvar=list(fun="thr", thr=25)` | `argvar={"fun": "thr", "thr": 25}` (also `thr_value`, `thr.value`) |
+| `argvar=list(fun="ns", knots=k, Boundary.knots=b)` | `argvar={"fun": "ns", "knots": k, "boundary_knots": b}` (also `Boundary.knots`) |
+| `logknots(30, 3)`, `equalknots(x, fun="bs", df=5, degree=2)` | same |
+| `exphist(exp, times, lag, fill)` | same |
+| `glm(death ~ cb + ns(time, 98) + dow, quasipoisson(), data)` | `dl.fit_glm("death ~ " + " + ".join(cols) + " + C(dow)", data, family="quasipoisson")` where `cols` are the columns of `cb.to_dataframe("cb")` and `dl.onebasis(time, "ns", df=98).to_dataframe("ns_time")` |
+| `clogit(case ~ cb + strata(riskset), nested)` | `dl.fit_clogit(nested.case, cb.to_dataframe("cb"), groups=nested.riskset)` |
+| `crosspred(cb, model, at=0:20, bylag=0.2, cumul=TRUE)` | `dl.crosspred(cb, model, at=range(21), bylag=0.2, cumul=True, name="cb")` |
+| `crosspred(cb, model, from=-10, to=30, by=1, cen=21)` | `dl.crosspred(cb, model, from_=-10, to=30, by=1, cen=21, name="cb")` |
+| `crosspred(cb, coef=b, vcov=V, model.link="log")` | `dl.crosspred(cb, coef=b, vcov=V, model_link="log")` |
+| `crossreduce(cb, model, type="var", value=33)` | `dl.crossreduce(cb, model, type="var", value=33, name="cb")` |
+| `pred$allRRfit["10"]` | `pred.overall().query("var == 10")` |
+| `pred$matRRfit`, `pred$matRRlow`, `pred$cumRRfit` | `pred.matRRfit`, `pred.matRRlow`, `pred.cumRRfit` |
+| `pred$matfit`, `pred$matse`, `pred$allfit`, `pred$allse` | same names |
+| `red$coefficients`, `vcov(red)` | `red.coef`, `red.vcov` |
+| `plot(pred, "overall")` | `pred.plot("overall")` |
+| `plot(pred, "slices", var=c(-20, 33), lag=c(0, 5))` | `pred.plot("slices", var=[-20, 33], lag=[0, 5])` |
+| `plot(pred, "contour", xlab=, ylab=, key.title=title("RR"))` | `pred.plot("contour", xlab=, ylab=, zlab="RR")` (`ylab` is the lag axis, `zlab` the outcome, as in R) |
+| `plot(pred, xlab=, ylab=, zlab=)` (3d) | `pred.plot("3d", xlab=, ylab=, zlab=)` |
+| `plot(red)` | `red.plot()` |
+| `summary(cb)`, `summary(pred)` | `print(cb.summary())`, `print(pred.summary())` |
+| `cbPen(cb, addSlag=)` | `dl.cbpen(cb, add_slag=)` |
+| `gam(y ~ cb + ..., family, paraPen=list(cb=cbPen(cb)), method="REML")` | `dl.fit_pgam("y ~ " + cols, data, penalties={"cb": dl.cbpen(cb)}, family=, method="reml")` |
+| `m$sp`, `m$sig2`, `m$edf`, `m$gcv.ubre` | `fit.sp`, `fit.scale`, `fit.edf`, `fit.reml` |
+| `attrdl(x, cb, cases, model, cen=mmt)` (Gasparrini script) | `dl.attrdl(x, cb, cases, model, cen=mmt, name="cb")` |
+| `findmin(cb, model, from, to, by)` (Gasparrini script) | `dl.findmin(cb, model, from_=, to=, by=, name="cb")`, or `dl.mmt(...)` with CI |
+| `mixmeta(y ~ 1, S, method="reml")` (mixmeta package) | `mixmetapy.mixmeta(y, S, method="reml")` (separate package: `pip install "dlnmpy[twostage]"`) |
+| `mixmeta(y ~ x, S)` | `mixmetapy.mixmeta(y, S, X=np.column_stack([np.ones(m), x]))` |
+| `blup(mm, se=TRUE, pi=TRUE, vcov=TRUE)` | `mm.blup(se=True)` |
+| `predict(mm, newdata, se=TRUE)` | `mm.predict(Xnew, se=True)` |
+| `qtest(mm)`, `summary(mm)$i2stat` | `mm.qtest()` |
+| `chicagoNMMAPS` | `dl.datasets.chicago_nmmaps()` |
+
+## Linking a basis to the coefficients of a fitted model
+
+R finds the coefficients of a cross-basis in a fitted model by matching the object name in `coef(model)`. Python has no equivalent of a formula picking up a matrix by name, so the link is explicit:
+
+1. `cb.to_dataframe("cb")` gives a DataFrame with columns `cb_v1_l1, cb_v1_l2, ...`.
+2. These columns go into the design (with `dl.design_matrix` or a plain `join`).
+3. `crosspred(cb, model, name="cb")` finds the coefficients whose names match `cb` followed by `v{i}_l{j}` (or R's `v{i}.l{j}`) and orders them by `(i, j)`.
+
+If the model was fitted elsewhere (R, Stan, a Rust fitter), pass `coef` and `vcov` directly.
+
+## Behavioural differences
+
+- R drops aliased design columns and reports `NA` coefficients when the design is rank-deficient. `fit_glm` does the same (the dropped names are in `results.aliased`). With `drop_aliased=False`, statsmodels' pseudo-inverse is used and standard errors can differ slightly on ill-conditioned designs.
+- patsy's `C(dow)` uses the alphabetically first level as the reference level of a categorical variable, and R uses the first factor level. Coefficients of the cross-basis are unaffected.
+- R prints a message when the centring value is chosen automatically. Python raises a `CenteringWarning` (since 0.7.0), and `pred.cen` holds the value.
+- For a matrix `at`, R labels predictions with the row names, and Python uses the row index `0..n-1` in `pred.predvar`.
+- `crosspred` for `mgcv::gam` smooths built with `s(x, lag, bs="cb")` (`type="gam"` in R) is not implemented. The `paraPen` route is implemented, through `fit_pgam` (see `penalized.md`).
+- R builds `ps(df=4)` (degree 3), which has too few df, and only fails later, inside `crosspred()`, when the basis is rebuilt from its knots. `dlnmpy.ps` raises at construction with the minimum df in the message. No basis that R could predict from is refused.
+- Missing values in `x` produce NaN rows in the basis and cross-basis, as in R. `fit_glm` drops them (`missing="drop"`).
+
+## Objects
+
+`OneBasis` and `CrossBasis` behave like numpy arrays (`np.asarray(cb)`, `cb.shape`, `cb[:, 0]`) and carry the attributes R stores on the matrix: `cb.df`, `cb.range`, `cb.lag`, `cb.argvar`, `cb.arglag`. `CrossPred` and `CrossReduce` are dataclasses whose fields follow the R list components. Confidence limits and exponentiated versions are properties computed from `fit`, `se` and `ci_level`.
+
+---
+
+# Penalised DLNMs
+
+The R package supports penalised DLNMs (Gasparrini, Scheipl, Armstrong & Kenward 2017) through `ps`/`cr` bases and `cbPen`, with the fit delegated to `mgcv::gam(..., paraPen=list(cb=cbPen(cb)), method="REML")`. dlnmpy provides the same route end to end, without mgcv:
+
+- `ps` (P-spline) and `cr` (cubic regression spline, a port of mgcv's `smooth.construct.cr.smooth.spec` and `crspl`) bases with their penalty matrices, matching R to 1e-14,
+- `cbpen(cb, add_slag=...)`, the expanded and rescaled penalties for the cross-basis (matches `cbPen`), and
+- `fit_pgam(formula, data, penalties={"cb": cbpen(cb)}, family=..., method="reml"|"ml")`, a penalised IRLS fitter whose smoothing parameters (and, for quasi families, the scale) maximise the Laplace-approximate REML or ML criterion of Wood (2011), with the terms of `mgcv::gam.fit3` (`fit_pglm` is the array-level version). One difference in how a term is evaluated: the log pseudo-determinant of the total penalty is taken directly from its eigenvalues, where mgcv uses Wood's (2011, Appendix B) stable similarity transform. The two agree to rounding error in ordinary use. The direct route loses accuracy when two smoothing parameters differ by a factor of about e^20 or more and the penalty with the smaller one penalises directions that the larger ones do not (an error of 3e-3 in the criterion at a log-ratio of 25 for the `ps` x `ps` cross-basis of the Chicago data, growing quickly beyond). When the penalties with large smoothing parameters are of full rank, as in the third London model of Gasparrini et al. (2017), where the ratio is about e^36, the computation is accurate to 1e-12. The outer search also evaluates the criterion from a warm-started P-IRLS, so repeated evaluations at the same smoothing parameters differ by about 5e-9, and `converged` can rest on a central-difference gradient of that slightly noisy function.
+
+```python
+import dlnmpy as dl
+
+data = dl.datasets.chicago_nmmaps().iloc[:2000]
+cb = dl.crossbasis(data.temp, lag=21, argvar={"fun": "cr", "df": 8}, arglag={"fun": "ps", "df": 6})
+X = dl.design_matrix(data, ("cb", cb), ("season", dl.onebasis(data.time, "ns", df=38)), intercept=False)
+
+fit = dl.fit_pgam("death ~ " + " + ".join(X.columns) + " + C(dow)", data.join(X),
+                  penalties={"cb": dl.cbpen(cb)}, family="quasipoisson", method="reml")
+fit.sp, fit.edf_by("cb"), fit.scale
+pred = dl.crosspred(cb, fit, cen=21, by=1, name="cb")   # works like any other model
+```
+
+## Agreement with mgcv
+
+`tools/make_fixtures_pen.R` fits the same models with `gam` (mgcv 1.9). At fixed smoothing parameters the REML score, coefficients, covariance, scale, effective degrees of freedom and deviance agree to 1e-8 or better, which pins the criterion itself. With smoothing parameters selected (Poisson REML, quasi-Poisson REML with the scale estimated, Poisson ML, `cr`/`cr` quasi-Poisson, and a P-spline cross-basis with an additional ridge penalty on the lag coefficients), the tests in `tests/test_penalized.py` require the optimised scores to agree to 1e-4, the smoothing parameters to 1e-3 relative (1e-4 for the added ridge penalty) and the cross-basis coefficients to between 1e-6 and 5e-3 absolute, depending on the model. The residual differences come from the two optimisers stopping at slightly different points on a flat criterion. These are the fixture models. On harder problems the selected smoothing parameters can differ by much more (see below and the [validation](https://logic06183.github.io/dlnmpy/validation.md) page), and passing mgcv's `sp=` reproduces its fit. Two details are worth knowing:
+
+- mgcv reports, and scales the covariance by, the Fletcher (2012) corrected Pearson estimate of the scale in place of the REML scale. `fit_pgam` does the same (`fit.scale`, with the REML value in `fit.reml_scale`).
+- mgcv's ML criterion uses the log determinant of the penalised Hessian projected onto the range space of the penalty (the unpenalised coefficients are profiled instead of integrated). `method="ml"` reproduces that.
+
+The optimiser is a generic quasi-Newton on the log smoothing parameters with numerical derivatives, which is adequate for the two or three parameters of a cross-basis (a few seconds on the Chicago data) but slower than mgcv's Newton method with analytic derivatives. That is the natural place for a later optimisation.
+
+## A practical note
+
+A `ps` basis on a predictor with sparse tails (temperature) leaves the outer coefficients weakly penalised and can produce implausible estimates at the extremes: on Chicago, `ps(df=9)` for temperature gives RR 5.4 at 33 C, identically in R and Python. A `cr` basis for the predictor (knots at quantiles) or restricting predictions to the 1st to 99th percentiles avoids this. The 2017 paper discusses additional penalties (`add_slag`) for the lag dimension.
+
+
+## Agreement with mgcv, and where it stops
+
+The penalty matrices from `cbpen`, their ranks, and the REML/ML criterion
+reproduce `mgcv` to machine precision. Given the same smoothing parameters,
+the fitted coefficients agree to about 1e-10 and the criterion to 1e-9.
+
+What differs is the *selection* of the smoothing parameters. `mgcv` uses a
+Newton method on analytic derivatives of the criterion, while `fit_pgam` runs BFGS
+then Nelder-Mead on numerical ones. On well-conditioned models both reach the
+same optimum. On flat or near-singular ones they need not, and because the
+criterion is flat there, a large difference in the smoothing parameters can sit
+behind a tiny difference in the score: reproducing Gasparrini et al. (2017)
+found the selected smoothing parameters differing on two of three penalised
+models while the scores agreed to 1e-5 relative.
+
+The practical advice is as follows.
+
+- Check `.converged`. A fit that cannot produce finite estimates reports
+  `converged=False` and warns. It no longer returns NaN silently.
+- If you need `mgcv`'s exact answer, pass `sp=` explicitly. dlnmpy then
+  reproduces its coefficients and surface to ~1e-10.
+- If the fit is singular, the design is usually too rich for the data. Reduce
+  `df` before reaching for a different optimiser.
+
+---
+
+# How to cite
+
+If you use dlnmpy, cite the software paper:
+
+> Parker C, Sandve GK. dlnmpy: distributed lag non-linear models in Python, checked against R and against the authors' published code. *Journal of Reproducible Statistics* 2026;1:21. doi:[10.68365/jrepstat.2026.21](https://doi.org/10.68365/jrepstat.2026.21)
+
+```bibtex
+@article{parker2026dlnmpy,
+  author  = {Parker, Craig and Sandve, Geir Kjetil},
+  title   = {dlnmpy: distributed lag non-linear models in {Python}, checked against {R}
+             and against the authors' published code},
+  journal = {Journal of Reproducible Statistics},
+  volume  = {1},
+  pages   = {21},
+  year    = {2026},
+  doi     = {10.68365/jrepstat.2026.21}
+}
+```
+
+To pin the exact release you used, add its own Zenodo DOI, listed on [the Zenodo page](https://doi.org/10.5281/zenodo.22876735). The DOI of that page, 10.5281/zenodo.22876735, always leads to the latest version.
+
+## The methods
+
+The methods are the work of Antonio Gasparrini, Ben Armstrong and their co-authors. Please cite the papers for what you use.
+
+| If you used | Cite |
+|---|---|
+| Any DLNM | Gasparrini A, Armstrong B, Kenward MG. Distributed lag non-linear models. *Statistics in Medicine* 2010;29(21):2224-2234. |
+| The design of the R package that dlnmpy follows | Gasparrini A. Distributed lag linear and non-linear models in R: the package dlnm. *Journal of Statistical Software* 2011;43(8):1-20. |
+| `crossreduce` and two-stage designs | Gasparrini A, Armstrong B. Reducing and meta-analysing estimates from distributed lag non-linear models. *BMC Medical Research Methodology* 2013;13:1. |
+| Exposure histories (`exphist`) | Gasparrini A. Modeling exposure-lag-response associations with distributed lag non-linear models. *Statistics in Medicine* 2014;33(5):881-899. |
+| `attrdl`, `attributable()` | Gasparrini A, Leone M. Attributable risk from distributed lag models. *BMC Medical Research Methodology* 2014;14:55. |
+| Penalised DLNMs (`fit_pgam`, `cbpen`) | Gasparrini A, Scheipl F, Armstrong B, Kenward MG. A penalized framework for distributed lag non-linear models. *Biometrics* 2017;73(3):938-948. Wood SN. Fast stable restricted maximum likelihood and marginal likelihood estimation of semiparametric generalized linear models. *JRSS B* 2011;73(1):3-36. |
+| Pooling with mixmetapy | Gasparrini A, Armstrong B, Kenward MG. Multivariate meta-analysis for non-linear and other multi-parameter associations. *Statistics in Medicine* 2012;31(29):3821-3839. Sera F, Armstrong B, Blangiardo M, Gasparrini A. An extended mixed-effects framework for meta-analysis. *Statistics in Medicine* 2019;38(29):5429-5444. |
+| The interval of the MMT | Tobías A, Armstrong B, Gasparrini A. Investigating uncertainty in the minimum mortality temperature. *Epidemiology* 2017;28(1):72-76. |
+
+## Other Python work
+
+Two earlier Python efforts exist: [aedessler/pydlnm](https://github.com/aedessler/pydlnm) (with meta-analysis and BLUPs, validated on multi-city data) and [`crossbasis`](https://pypi.org/project/crossbasis/) on PyPI. This repository differs in aiming for a literal, attribute-for-attribute port of the R algorithms (including R's own `pretty`, quantile and spline routines so defaults match), in shipping the R-generated fixtures as a language-neutral test oracle, and in documenting the method as a specification for further ports.
+
+---
+
+# API reference
+
+Everything below is importable from the top level, so `import dlnmpy as dl` and then `dl.crossbasis(...)`, `dl.dlnm(...)` and so on. The pages are generated from the docstrings in the source, so they always match the installed version.
+
+| If you want to | Start with |
+|---|---|
+| Go from a data frame to the MMT, relative risks and attributable fractions in one call | [`dlnm`](https://logic06183.github.io/dlnmpy/api/workflow.md) |
+| Build a cross-basis and fit your own model, as in R | [`crossbasis`](https://logic06183.github.io/dlnmpy/api/bases.md), [`fit_glm`](https://logic06183.github.io/dlnmpy/api/models.md), [`crosspred`](https://logic06183.github.io/dlnmpy/api/predict.md) |
+| Reduce a DLNM for a second-stage meta-analysis | [`crossreduce`](https://logic06183.github.io/dlnmpy/api/predict.md), [`stack_reduced`](https://logic06183.github.io/dlnmpy/api/twostage.md) |
+| Attributable numbers and fractions, minimum mortality temperature | [`attrdl`](https://logic06183.github.io/dlnmpy/api/attribution.md), [`mmt`](https://logic06183.github.io/dlnmpy/api/attribution.md), [`attr_table`](https://logic06183.github.io/dlnmpy/api/attribution.md) |
+| Penalised DLNMs | [`cbpen`, `fit_pgam`](https://logic06183.github.io/dlnmpy/api/models.md) |
+| Figures | [`dlnmpy.plot`](https://logic06183.github.io/dlnmpy/api/plot.md) |
+
+The names follow the R package `dlnm`. Where R uses a dot or a reserved word, dlnmpy uses an underscore (`from_` for `from`, `model_link` for `model.link`). The [R to Python mapping](https://logic06183.github.io/dlnmpy/r-to-python.md) lists every difference.
+
+---
+
+# One-call workflow
+
+`dlnm()`, in `dlnmpy.workflow`, builds the cross-basis, adds the seasonal spline and day of the week, fits the model and returns a `DLNM` object that knows its own data. The MMT, relative risks, attributable fractions and the standard figure are then methods on that object.
+
+## dl.dlnm
+
+```python
+dl.dlnm(data, outcome, exposure, lag, argvar=None, arglag=None, time=None, df_per_year=7, dow=None, controls=(), family='quasipoisson', offset=None, group=None, penalised=None, method='reml', name='cb', **fit_kwargs)
+"""Fit a DLNM from a data frame in one call.
+
+Parameters
+----------
+data : DataFrame
+    Daily (or otherwise regularly spaced) series, one row per unit of time.
+outcome, exposure : str
+    Column names of the outcome counts and the exposure.
+lag : int or (int, int)
+    Maximum lag in rows (days), or first and last lag. 21 is common when
+    cold matters, 3 to 10 for heat alone.
+argvar, arglag : dict
+    Basis specifications as for `crossbasis`. Defaults: a
+    natural cubic spline with knots at the 10th, 75th and 90th percentiles
+    of the exposure; a natural cubic spline of the lags with knots
+    equally spaced on the log scale (``logknots(lag, 3)``, with fewer
+    knots when there are only three or four lags), or a single stratum
+    for ``lag <= 1``.
+time : str, optional
+    Column with the day number or the date. A natural cubic spline of it is
+    added to control for season and trend. Without ``time`` there is no such
+    control, and a temperature effect is confounded by season.
+df_per_year : float
+    Degrees of freedom of that spline per year. 7 or 8 is usual for daily
+    mortality. The spline gets ``df_per_year * days / 365.25`` df, rounded,
+    with the days counted from the first to the last.
+dow : str, optional
+    Column with the day of the week, added as a factor.
+controls : sequence of str
+    Column names or formula terms to adjust for (``"pm10"``, ``"C(holiday)"``).
+family : str
+    ``"quasipoisson"`` (default), ``"poisson"``, ``"gaussian"``, ``"binomial"``.
+offset : str, optional
+    Column with a log-offset (e.g. log population).
+group : str, optional
+    Column identifying separate series stacked in ``data`` (several
+    locations, say). Lags are not computed across groups, the formula
+    gets a group intercept (``C(group)``), and the seasonal spline on
+    ``time`` is fitted separately within each group. This is a pooled
+    model with one common exposure-lag-response surface; when the
+    association may differ by location the usual design is one
+    ``dlnm()`` per location followed by `crossreduce` and
+    ``mixmetapy.mixmeta`` (``pip install dlnmpy[twostage]``;
+    ``examples/two_stage.py``).
+penalised : bool, optional
+    Fit by penalised likelihood with REML/ML smoothing
+    (`fit_pgam`). Defaults to True when either basis is
+    ``ps`` or ``cr``.
+method : {"reml", "ml"}
+    Smoothing criterion of a penalised fit.
+name : str
+    Prefix of the cross-basis columns in the design.
+**fit_kwargs
+    Passed to `fit_glm` (or ``fit_pgam``).
+
+Returns
+-------
+DLNM
+    The fitted model with its data. ``mmt()``, ``rr_at()``,
+    ``attributable()``, ``figure()``, ``predict()`` and ``reduce()`` take it
+    from there.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> print(fit.summary())
+DLNM: death ~ temp, lag 0-21, quasipoisson
+observations: 5114 (fitted: 5093)   cross-basis df: 4 x 5
+minimum-risk temp: 23.9 (95% CI 22.5 to 28.6), percentile 90.6 (2000 draws, seed 0)
+RR at 1st percentile (-15.0): 1.267 (1.182, 1.357)
+RR at 99th percentile (28.6): 1.039 (0.976, 1.107)
+QAIC: 39664.5
+
+Your own knots, a control for humidity, and one row per day with a date
+column:
+
+>>> fit = dl.dlnm(df, "death", "temp", lag=14,
+...               argvar={"fun": "ns", "knots": dl.percentile_knots(df.temp, [10, 75, 90])},
+...               arglag={"fun": "ns", "knots": dl.logknots(14, 2)},
+...               time="date", df_per_year=8, dow="dow", controls=["rhum"])
+>>> fit.cb.df
+(4, 4)
+"""
+```
+
+## dl.DLNM
+
+```python
+class dl.DLNM
+"""A fitted distributed lag non-linear model bound to its data.
+
+Attributes
+----------
+cb : CrossBasis
+model : fitted results (statsmodels GLM or `PenalizedGLMResults`)
+x, y : ndarray
+    Exposure and outcome series in data order.
+formula : str
+    The formula that was fitted.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> fit.mmt(seed=1)
+MMTResult(mmt=23.90, 95% CI (22.60, 28.60), percentile=90.6)
+>>> fit.rr_at([1, 99]).round(3)
+   percentile    temp     rr    low   high
+0         1.0 -15.000  1.267  1.182  1.357
+1        99.0  28.611  1.039  0.976  1.107
+>>> fit.attributable(seed=1)[["component", "af"]].round(4).head(3)
+  component      af
+0     total  0.0819
+1      cold  0.0802
+2      heat  0.0017
+>>> fit.predict(at=[30]).overall().round(3)
+    var    fit    low   high
+0  30.0  1.063  0.969  1.165
+"""
+
+    .lag
+        """First and last lag.
+        """
+
+    .coef
+        """Coefficients of the cross-basis columns.
+        """
+
+    .vcov
+        """Covariance matrix of the cross-basis coefficients.
+        """
+
+    .quantile(percentiles)
+        """Exposure values at the given percentiles (0-100).
+        """
+
+    .percentile(values)
+        """Percentile (0-100) of exposure values.
+        """
+
+    .mmt(percentiles=(1, 99), ci_level=0.95, nsim=5000, seed=None, by=0.1)
+        """Minimum mortality (minimum risk) exposure, searched between the
+        given percentiles, with a simulation interval.
+
+        The result of the most recent call is kept and its point estimate is
+        the default reference for `predict`, `rr_at`,
+        `attributable` and `figure`. The point estimate does not
+        depend on ``seed`` or ``nsim``; only the interval does. Repeated
+        calls with the same arguments return the same object.
+        """
+
+    .predict(at=None, percentiles=None, cen=None, by=None, from_=None, to=None, lag=None, bylag=1, cumul=False, ci_level=0.95)
+        """Exposure-lag-response predictions (`crosspred`).
+
+        ``percentiles`` gives the grid as percentiles of the exposure instead
+        of values. ``cen`` defaults to the MMT (computed on first use);
+        ``cen=False`` leaves the prediction uncentred.
+        """
+
+    .reduce(type='overall', value=None, cen=None, **kwargs)
+        """One-dimensional reduction (`crossreduce`), e.g. the
+        overall cumulative curve for a second-stage meta-analysis.
+        """
+
+    .rr_at(percentiles=(1, 2.5, 10, 90, 97.5, 99), cen=None, ci_level=0.95)
+        """Overall cumulative association at exposure percentiles, relative
+        to ``cen`` (default the MMT): the numbers a results table reports.
+
+        For a log or logit link the effect column is ``rr`` (exponentiated;
+        for a logit link it is an odds ratio, as R's ``allRRfit`` is, and
+        `summary` labels it OR).
+        For any other link (a Gaussian model, say) it is ``effect``, on the
+        scale of the linear predictor, since a ratio has no meaning there.
+
+        Percentiles run from 0 to 100. Returns a DataFrame with columns
+        ``percentile``, the exposure under its own name, the effect, ``low``
+        and ``high``.
+        """
+
+    .attributable(cen=None, dir='back', extreme_percentiles=(2.5, 97.5), ci_level=0.95, nsim=5000, seed=None)
+        """Attributable numbers and fractions for total, cold and heat, and
+        their extreme and moderate parts (`attr_table`), with
+        ``cen`` (default the MMT) as the counterfactual. Cold is everything
+        below ``cen`` and heat everything above it. With a ``cen`` that is not
+        the MMT, a side where the risk falls below that at ``cen`` has a
+        negative fraction, which is a valid result.
+
+        Returns a DataFrame with one row per component and columns
+        ``component``, ``range``, ``an``, ``an_low``, ``an_high``, ``af``,
+        ``af_low`` and ``af_high``. ``af`` is a proportion (0.08 is 8%).
+        """
+
+    .qaic()
+        """Quasi-AIC of the model (`qaic`). Lower is better.
+        """
+
+    .figure(cen=None, by=None, percentiles=(1, 10, 50, 90, 99), hist=True, xlab=None, ylab='RR', title=None, ax=None, **kwargs)
+        """The overall cumulative exposure-response curve with the MMT, a
+        percentile axis and the exposure distribution (see
+        `plot.plot_overall_risk`). With ``cen``, the dashed line and
+        the split between cold and heat are at that value.
+        """
+
+    .plot(ptype=None, cen=None, by=None, **kwargs)
+        """Any of the ``CrossPred`` plots (``overall``, ``slices``, ``contour``, ``3d``).
+        """
+
+    .summary_figure(cen=None, by=None, **kwargs)
+        """The four-panel figure (`plot.summary_figure`).
+        """
+
+    .summary(nsim=2000, seed=0)
+        """A short report. The minimum-risk exposure and its interval are
+        those of the most recent `mmt` (also computed, with seed 0, by
+        `predict`, `rr_at` and the other methods that need a
+        reference); ``nsim`` and ``seed`` apply only when none has been
+        computed yet. The report states which draws it used.
+        """
+```
+
+## dl.percentile_knots
+
+```python
+dl.percentile_knots(x, percentiles=(10, 75, 90))
+"""Knots at the given percentiles of ``x`` (R's ``quantile(type=7)``,
+NaN ignored), the usual placement for the exposure-response basis.
+
+Parameters
+----------
+x : array_like
+    The exposure.
+percentiles : sequence of float
+    Percentiles from 0 to 100.
+
+Returns
+-------
+ndarray
+    Knots, in the units of ``x``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> dl.percentile_knots(df.temp, [10, 75, 90]).round(1).tolist()
+[-3.9, 19.4, 23.9]
+"""
+```
+
+## dl.percentile_of
+
+```python
+dl.percentile_of(x, values)
+"""Empirical percentile (0-100) of each of ``values`` within ``x``.
+
+Parameters
+----------
+x : array_like
+    The exposure.
+values : float or array_like
+    Values to place in the distribution of ``x``.
+
+Returns
+-------
+ndarray
+    Percentiles from 0 to 100.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> dl.percentile_of(df.temp, [30]).round(1).tolist()
+[99.6]
+"""
+```
+
+---
+
+# Bases and cross-bases
+
+The building blocks, as in R: a one-dimensional basis for the exposure or the lags, and the cross-basis that combines the two.
+
+## dl.crossbasis
+
+```python
+dl.crossbasis(x, lag=None, argvar=None, arglag=None, group=None)
+"""Generate a cross-basis matrix.
+
+Parameters
+----------
+x : array_like
+    A time series vector, or a matrix of exposure histories with
+    ``lag[1] - lag[0] + 1`` columns (see `exphist`).
+lag : int or (int, int)
+    Maximum lag, or ``(min lag, max lag)``. Defaults to ``(0, ncol(x)-1)``
+    for matrix input.
+argvar : dict
+    Basis specification for the predictor space, e.g.
+    ``{"fun": "ns", "df": 5}`` or ``{"fun": "thr", "thr_value": 25}``.
+    Defaults to ``fun="ns"``.
+arglag : dict
+    Basis specification for the lag space. Defaults to a single stratum
+    over all lags (a moving sum) when empty or when ``lag[0] == lag[1]``.
+    The coefficient of a single stratum is the effect of one unit on one
+    lag, the same for every lag. The cumulative effect of holding the
+    exposure over all lags is that times the number of lags, and it is what
+    `CrossPred.overall` gives.
+    An intercept is included by default, as in R.
+group : array_like, optional
+    Grouping factor for time series made of several consecutive series
+    (lags are not computed across groups).
+
+Returns
+-------
+CrossBasis
+    One row per observation. The first ``lag`` rows are NaN, since their
+    history is incomplete.
+
+Examples
+--------
+A natural spline of temperature and of the lags, over lags 0 to 21:
+
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> cb = dl.crossbasis(df.temp, lag=21,
+...                    argvar={"fun": "ns", "knots": dl.percentile_knots(df.temp, [10, 75, 90])},
+...                    arglag={"fun": "ns", "knots": dl.logknots(21, 3)})
+>>> cb.df, cb.shape
+((4, 5), (5114, 20))
+
+A linear threshold model for heat above 25 °C, with the same effect at each
+of lags 0 to 3:
+
+>>> dl.crossbasis(df.temp, lag=3, argvar={"fun": "thr", "thr_value": 25},
+...               arglag={"fun": "strata"}).shape
+(5114, 1)
+"""
+```
+
+## dl.CrossBasis
+
+```python
+class dl.CrossBasis
+"""A cross-basis matrix for a distributed lag (non-)linear model.
+
+Attributes
+----------
+matrix : ndarray (n, vx * vl)
+df : (int, int)
+    Number of basis columns in the predictor and lag spaces.
+range : (float, float)
+    Range of the predictor.
+lag : ndarray [lag0, lag1]
+argvar, arglag : dict
+    Function name and attributes for each dimension, used to rebuild
+    the bases at prediction time.
+group : int or None
+    Number of groups if ``group`` was used.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> cb = dl.crossbasis(df.temp, lag=3, argvar={"fun": "lin"}, arglag={"fun": "ns", "df": 2})
+>>> cb.to_dataframe("cb").columns.tolist()
+['cb_v1_l1', 'cb_v1_l2']
+"""
+
+    .colnames
+        """Column labels, as in R.
+        """
+
+    .to_dataframe(name='cb', index=None)
+        """Return a DataFrame with columns ``{name}_v{i}_l{j}``, ready to be
+        joined to a data frame and used in a statsmodels formula.
+
+        The index of the pandas object the cross-basis was built from is
+        carried over, so ``data.join(cb.to_dataframe("cb"))`` aligns even
+        when ``data`` does not have a default RangeIndex (after a groupby or
+        a filter, say). Pass ``index`` to override it.
+        """
+
+    .basis_var(x)
+        """Predictor-space basis evaluated at ``x``.
+        """
+
+    .basis_lag(lags)
+        """Lag-space basis evaluated at ``lags``.
+        """
+
+    .summary()
+        """The two bases, their knots and the lag period, as text to print.
+        """
+```
+
+## dl.onebasis
+
+```python
+dl.onebasis(x, fun='ns', cen=None, **kwargs)
+"""Generate a basis matrix for a vector ``x``.
+
+Parameters
+----------
+x : array_like
+fun : str or callable
+    Basis function name (``"ns"`` by default) or a callable
+    ``f(x, **kwargs) -> (matrix, attrs)``.
+cen : float, optional
+    Centring value kept for the prediction stage (not applied here).
+**kwargs
+    Arguments passed to the basis function (R spellings accepted).
+
+Returns
+-------
+OneBasis
+    Behaves like a numpy array, and rebuilds itself on new values.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> season = dl.onebasis(df.time, "ns", df=7 * 14)     # 7 df a year for 14 years
+>>> season.to_dataframe("ns_time").shape
+(5114, 98)
+"""
+```
+
+## dl.OneBasis
+
+```python
+class dl.OneBasis
+"""A one-dimensional basis matrix with the information to rebuild it.
+
+Attributes
+----------
+matrix : ndarray (n, k)
+fun : str or callable
+attrs : dict
+    Attributes returned by the basis function (knots, thresholds, ...).
+range : (float, float)
+    Range of the original ``x``.
+cen : float or None
+    Centring value stored for later use in prediction (optional).
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> b = dl.onebasis([0, 10, 20, 30], "ns", df=2)
+>>> b.shape, b.fun_name
+((4, 2), 'ns')
+>>> b.transform([15]).shape          # the same spline at a new value
+(1, 2)
+"""
+
+    .colnames
+        """Column labels, as in R.
+        """
+
+    .fun_name
+        """Name of the basis function.
+        """
+
+    .pred_args()
+        """Arguments to re-apply the same transformation to new data.
+        """
+
+    .transform(x)
+        """Apply the stored transformation to new values ``x``.
+        """
+
+    .to_dataframe(name='b', index=None)
+        """DataFrame of the basis columns.
+
+        The index of the pandas object the basis was built from is carried
+        over, so ``data.join(basis.to_dataframe(...))`` aligns even when
+        ``data`` does not have a default RangeIndex. Pass ``index`` to
+        override it.
+        """
+```
+
+## Basis functions
+
+The functions in `dlnmpy.basis`. Their names are the values of `fun` in `argvar` and `arglag`.
+
+### dl.lin
+
+```python
+dl.lin(x, intercept=False)
+"""Linear basis: ``x`` (optionally preceded by a column of ones).
+
+Parameters
+----------
+x : array_like
+intercept : bool
+    Add a column of ones.
+
+Returns
+-------
+tuple (ndarray, dict)
+    The basis matrix, one row per value of ``x``, and the arguments needed
+    to rebuild it on new values.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> basis, args = dl.lin([10, 20, 30])
+>>> basis.ravel().tolist()
+[10.0, 20.0, 30.0]
+"""
+```
+
+### dl.poly
+
+```python
+dl.poly(x, degree=1, scale=None, intercept=False)
+"""Polynomial basis ``(x/scale)^k`` for ``k = 1..degree`` (``0..degree``
+with intercept). ``scale`` defaults to ``max(abs(x))``.
+
+Parameters
+----------
+x : array_like
+degree : int
+    Highest power.
+scale : float, optional
+    Divisor applied to ``x`` before taking powers.
+intercept : bool
+    Add the zeroth power, a column of ones.
+
+Returns
+-------
+tuple (ndarray, dict)
+    The basis matrix, one row per value of ``x``, and the arguments needed
+    to rebuild it on new values.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> basis, args = dl.poly([10, 20, 40], degree=2)
+>>> basis.tolist()
+[[0.25, 0.0625], [0.5, 0.25], [1.0, 1.0]]
+"""
+```
+
+### dl.strata
+
+```python
+dl.strata(x, df=1, breaks=None, ref=1, intercept=False)
+"""Indicator variables for strata of ``x`` defined by ``breaks``
+(left-closed intervals ``[a, b)``). Without ``breaks``, ``df`` strata are
+formed at equally spaced quantiles. ``ref`` (1-based) is the reference
+stratum dropped from the basis (``0`` keeps all, only with intercept).
+
+Parameters
+----------
+x : array_like
+df : int
+    Number of columns, when ``breaks`` is not given.
+breaks : array_like, optional
+    Cut-points between the strata.
+ref : int
+    Reference stratum, counted from 1.
+intercept : bool
+    Add a column for the intercept.
+
+Returns
+-------
+tuple (ndarray, dict)
+    The basis matrix, one row per value of ``x``, and the arguments needed
+    to rebuild it on new values.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> basis, args = dl.strata([5, 15, 25], breaks=[10, 20])   # reference: below 10
+>>> basis.tolist()
+[[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]]
+"""
+```
+
+### dl.thr
+
+```python
+dl.thr(x, thr_value=None, side=None, intercept=False)
+"""Threshold (hockey-stick) functions.
+
+``side`` is ``"h"`` (linear above the threshold, zero below), ``"l"``
+(linear below) or ``"d"`` (double threshold: two columns, linear below
+``thr_value[0]`` and above ``thr_value[-1]``). The default is ``"d"`` when
+two thresholds are given and ``"h"`` otherwise; the default threshold is
+the median of ``x``.
+
+Parameters
+----------
+x : array_like
+thr_value : float or (float, float), optional
+    Threshold, or the low and high thresholds.
+side : {"h", "l", "d"}, optional
+    Linear above, below, or on both sides.
+intercept : bool
+    Add a column of ones.
+
+Returns
+-------
+tuple (ndarray, dict)
+    The basis matrix, one row per value of ``x``, and the arguments needed
+    to rebuild it on new values.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> basis, args = dl.thr([10, 20, 30], thr_value=25)        # heat above 25
+>>> basis.ravel().tolist()
+[0.0, 0.0, 5.0]
+>>> dl.thr([10, 20, 30], thr_value=[15, 25])[0].tolist()    # cold below 15, heat above 25
+[[5.0, 0.0], [-0.0, 0.0], [-0.0, 5.0]]
+"""
+```
+
+### dl.integer
+
+```python
+dl.integer(x, values=None, intercept=False)
+"""One indicator column per (integer) value of ``x``; the first level is
+dropped unless ``intercept`` is True. Used for unconstrained DLMs.
+
+Parameters
+----------
+x : array_like
+values : array_like, optional
+    The levels. Defaults to the values found in ``x``.
+intercept : bool
+    Keep the first level.
+
+Returns
+-------
+tuple (ndarray, dict)
+    The basis matrix, one row per value of ``x``, and the arguments needed
+    to rebuild it on new values.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> basis, args = dl.integer([0, 1, 2], intercept=True)     # one parameter per lag
+>>> basis.tolist()
+[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+"""
+```
+
+### dl.ns
+
+```python
+dl.ns(x, df=None, knots=None, intercept=False, Boundary_knots=None, **kw)
+"""Natural cubic spline, the same matrix as R's ``splines::ns``.
+
+Linear beyond the boundary knots. This is the usual choice for the
+exposure and for the lags.
+
+Parameters
+----------
+x : array_like
+df : int, optional
+    Degrees of freedom. Knots then go at equally spaced quantiles.
+knots : array_like, optional
+    Internal knots, instead of ``df``.
+intercept : bool
+    Include the intercept in the basis.
+Boundary_knots : (float, float), optional
+    Outer knots, by default the range of ``x``. ``boundary_knots`` and R's
+    ``Boundary.knots`` are accepted too.
+
+Returns
+-------
+tuple (ndarray, dict)
+    The basis matrix, one row per value of ``x``, and the arguments needed
+    to rebuild it on new values.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> basis, args = dl.ns(df.temp, knots=dl.percentile_knots(df.temp, [10, 75, 90]))
+>>> basis.shape
+(5114, 4)
+"""
+```
+
+### dl.bs
+
+```python
+dl.bs(x, df=None, knots=None, degree=3, intercept=False, Boundary_knots=None, **kw)
+"""B-spline, the same matrix as R's ``splines::bs``.
+
+Parameters
+----------
+x : array_like
+df : int, optional
+    Degrees of freedom. Knots then go at equally spaced quantiles.
+knots : array_like, optional
+    Internal knots, instead of ``df``.
+degree : int
+    Degree of the piecewise polynomial. 2 is common for temperature.
+intercept : bool
+    Include the intercept in the basis.
+Boundary_knots : (float, float), optional
+    Outer knots, by default the range of ``x``. ``boundary_knots`` and R's
+    ``Boundary.knots`` are accepted too.
+
+Returns
+-------
+tuple (ndarray, dict)
+    The basis matrix, one row per value of ``x``, and the arguments needed
+    to rebuild it on new values.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> basis, args = dl.bs(df.temp, degree=2, knots=dl.percentile_knots(df.temp, [10, 75, 90]))
+>>> basis.shape
+(5114, 5)
+"""
+```
+
+### dl.ps
+
+```python
+dl.ps(x, df=10, knots=None, degree=3, intercept=False, fx=False, S=None, diff=2)
+"""P-spline basis (B-spline with equally spaced knots) and its
+difference penalty matrix ``S`` (port of ``dlnm::ps``).
+
+Parameters
+----------
+x : array_like
+df : int
+    Basis dimension.
+knots : array_like, optional
+    The full knot sequence, or its two outer limits.
+degree : int
+    Degree of the piecewise polynomial.
+intercept : bool
+    Include the intercept in the basis.
+fx : bool
+    Leave the basis unpenalised.
+S : array_like, optional
+    Penalty matrix to use instead of the default.
+diff : int
+    Order of the difference penalty.
+
+Returns
+-------
+tuple (ndarray, dict)
+    The basis matrix, one row per value of ``x``, and the arguments needed
+    to rebuild it on new values. The penalty matrix is in
+    the ``"S"`` entry.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> basis, args = dl.ps(df.temp, df=9)
+>>> basis.shape, args["S"].shape
+((5114, 9), (9, 9))
+"""
+```
+
+### dl.cr
+
+```python
+dl.cr(x, df=10, knots=None, intercept=False, fx=False, S=None)
+"""Cubic regression spline basis with its penalty (port of ``dlnm::cr``,
+which wraps mgcv's ``smooth.construct.cr.smooth.spec``).
+
+Knots default to quantiles of the unique values of ``x``; the first column
+is dropped unless ``intercept``. Values beyond the outer knots are
+extrapolated linearly, as in mgcv.
+
+Parameters
+----------
+x : array_like
+df : int
+    Basis dimension.
+knots : array_like, optional
+    All knots, outer ones included.
+intercept : bool
+    Include the intercept in the basis.
+fx : bool
+    Leave the basis unpenalised.
+S : array_like, optional
+    Penalty matrix to use instead of the default.
+
+Returns
+-------
+tuple (ndarray, dict)
+    The basis matrix, one row per value of ``x``, and the arguments needed
+    to rebuild it on new values. The penalty matrix is in
+    the ``"S"`` entry.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> basis, args = dl.cr(df.temp, df=8)
+>>> basis.shape, args["S"].shape
+((5114, 8), (8, 8))
+"""
+```
+
+## Knots
+
+### dl.logknots
+
+```python
+dl.logknots(x, nk=None, fun='ns', df=1, degree=3, intercept=True)
+"""Knots at equally spaced values on the log scale of the lags.
+
+``x`` is a lag range (length 1 or 2) or a vector whose range is used.
+The number of knots is ``nk`` or derived from ``fun``/``df``/``degree``/
+``intercept`` for the lag basis (note ``intercept=True`` by default, as
+the lag basis in a cross-basis includes an intercept).
+
+Parameters
+----------
+x : int, (int, int) or array_like
+    Maximum lag, lag range, or a vector whose range is used.
+nk : int, optional
+    Number of knots.
+fun : {"ns", "bs", "strata"}
+    Basis the knots are for, used with ``df`` when ``nk`` is not given.
+df : int
+    Degrees of freedom of that basis.
+degree : int
+    Degree, for ``fun="bs"``.
+intercept : bool
+    Whether that basis has an intercept.
+
+Returns
+-------
+ndarray
+    The knots.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.logknots(21, 3).round(2).tolist()
+[1.01, 2.78, 7.64]
+"""
+```
+
+### dl.equalknots
+
+```python
+dl.equalknots(x, nk=None, fun='ns', df=1, degree=3, intercept=False)
+"""Knots at equally spaced values along the range of ``x``.
+
+Parameters
+----------
+x : array_like
+nk : int, optional
+    Number of knots.
+fun : {"ns", "bs", "strata"}
+    Basis the knots are for, used with ``df`` when ``nk`` is not given.
+df : int
+    Degrees of freedom of that basis.
+degree : int
+    Degree, for ``fun="bs"``.
+intercept : bool
+    Whether that basis has an intercept.
+
+Returns
+-------
+ndarray
+    The knots.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.equalknots([0, 40], 3).tolist()
+[10.0, 20.0, 30.0]
+"""
+```
+
+## Lags and exposure histories
+
+### dl.exphist
+
+```python
+dl.exphist(exp, times=None, lag=None, fill=0.0)
+"""Build a matrix of exposure histories (port of ``dlnm::exphist``).
+
+Given an exposure profile ``exp`` observed at consecutive integer times
+``1..len(exp)``, returns for each of ``times`` a row with the exposures
+experienced at lags ``lag[0]..lag[1]`` before it. Times outside the
+observed profile are padded with ``fill``.
+
+Parameters
+----------
+exp : array_like
+    Exposure at times 1, 2, 3 and so on.
+times : array_like of int, optional
+    Times to give the history for. Defaults to all of them.
+lag : int or (int, int), optional
+    Lag period. Defaults to the whole profile.
+fill : float
+    Exposure assumed outside the profile.
+
+Returns
+-------
+ndarray
+    One row per time and one column per lag, ready for
+    `crossbasis` or the ``at`` argument of
+    `crosspred`.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.exphist([10, 20, 30], times=[2, 3], lag=2).tolist()
+[[20.0, 10.0, 0.0], [30.0, 20.0, 10.0]]
+"""
+```
+
+### dl.lag_matrix
+
+```python
+dl.lag_matrix(v, k, group=None)
+"""Matrix of lagged copies of the series ``v`` (port of ``tsModel::Lag``).
+
+Column ``j`` holds ``v`` shifted by ``k[j]`` positions (positive lags
+shift forward in time, so the first ``k[j]`` rows are NaN). With
+``group``, the series is broken at group boundaries and lagged within
+each group, as for seasonal or multi-city series stacked vertically.
+
+Parameters
+----------
+v : array_like
+    The series, in time order.
+k : int or array_like of int
+    Lags, one per column.
+group : array_like, optional
+    Labels of separate series stacked in ``v``.
+
+Returns
+-------
+ndarray
+    ``len(v)`` rows and one column per lag, NaN where the history is missing.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.lag_matrix([1, 2, 3], [0, 1]).tolist()
+[[1.0, nan], [2.0, 1.0], [3.0, 2.0]]
+"""
+```
+
+### dl.mklag
+
+```python
+dl.mklag(lag)
+"""Normalise a lag specification to an integer pair ``[lag0, lag1]``.
+
+A scalar ``L >= 0`` means ``[0, L]``; a negative scalar ``L`` means
+``[L, 0]``. A pair is returned as given (rounded).
+
+Parameters
+----------
+lag : int or (int, int)
+
+Returns
+-------
+ndarray
+    ``[first lag, last lag]``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.mklag(21).tolist(), dl.mklag((2, 8)).tolist()
+([0, 21], [2, 8])
+"""
+```
+
+### dl.seqlag
+
+```python
+dl.seqlag(lag, by=1.0)
+"""Sequence of lag values from ``lag[0]`` to ``lag[1]`` in steps ``by``.
+
+Parameters
+----------
+lag : (int, int)
+    First and last lag, as `mklag` returns.
+by : float
+    Step.
+
+Returns
+-------
+ndarray
+    The lags.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.seqlag(dl.mklag(3)).tolist()
+[0.0, 1.0, 2.0, 3.0]
+"""
+```
+
+## Small helpers from R
+
+### dl.quantile7
+
+```python
+dl.quantile7(x, probs)
+"""R's default ``quantile(x, probs, type=7)``, ignoring NaN.
+
+Parameters
+----------
+x : array_like
+probs : array_like
+    Probabilities from 0 to 1. (The percentile arguments elsewhere in dlnmpy
+    run from 0 to 100.)
+
+Returns
+-------
+ndarray
+    The quantiles.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.quantile7([1, 2, 3, 4], [0.5]).tolist()
+[2.5]
+"""
+```
+
+### dl.pretty
+
+```python
+dl.pretty(x, n=5, min_n=None, shrink_sml=0.75, high_u_bias=1.5, u5_bias=None, eps_correct=0, f_min=9.5367431640625e-07)
+"""Equivalent of R's ``pretty.default``.
+
+Computes a sequence of about ``n + 1`` equally spaced "round" values
+covering the range of ``x``. Non-integer ``n`` is truncated, as R's
+``asInteger`` does. ``min_n`` defaults to ``n %/% 3``.
+
+Parameters
+----------
+x : array_like
+n : float
+    Roughly how many intervals.
+min_n, shrink_sml, high_u_bias, u5_bias, eps_correct, f_min
+    As in R, seldom needed.
+
+Returns
+-------
+ndarray
+    The values.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.pretty([0, 23]).tolist()
+[0.0, 5.0, 10.0, 15.0, 20.0, 25.0]
+"""
+```
+
+---
+
+# Prediction and reduction
+
+## dl.crosspred
+
+```python
+dl.crosspred(basis, model=None, coef=None, vcov=None, model_link=None, at=None, from_=None, to=None, by=None, lag=None, bylag=1, cen=None, ci_level=0.95, cumul=False, name='cb')
+"""Predict exposure-lag-response associations from a fitted DLNM.
+
+Parameters
+----------
+basis : CrossBasis or OneBasis
+model : fitted model, optional
+    A statsmodels results object (or any object with ``.params`` named
+    as produced by ``basis.to_dataframe(name)`` and ``.cov_params()``).
+coef, vcov : array_like, optional
+    Coefficients and covariance matrix for the basis columns, used
+    instead of ``model``.
+model_link : str, optional
+    Link function (``"log"``, ``"logit"``, ``"identity"`` ...). Extracted
+    from ``model`` when possible.
+at : array_like, optional
+    Predictor values (vector), or a matrix of exposure histories.
+from_, to, by : float, optional
+    Alternative way to define the grid of predictor values.
+lag : int or (int, int), optional
+    Lag range for prediction; defaults to the one used in ``basis``.
+bylag : float
+    Step along lags (finer grids give smoother lag-response curves).
+cen : float or bool, optional
+    Centring value (reference). ``None``/``True`` picks an automatic
+    value for continuous functions; ``False`` disables centring.
+ci_level : float
+cumul : bool
+    Also compute incremental cumulative effects over integer lags.
+name : str
+    Name prefix of the basis columns in the model design (the ``name``
+    given to ``to_dataframe``).
+
+Returns
+-------
+CrossPred
+    Estimates by exposure and lag, and the overall cumulative association.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> pred = dl.crosspred(fit.cb, fit.model, at=[-10, 30], cen=21, name="cb")
+>>> pred.overall().round(3)               # RR over lags 0 to 21, relative to 21 °C
+    var    fit    low   high
+0 -10.0  1.200  1.131  1.273
+1  30.0  1.048  0.953  1.153
+>>> pred.slice_var(30).round(3).head(3)   # RR at 30 °C, lag by lag
+   lag    fit    low   high
+0  0.0  1.053  1.026  1.080
+1  1.0  1.090  1.076  1.103
+2  2.0  1.074  1.059  1.089
+"""
+```
+
+## dl.CrossPred
+
+```python
+class dl.CrossPred
+"""Predictions from a DLNM (see `crosspred`).
+
+The estimates are on the scale of the linear predictor. ``matfit`` and
+``matse`` are (n predictor values x n lags) matrices of lag-specific
+effects; ``allfit``/``allse`` are the overall cumulative effects;
+``cumfit``/``cumse`` (if ``cumul=True``) the incremental cumulative
+effects over integer lags. Exponentiated versions (``allRRfit``,
+``matRRlow`` ...) are always available; ``is_exp`` says whether the
+model link (log or logit) makes them the natural scale.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> pred = fit.predict(at=[-10, 30], cen=21)
+>>> pred.allRRfit.round(3).tolist()       # overall cumulative RR
+[1.2, 1.048]
+>>> pred.matRRfit.shape                   # exposure values by lags
+(2, 22)
+>>> pred.to_dataframe().shape             # the same as a long table
+(44, 6)
+"""
+
+    .z
+        """Normal quantile for ``ci_level`` (1.96 for 95%).
+        """
+
+    .predlag
+        """The lags of the columns of ``matfit``.
+        """
+
+    .is_exp
+        """True for a log or logit link, where effects are reported as ratios.
+        """
+
+    .matlow
+        """Lower limit of ``matfit``.
+        """
+
+    .mathigh
+        """Upper limit of ``matfit``.
+        """
+
+    .alllow
+        """Lower limit of ``allfit``.
+        """
+
+    .allhigh
+        """Upper limit of ``allfit``.
+        """
+
+    .cumlow
+        """Lower limit of ``cumfit``, or None.
+        """
+
+    .cumhigh
+        """Upper limit of ``cumfit``, or None.
+        """
+
+    .matRRfit
+        """Lag-specific effects, exponentiated (exposure values by lags).
+        """
+
+    .matRRlow
+        """Lower limit of ``matRRfit``.
+        """
+
+    .matRRhigh
+        """Upper limit of ``matRRfit``.
+        """
+
+    .allRRfit
+        """Overall cumulative effect, exponentiated: the RR (or OR) at each exposure.
+        """
+
+    .allRRlow
+        """Lower limit of ``allRRfit``.
+        """
+
+    .allRRhigh
+        """Upper limit of ``allRRfit``.
+        """
+
+    .cumRRfit
+        """Incremental cumulative effects, exponentiated, or None.
+        """
+
+    .cumRRlow
+        """Lower limit of ``cumRRfit``, or None.
+        """
+
+    .cumRRhigh
+        """Upper limit of ``cumRRfit``, or None.
+        """
+
+    .overall(exp=None)
+        """DataFrame of the overall cumulative association, with columns
+        ``var``, ``fit``, ``low`` and ``high``: the effect of an exposure held at
+        ``var`` on every lag, relative to one held at ``cen``. ``exp=False``
+        gives the log scale.
+        """
+
+    .slice_var(var, exp=None, cumul=False)
+        """Lag-response curve at predictor value ``var`` (DataFrame).
+        """
+
+    .slice_lag(lag, exp=None)
+        """Exposure-response curve at lag ``lag`` (DataFrame).
+        """
+
+    .to_dataframe(exp=None, cumul=False)
+        """Long ("tidy") table of the lag-specific effects: one row per
+        predictor value and lag, with columns ``var``, ``lag``, ``fit``,
+        ``se``, ``low``, ``high``. With ``cumul=True`` the incremental
+        cumulative effects over integer lags are returned instead. Ready for
+        pandas, seaborn, plotnine or export.
+        """
+
+    .summary()
+        """What was predicted and from which model, as text to print.
+        """
+
+    .plot(*args, **kwargs)
+        """Plot with `plot.plot_crosspred`: ``plot("overall")``,
+        ``plot("slices", var=..., lag=...)``, ``plot("contour")`` or ``plot("3d")``.
+        """
+```
+
+## dl.crossreduce
+
+```python
+dl.crossreduce(basis, model=None, type='overall', value=None, coef=None, vcov=None, model_link=None, at=None, from_=None, to=None, by=None, lag=None, bylag=1, cen=None, ci_level=0.95, name='cb')
+"""Reduce a DLNM to a one-dimensional summary.
+
+``type="overall"`` gives the overall cumulative exposure-response,
+``type="lag"`` the exposure-response at lag ``value``, and
+``type="var"`` the lag-response at predictor value ``value``. The
+reduced coefficients/vcov can be used, e.g., in multivariate
+meta-analysis.
+
+Parameters
+----------
+basis : CrossBasis
+model : fitted model, optional
+type : {"overall", "lag", "var"}
+    Which one-dimensional summary to take.
+value : float, optional
+    The lag or the exposure, for ``type="lag"`` and ``type="var"``.
+coef, vcov : array_like, optional
+    Coefficients and covariance matrix, instead of ``model``.
+model_link : str, optional
+at, from_, to, by : optional
+    Exposure grid, as in `crosspred`.
+lag : int or (int, int), optional
+    Lag period to reduce over.
+bylag : float
+    Step along the lags, for ``type="var"``.
+cen : float or bool, optional
+    Reference exposure, as in `crosspred`.
+ci_level : float
+name : str
+    Name of the basis columns in the model.
+
+Returns
+-------
+CrossReduce
+    Reduced ``coef`` and ``vcov``, and the fitted curve.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> red = dl.crossreduce(fit.cb, fit.model, cen=21, name="cb")
+>>> fit.cb.ncol, red.coef.size            # 20 parameters become 4
+(20, 4)
+"""
+```
+
+## dl.CrossReduce
+
+```python
+class dl.CrossReduce
+"""Reduced one-dimensional summary of a DLNM (see `crossreduce`).
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> red = fit.reduce(cen=21, at=[-10, 30])
+>>> red.to_dataframe().round(3)
+    var    fit    low   high
+0 -10.0  1.200  1.131  1.273
+1  30.0  1.048  0.953  1.153
+"""
+
+    .z
+        """Normal quantile for ``ci_level`` (1.96 for 95%).
+        """
+
+    .is_exp
+        """True for a log or logit link, where effects are reported as ratios.
+        """
+
+    .x
+        """Horizontal axis: lags for ``type='var'``, predictor otherwise.
+        """
+
+    .low
+        """Lower limit of ``fit``.
+        """
+
+    .high
+        """Upper limit of ``fit``.
+        """
+
+    .RRfit
+        """``fit``, exponentiated.
+        """
+
+    .RRlow
+        """Lower limit of ``RRfit``.
+        """
+
+    .RRhigh
+        """Upper limit of ``RRfit``.
+        """
+
+    .to_dataframe(exp=None)
+        """The curve as a DataFrame with ``var`` (or ``lag``), ``fit``, ``low`` and
+        ``high``, exponentiated for a log or logit link unless ``exp`` says otherwise.
+        """
+
+    .plot(*args, **kwargs)
+        """Plot with `plot.plot_crossreduce`.
+        """
+```
+
+---
+
+# Model fitting
+
+`crosspred` and `crossreduce` only need the cross-basis coefficients and their covariance matrix, so any fitting library works. These helpers reproduce R's `glm`, `survival::clogit` and `mgcv::gam(paraPen=)` closely enough that the results match R to the precision given on the [validation](https://logic06183.github.io/dlnmpy/validation.md) page.
+
+## dl.design_matrix
+
+```python
+dl.design_matrix(data, *terms, intercept=True)
+"""Column-bind a DataFrame with any number of basis objects/arrays.
+
+``terms`` may be ``CrossBasis``/``OneBasis`` objects (use their
+``to_dataframe`` names), tuples ``(name, obj)`` or DataFrames.
+
+Parameters
+----------
+data : DataFrame
+    The data the bases were built from. Only its index is used.
+*terms
+    Bases, ``(name, basis)`` pairs or DataFrames.
+intercept : bool
+    Add a column of ones. Use False when the columns go into a formula, which
+    has its own intercept.
+
+Returns
+-------
+DataFrame
+    One column per basis column, named ``{name}_v1_l1`` and so on.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> cb = dl.crossbasis(df.temp, lag=3, argvar={"fun": "lin"}, arglag={"fun": "ns", "df": 2})
+>>> X = dl.design_matrix(df, ("cb", cb), intercept=False)
+>>> X.columns.tolist()
+['cb_v1_l1', 'cb_v1_l2']
+"""
+```
+
+## dl.fit_glm
+
+```python
+dl.fit_glm(formula, data, family='quasipoisson', drop_aliased=True, offset=None, exposure=None, freq_weights=None, var_weights=None, **kwargs)
+"""Fit a GLM with statsmodels' formula API.
+
+``family`` is one of ``"quasipoisson"`` (Poisson with Pearson dispersion,
+as in R), ``"poisson"``, ``"gaussian"``, ``"binomial"``,
+``"quasibinomial"``. Rows with missing values are dropped, as R's ``glm``
+does by default. With ``drop_aliased=True`` linearly dependent design
+columns are removed before fitting (R reports them as ``NA``
+coefficients), which keeps the residual degrees of freedom, and hence
+the dispersion and standard errors, identical to R's.
+
+``offset``, ``exposure``, ``freq_weights`` and ``var_weights`` are
+arguments of the model rather than of the fit, and are passed on as such;
+``offset`` is R's ``offset()`` term. They are named explicitly because
+``GLM.fit()`` accepts arbitrary keywords and would silently discard them.
+
+For the quasi families the dispersion is R's: the Pearson chi-square
+divided by ``n - p`` with ``n`` the number of fitted rows with a non-zero
+prior weight and ``p`` the number of non-aliased coefficients, and
+``res.df_resid`` is set to ``n - p`` to match. Aliased columns are found
+with ``glm.fit``'s tolerance (see `aliased_columns`). This also holds with
+``freq_weights``, where statsmodels itself would divide by
+``sum(weights) - p``; R's ``glm(weights=)`` counts rows, not weight.
+
+Parameters
+----------
+formula : str
+    A patsy formula. Factors go in ``C()``.
+data : DataFrame
+family : str
+    ``"quasipoisson"``, ``"poisson"``, ``"gaussian"``, ``"binomial"`` or
+    ``"quasibinomial"``.
+drop_aliased : bool
+    Drop linearly dependent columns, as R does.
+offset, exposure, freq_weights, var_weights : array_like, optional
+    One value per row of ``data``.
+**kwargs
+    Options of statsmodels' ``GLM.fit``, such as ``maxiter`` or ``cov_type``.
+    Anything else raises ``TypeError``.
+
+Returns
+-------
+GLMResultsWrapper
+    The statsmodels results object, with the names of dropped columns in
+    ``aliased``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> cb = dl.crossbasis(df.temp, lag=21, argvar={"fun": "ns", "df": 4}, arglag={"fun": "ns", "df": 4})
+>>> season = dl.onebasis(df.time, "ns", df=7 * 14)
+>>> X = dl.design_matrix(df, ("cb", cb), ("season", season), intercept=False)
+>>> model = dl.fit_glm("death ~ " + " + ".join(X.columns) + " + C(dow)", df.join(X))
+>>> pred = dl.crosspred(cb, model, cen=21, at=[30], name="cb")
+>>> pred.overall().round(3)
+    var    fit    low   high
+0  30.0  0.941  0.875  1.013
+"""
+```
+
+## dl.fit_clogit
+
+```python
+dl.fit_clogit(y, X, groups, **kwargs)
+"""Conditional logistic regression (matched case-control designs), the
+Python counterpart of ``survival::clogit``.
+
+Uses statsmodels' ``ConditionalLogit`` fitted by Newton-Raphson with a
+tight tolerance. The default BFGS optimiser can stop early on flat
+likelihoods and give coefficients that differ from R's at the second
+decimal, so it is not used. statsmodels' Newton takes full steps, and on
+designs with large columns it can overflow and return non-finite
+coefficients. Only in that case is the model refitted from zero with a
+step-halving Newton method, as ``survival::coxph`` uses throughout.
+
+Rows with a missing value in ``y``, any column of ``X`` or ``groups`` are
+dropped before fitting, as ``clogit`` does through ``na.action``. A
+cross-basis built from a time series always has such rows (the first
+``lag`` of each series). The number dropped is stored as ``res.n_dropped``.
+
+Parameters
+----------
+y : array_like
+    1 for the case (or the case day), 0 for its controls.
+X : DataFrame or ndarray
+    Design, one row per value of ``y``. No intercept.
+groups : array_like
+    Label of the matched set each row belongs to.
+**kwargs
+    Passed to statsmodels' ``ConditionalLogit.fit``.
+
+Returns
+-------
+ConditionalResultsWrapper
+    The statsmodels results object, with ``converged`` and ``n_dropped``.
+
+Examples
+--------
+Occupational exposure in a nested case-control study, with exposure
+histories over lags 3 to 40 years:
+
+>>> import numpy as np
+>>> import dlnmpy as dl
+>>> nested = dl.datasets.nested()
+>>> exposure = nested.filter(regex="^exp").to_numpy()       # by 5-year age period from age 15
+>>> history = np.vstack([dl.exphist(np.repeat(np.r_[0, 0, 0, e], 5), times=[age], lag=(3, 40))
+...                      for age, e in zip(nested.age, exposure)])
+>>> cb = dl.crossbasis(history, lag=(3, 40), argvar={"fun": "lin"},
+...                    arglag={"fun": "ns", "knots": [10, 30], "intercept": False})
+>>> res = dl.fit_clogit(nested.case, cb.to_dataframe("cb"), groups=nested.riskset)
+>>> dl.crosspred(cb, res, at=[50], name="cb").overall().round(3)    # odds ratios
+    var    fit    low   high
+0  50.0  2.466  1.307  4.653
+"""
+```
+
+## dl.extract_coef_vcov
+
+```python
+dl.extract_coef_vcov(model, name, kind, ncol)
+"""Return ``(coef, vcov)`` for the ``ncol`` columns of basis ``name``.
+
+Parameters
+----------
+model : fitted model
+    Anything with named ``params`` and ``cov_params()``.
+name : str
+    Name of the basis in the design.
+kind : {"cb", "one"}
+    Cross-basis or one-dimensional basis.
+ncol : int
+    Number of columns of the basis.
+
+Returns
+-------
+tuple (ndarray, ndarray)
+    Coefficients and covariance matrix, in basis order.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> coef, vcov = dl.extract_coef_vcov(fit.model, "cb", "cb", fit.cb.ncol)
+>>> coef.shape, vcov.shape
+((20,), (20, 20))
+"""
+```
+
+## dl.get_link
+
+```python
+dl.get_link(model, model_link=None)
+"""Best-effort extraction of the link function name from a results object.
+
+Parameters
+----------
+model : fitted model
+model_link : str, optional
+    Returned as it is when given.
+
+Returns
+-------
+str or None
+    ``"log"``, ``"logit"``, ``"identity"`` and so on, or None if unknown.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> dl.get_link(fit.model)
+'log'
+"""
+```
+
+## Penalised DLNMs
+
+See also the [penalised DLNMs guide](https://logic06183.github.io/dlnmpy/penalized.md).
+
+### dl.cbpen
+
+```python
+dl.cbpen(cb, sp=-1, add_slag=None)
+"""Penalty matrices for a cross-basis with penalised bases.
+
+Parameters
+----------
+cb : CrossBasis or OneBasis
+    Built with ``ps`` or ``cr`` in at least one dimension.
+sp : float or array_like
+    Smoothing parameters to store. -1 means they are to be estimated.
+add_slag : array_like or list, optional
+    Extra penalties on the lag dimension, as vectors (diagonals) or matrices.
+
+Returns
+-------
+dict
+    The penalty matrices (``Svar``, ``Slag``, ...), ``rank`` and ``sp``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps().iloc[:1500]
+>>> cb = dl.crossbasis(df.temp, lag=10, argvar={"fun": "cr", "df": 6}, arglag={"fun": "ps", "df": 5})
+>>> pen = dl.cbpen(cb)
+>>> pen["Svar"].shape, pen["rank"]
+((30, 30), {'Svar': 25, 'Slag': 18})
+"""
+```
+
+### dl.fit_pgam
+
+```python
+dl.fit_pgam(formula, data, penalties, family='quasipoisson', method='reml', sp=None, **kwargs)
+"""Penalised GLM from a formula, the Python counterpart of
+``mgcv::gam(formula, family, paraPen=list(cb=cbPen(cb)), method="REML")``.
+
+``penalties`` maps a design-column prefix (the ``name`` given to
+``CrossBasis.to_dataframe``) to the output of `cbpen` or to a
+list of penalty matrices for those columns. Rows with missing values are
+dropped, as R does.
+
+Parameters
+----------
+formula : str
+data : DataFrame
+penalties : dict
+    Name of a basis in the design to its penalties, ``{"cb": cbpen(cb)}``.
+family : str
+    As in `fit_glm`.
+method : {"reml", "ml"}
+    Criterion for the smoothing parameters.
+sp : array_like, optional
+    Fixed smoothing parameters.
+**kwargs
+    ``offset``, ``weights`` or ``maxiter``, for `fit_pglm`.
+
+Returns
+-------
+PenalizedGLMResults
+    Works with `crosspred` like any other model. Check
+    ``converged``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps().iloc[:1500]
+>>> cb = dl.crossbasis(df.temp, lag=10, argvar={"fun": "cr", "df": 6}, arglag={"fun": "ps", "df": 5})
+>>> X = dl.design_matrix(df, ("cb", cb), ("season", dl.onebasis(df.time, "ns", df=28)), intercept=False)
+>>> fit = dl.fit_pgam("death ~ " + " + ".join(X.columns), df.join(X), {"cb": dl.cbpen(cb)})
+>>> fit.converged, fit.edf_by("cb") < cb.ncol
+(True, True)
+>>> pred = dl.crosspred(cb, fit, cen=21, name="cb")
+"""
+```
+
+### dl.fit_pglm
+
+```python
+dl.fit_pglm(y, X, penalties, family='poisson', method='reml', sp=None, offset=None, weights=None, exog_names=None, penalty_names=None, maxiter=200)
+"""Fit a penalised GLM ``g(E y) = X beta`` with penalty ``sum_k sp_k beta' S_k beta``.
+
+Parameters
+----------
+y : (n,) array
+X : (n, p) array or DataFrame (column names are used for ``params``)
+penalties : list of (p, p) arrays
+    Penalty matrices, zero-padded to the full coefficient vector.
+family : {"poisson", "quasipoisson", "gaussian", "binomial", "quasibinomial"}
+method : {"reml", "ml"}
+    Criterion for the smoothing parameters (ignored if ``sp`` is given).
+sp : array_like, optional
+    Fixed smoothing parameters; if given no outer optimisation is done
+    and ``converged`` reports the inner penalised IRLS.
+maxiter : int
+    Iteration limit of the BFGS stage of the smoothing-parameter search.
+    The Nelder-Mead stage that follows is limited to 2000 iterations.
+offset : array_like, optional
+    One value per row.
+weights : array_like, optional
+    Prior weights.
+exog_names, penalty_names : list of str, optional
+    Names for the coefficients and the penalties.
+
+Returns
+-------
+PenalizedGLMResults
+
+Notes
+-----
+The smoothing parameters are selected with a general-purpose optimiser on
+numerical derivatives, where mgcv uses Newton's method on analytic ones.
+The fit given the smoothing parameters is checked against mgcv; the
+selection itself is checked only on the models of Gasparrini et al.
+(2017), and on flat or badly conditioned criteria it can stop at other
+smoothing parameters with almost the same score. ``res.convergence``
+says whether the search met its own stopping rule or was accepted on a
+gradient check.
+
+Examples
+--------
+>>> import numpy as np
+>>> import dlnmpy as dl
+>>> x = np.linspace(0, 1, 200)
+>>> y = np.random.default_rng(1).poisson(np.exp(1 + np.sin(6 * x)))
+>>> B = dl.onebasis(x, "ps", df=10)
+>>> X = np.column_stack([np.ones(200), B])
+>>> S = np.zeros((11, 11))
+>>> S[1:, 1:] = B.attrs["S"]                 # the intercept is not penalised
+>>> fit = dl.fit_pglm(y, X, [S], family="poisson")
+>>> fit.converged, fit.edf_total < 11
+(True, True)
+"""
+```
+
+### dl.PenalizedGLMResults
+
+```python
+class dl.PenalizedGLMResults
+"""Result of `fit_pglm` / `fit_pgam`.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps().iloc[:1500]
+>>> cb = dl.crossbasis(df.temp, lag=10, argvar={"fun": "cr", "df": 6}, arglag={"fun": "ps", "df": 5})
+>>> X = dl.design_matrix(df, ("cb", cb), intercept=False)
+>>> fit = dl.fit_pgam("death ~ " + " + ".join(X.columns), df.join(X), {"cb": dl.cbpen(cb)}, sp=[10, 10])
+>>> fit.sp.tolist(), fit.convergence
+([10.000000000000002, 10.000000000000002], 'fixed sp')
+"""
+
+    .cov_params()
+        """Covariance matrix of the coefficients.
+        """
+
+    .bse
+        """Standard errors of the coefficients.
+        """
+
+    .edf_total
+        """Total effective degrees of freedom.
+        """
+
+    .fittedvalues
+        """Alias of ``fitted_values`` (statsmodels spelling), so helpers such as
+        `qaic` accept either kind of result.
+        """
+
+    .edf_by(prefix)
+        """Effective degrees of freedom of the basis named ``prefix`` (the
+        ``name`` given to ``to_dataframe``).
+        """
+
+    .summary()
+        """Smoothing parameters, scale and convergence, as text to print.
+        """
+```
+
+---
+
+# Attributable risk and the MMT
+
+Ports of Gasparrini's `attrdl.R` and `findmin.R`, with `mmt` and `attr_table` wrapping them into the summaries papers report. They are in `dlnmpy.attribution`.
+
+## dl.mmt
+
+```python
+dl.mmt(basis, model=None, coef=None, vcov=None, x=None, from_=None, to=None, by=0.1, percentiles=(1, 99), ci_level=0.95, nsim=5000, seed=None, coefsim=None, name='cb')
+"""Minimum mortality temperature (or minimum-risk exposure) with an
+empirical confidence interval.
+
+The search is restricted to the ``percentiles`` of the exposure
+distribution ``x`` (default 1st to 99th, as is common practice, to avoid
+spurious minima in the sparse tails), unless ``from_``/``to`` are given.
+``x`` is also used to report the percentile of the MMT.
+
+Parameters
+----------
+basis : CrossBasis
+    The cross-basis that went into the model.
+model : fitted model, optional
+    Anything with named ``params`` and ``cov_params()``.
+coef, vcov : array_like, optional
+    Coefficients and covariance matrix, instead of ``model``.
+x : array_like, optional
+    The exposure series, for the search range and the percentile.
+from_, to : float, optional
+    Search limits, instead of ``percentiles``.
+by : float
+    Step of the search grid.
+percentiles : (float, float)
+    Search limits as percentiles of ``x``, from 0 to 100.
+ci_level : float
+nsim : int
+    Number of simulated coefficient vectors.
+seed : int, optional
+    Seed, for intervals that are the same on every run.
+coefsim : (k, nsim) array, optional
+    Draws to use instead of new ones.
+name : str
+    Name of the basis columns in the model.
+
+Returns
+-------
+MMTResult
+    With ``mmt``, ``low``, ``high`` and ``percentile``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> dl.mmt(fit.cb, fit.model, x=df.temp, seed=1, name="cb")
+MMTResult(mmt=23.90, 95% CI (22.60, 28.60), percentile=90.6)
+"""
+```
+
+## dl.attribution.MMTResult
+
+```python
+class dl.attribution.MMTResult
+"""Minimum mortality (risk) exposure with simulation-based uncertainty.
+
+Attributes
+----------
+mmt : float
+    The estimate, in the units of the exposure.
+low, high : float
+    Limits of the interval.
+percentile : float or None
+    Where the estimate lies in the exposure distribution, from 0 to 100.
+ci_level : float
+sims : ndarray
+    The simulated minima.
+"""
+```
+
+## dl.attr_table
+
+```python
+dl.attr_table(x, basis, cases, model=None, coef=None, vcov=None, model_link=None, cen=None, dir='back', extreme_percentiles=(2.5, 97.5), ci_level=0.95, nsim=5000, seed=None, name='cb', group=None)
+"""Attributable numbers and fractions for total, cold and heat (and
+extreme/moderate components), with empirical confidence intervals.
+
+``cen`` is the reference (typically the MMT from `mmt`). Cold is
+the range below ``cen``, heat above; "extreme" ranges lie beyond the
+given percentiles of ``x`` and "moderate" between them and ``cen``.
+All components use the same simulated coefficients. Note that cold and
+heat do not sum exactly to the total: the fraction is ``1 - exp(-sum)``
+over lags, which is not additive (the R reference behaves the same).
+Returns a pandas DataFrame with columns ``component``, ``range``,
+``an``, ``an_low``, ``an_high``, ``af``, ``af_low``, ``af_high``.
+
+A day exactly at a percentile cut-off counts in the extreme range only,
+so the extreme and moderate components partition the days of each side.
+(Two closed ranges, as in calls of ``attrdl.R`` with ``range=``, count
+such days twice.)
+
+If ``cen`` lies beyond one of the extreme percentiles the corresponding
+"moderate" range is empty and the "extreme" range is cut at ``cen``,
+so that no component straddles the reference. ``group`` is as in
+`attrdl`.
+
+Parameters
+----------
+x : array_like
+    The exposure series the cross-basis was built from.
+basis : CrossBasis
+cases : array_like
+    Daily counts.
+model : fitted model, optional
+coef, vcov : array_like, optional
+    Coefficients and covariance matrix, instead of ``model``.
+model_link : str, optional
+cen : float
+    Reference exposure, usually the MMT.
+dir : {"back", "forw"}
+    Backward or forward perspective, as in `attrdl`.
+extreme_percentiles : (float, float) or None
+    Where extreme cold and extreme heat start, from 0 to 100.
+ci_level : float
+nsim : int
+    Number of simulated coefficient vectors.
+seed : int, optional
+    Seed, for intervals that are the same on every run.
+name : str
+    Name of the basis columns in the model.
+group : array_like, optional
+    Labels of the stacked series, if the cross-basis was built with them.
+
+Returns
+-------
+DataFrame
+    One row per component. ``af`` is a proportion, so 0.08 is 8%.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> tab = dl.attr_table(df.temp, fit.cb, df.death, fit.model, cen=fit.mmt(seed=1).mmt, seed=1, name="cb")
+>>> tab[["component", "af", "af_low", "af_high"]].round(4).head(3)
+  component      af  af_low  af_high
+0     total  0.0819  0.0482   0.1146
+1      cold  0.0802  0.0474   0.1124
+2      heat  0.0017 -0.0008   0.0041
+"""
+```
+
+## dl.attrdl
+
+```python
+dl.attrdl(x, basis, cases, model=None, coef=None, vcov=None, model_link=None, type='af', dir='back', tot=True, cen=None, range=None, sim=False, nsim=5000, seed=None, coefsim=None, name='cb', group=None)
+"""Attributable fraction or number from a DLNM (port of ``attrdl.R``).
+
+Parameters
+----------
+x : array_like
+    Exposure series, or (``dir="back"`` only) a matrix of lagged exposures.
+basis : CrossBasis
+    The cross-basis built from ``x``.
+cases : array_like
+    Daily cases (vector), or (``dir="forw"`` only) a matrix of future
+    cases.
+model, coef, vcov, model_link
+    As in `crosspred`. The link must be log or logit.
+    ``coef``/``vcov`` may also be *reduced* estimates for the predictor
+    space (from `crossreduce`), in which case only ``dir="forw"``
+    is allowed.
+type : {"af", "an"}
+    Attributable fraction or attributable number.
+dir : {"back", "forw"}
+    Backward perspective (risk at time t attributed to past exposures)
+    or forward perspective (exposure at time t contributes to future
+    cases).
+tot : bool
+    Return the total over the series (True) or the daily contributions.
+cen : float
+    Counterfactual reference exposure (e.g. the minimum mortality
+    temperature). Falls back to the centring stored in ``basis``.
+range : (float, float), optional
+    Only exposures within this range contribute; others are set to
+    ``cen`` (null risk). Use it for cold/heat or extreme ranges.
+sim : bool
+    With ``tot=True``, return ``nsim`` simulated totals (for empirical
+    intervals) instead of the point estimate.
+nsim : int
+    Number of simulated coefficient vectors.
+seed, coefsim
+    Random seed, or an explicit ``(k, nsim)`` matrix of simulated
+    coefficients (e.g. from `simulate_coef`) to share across calls.
+name : str
+    Name of the basis columns in the model.
+group : array_like, optional
+    Group labels of the same length as ``x`` when ``basis`` was built
+    with ``group=`` (several series stacked). Lagged exposures are then
+    formed within groups, as the cross-basis was, so the first ``lag``
+    rows of every series are excluded. Without it the lags would run
+    across the boundary from one series into the next. (The reference
+    ``attrdl.R`` has no such argument.) The total is one pooled
+    fraction, ``sum(an) / sum(cases)`` over the rows with a complete
+    lag history, applied to all cases; it is not the sum of per-group
+    totals, which weight each group by its own ratio of all cases to
+    cases with a complete history. The two differ by a fraction of a
+    percent when the first ``lag`` days of a series are unusual.
+
+Returns
+-------
+float or ndarray
+    The total, the daily contributions (``tot=False``), or ``nsim`` simulated
+    totals (``sim=True``).
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> cen = fit.mmt(seed=1).mmt
+>>> af = dl.attrdl(df.temp, fit.cb, df.death, fit.model, cen=cen, name="cb")
+>>> round(100 * af, 2)                    # per cent of deaths attributable to temperature
+8.19
+>>> heat = dl.attrdl(df.temp, fit.cb, df.death, fit.model, cen=cen, name="cb",
+...                  range=(cen, 100), type="an")
+>>> round(heat)                           # deaths attributable to heat
+994
+"""
+```
+
+## dl.findmin
+
+```python
+dl.findmin(basis, model=None, coef=None, vcov=None, at=None, from_=None, to=None, by=None, sim=False, nsim=5000, seed=None, coefsim=None, name='cb')
+"""Minimum of the overall cumulative exposure-response curve (port of
+``findmin.R``).
+
+Returns the predictor value at which the curve is lowest over the grid
+``at`` (or ``from_``/``to``/``by``, default step 0.1 over the range). With
+``sim=True`` returns ``nsim`` minima from simulated coefficients, whose
+quantiles give an empirical confidence interval.
+
+Parameters
+----------
+basis : CrossBasis
+    The cross-basis that went into the model.
+model : fitted model, optional
+    Anything with named ``params`` and ``cov_params()``.
+coef, vcov : array_like, optional
+    Coefficients and covariance matrix, instead of ``model``.
+at, from_, to, by : optional
+    Exposure grid to search.
+sim : bool
+    Return the minimum of each simulated curve.
+nsim : int
+    Number of simulated coefficient vectors.
+seed : int, optional
+    Seed, for intervals that are the same on every run.
+coefsim : (k, nsim) array, optional
+    Draws to use instead of new ones.
+name : str
+    Name of the basis columns in the model.
+
+Returns
+-------
+float or ndarray
+    The minimum, or ``nsim`` simulated minima.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> round(dl.findmin(fit.cb, fit.model, from_=0, to=30, name="cb"), 1)
+23.9
+"""
+```
+
+## dl.simulate_coef
+
+```python
+dl.simulate_coef(coef, vcov, nsim=5000, seed=None, normals=None, eigvecs=None)
+"""Draw ``nsim`` coefficient vectors from N(coef, vcov).
+
+Uses the eigen-decomposition square root of ``vcov``, as ``MASS::mvrnorm``
+does in the R reference code. Returns an array of shape ``(k, nsim)``.
+
+Parameters
+----------
+normals : (nsim, k) array, optional
+    Standard normal deviates to use instead of drawing new ones (``nsim``
+    and ``seed`` are then ignored).
+eigvecs : (k, k) array, optional
+    The eigenvectors to use, columns ordered by decreasing eigenvalue. Pass
+    R's ``eigen(vcov, symmetric = TRUE)$vectors`` together with R's normal
+    deviates to reproduce R's draws exactly.
+coef : array_like
+    Estimated coefficients.
+vcov : array_like
+    Their covariance matrix.
+nsim : int
+    Number of draws.
+seed : int, optional
+
+Returns
+-------
+ndarray
+    Shape ``(k, nsim)``, one column per draw.
+
+Notes
+-----
+An eigenvector is defined only up to its sign, and different LAPACK
+routines and builds choose differently. The same normal deviates
+therefore give different draws unless the eigenvectors agree too:
+``normals=`` alone does **not** reproduce R's draws in general, and needs
+``eigvecs=``. Without ``eigvecs``, the sign of each eigenvector is fixed so
+that its largest entry is positive, which makes a seeded run give the same
+draws on any platform. To replay R's simulated coefficients directly,
+``attrdl(..., coefsim=)`` also takes them as they are.
+
+The result is ``(k, nsim)``: one *column* per simulation. ``MASS::mvrnorm``
+returns the transpose, so a loop written as R's ``coefsim[s, ]`` becomes
+``simulate_coef(...)[:, s]``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> draws = dl.simulate_coef([0.1, 0.2], [[0.01, 0], [0, 0.04]], nsim=1000, seed=1)
+>>> draws.shape
+(2, 1000)
+"""
+```
+
+---
+
+# Uncertainty and model choice
+
+Monte Carlo intervals for any function of the coefficients, and quasi-AIC to compare cross-basis specifications. The functions are in `dlnmpy.uncertainty` and can all be called from the top level.
+
+## dl.bootstrap
+
+```python
+dl.bootstrap(fn, coef, vcov, nsim=1000, seed=None, coefsim=None)
+"""Evaluate ``fn(coef_draw)`` for ``nsim`` draws from N(coef, vcov).
+
+Returns an array of shape ``(nsim, *fn(coef).shape)``. Pass ``coefsim``
+(``(k, nsim)``, e.g. from `attribution.simulate_coef`) to
+share one set of draws across several quantities.
+
+Parameters
+----------
+fn : callable
+    Takes a coefficient vector, returns a number or an array.
+coef, vcov : array_like
+    Estimated coefficients and their covariance matrix.
+nsim : int
+    Number of simulated coefficient vectors.
+seed : int, optional
+    Seed, for intervals that are the same on every run.
+coefsim : (k, nsim) array, optional
+    Draws to use instead of new ones.
+
+Returns
+-------
+ndarray
+    ``fn`` for each draw, along the first axis.
+
+Examples
+--------
+>>> import numpy as np
+>>> import dlnmpy as dl
+>>> rr = dl.bootstrap(lambda b: np.exp(b[0]), [0.1], [[0.01]], nsim=2000, seed=1)
+>>> rr.shape
+(2000,)
+"""
+```
+
+## dl.bootstrap_ci
+
+```python
+dl.bootstrap_ci(pred, nsim=1000, seed=None, level=0.95, basis=None, **kwargs)
+"""Empirical (percentile) intervals for the overall cumulative RR of a
+``CrossPred``; useful as a check on the delta-method intervals when the
+curve is used on a scale where they are not exact.
+
+Parameters
+----------
+pred : CrossPred
+nsim : int
+    Number of simulated coefficient vectors.
+seed : int, optional
+    Seed, for intervals that are the same on every run.
+level : float
+    Coverage.
+basis : CrossBasis or OneBasis
+    The basis ``pred`` was made from. Required.
+**kwargs
+    Passed to `crosspred`.
+
+Returns
+-------
+dict
+    With ``fit``, ``low``, ``high`` and ``samples``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> ci = dl.bootstrap_ci(fit.predict(at=[30], cen=21), nsim=200, seed=1, basis=fit.cb)
+>>> sorted(ci)
+['fit', 'high', 'low', 'samples']
+"""
+```
+
+## dl.empirical_ci
+
+```python
+dl.empirical_ci(samples, level=0.95, axis=0)
+"""Percentile interval (R's quantile type 7) of simulated values: ``(low, high)``.
+
+Parameters
+----------
+samples : array_like
+level : float
+    Coverage.
+axis : int
+    Axis of the draws.
+
+Returns
+-------
+tuple
+    ``(low, high)``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> low, high = dl.empirical_ci(range(101))
+>>> round(float(low), 1), round(float(high), 1)
+(2.5, 97.5)
+"""
+```
+
+## dl.simulate_pred
+
+```python
+dl.simulate_pred(basis, coef, vcov, nsim=1000, seed=None, model_link=None, **kwargs)
+"""Simulated overall cumulative and lag-specific predictions.
+
+Runs `crosspred` for ``nsim`` coefficient draws and returns
+a dict with ``allfit`` (``nsim x nvar``) and ``matfit`` (``nsim x nvar x
+nlag``) samples on the linear-predictor scale, the point prediction
+``pred`` and ``coefsim``. Extra keyword arguments (``at``, ``cen``,
+``by``, ``lag``, ``bylag`` ...) go to ``crosspred``.
+
+Parameters
+----------
+basis : CrossBasis or OneBasis
+coef, vcov : array_like
+    Coefficients of the basis and their covariance matrix.
+nsim : int
+    Number of simulated coefficient vectors.
+seed : int, optional
+    Seed, for intervals that are the same on every run.
+model_link : str, optional
+**kwargs
+    Passed to `crosspred`.
+
+Returns
+-------
+dict
+    With ``pred``, ``coefsim``, ``allfit`` and ``matfit``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> sim = dl.simulate_pred(fit.cb, fit.coef, fit.vcov, nsim=50, seed=1, model_link="log", at=[30], cen=21)
+>>> sim["allfit"].shape, sim["matfit"].shape
+((50, 1), (50, 1, 22))
+"""
+```
+
+## dl.qaic
+
+```python
+dl.qaic(results)
+"""Quasi-AIC for an over-dispersed Poisson GLM fitted with statsmodels:
+``-2 * loglik(Poisson) + 2 * phi * k`` with ``phi`` the estimated
+dispersion (Gasparrini, Armstrong & Kenward 2010; Peng et al. 2006).
+For a fit with ``scale = 1`` this reduces to the AIC.
+
+The Poisson log-likelihood is summed over all fitted rows without prior
+weights, as in Gasparrini's ``fqaic``; fit weighted models with care.
+
+The Poisson log-likelihood is evaluated at the fitted values rather than
+read off ``results.llf``: for a quasi family statsmodels divides the
+log-likelihood by the estimated dispersion, so ``results.llf`` is
+``loglik / phi``. Using it would scale ``-2 * loglik`` by ``1 / phi``,
+and because phi differs between candidate models the error does not
+cancel in a comparison -- it favours the more over-dispersed (typically
+the under-fitted) model. This is also why R's ``logLik()`` returns NA
+for a quasipoisson glm and the reference implementations compute
+``sum(dpois(y, fitted, log = TRUE))`` by hand.
+
+Parameters
+----------
+results : fitted model
+    A Poisson or quasi-Poisson fit.
+
+Returns
+-------
+float
+    Lower is better.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> round(dl.qaic(fit.model), 1)
+39664.5
+"""
+```
+
+## dl.model_grid
+
+```python
+dl.model_grid(specs, fit_fn, criterion=<function qaic at 0x7fac3e4daac0>)
+"""Fit a set of model specifications and rank them by a criterion.
+
+``specs`` is a list of dicts (or any objects) passed one at a time to
+``fit_fn(spec) -> results``; ``criterion(results)`` (default
+`qaic`) scores each. Returns a DataFrame sorted by the criterion
+with the spec fields as columns, ``criterion`` and ``delta`` (difference
+from the best), and the fitted results in a ``results`` column.
+
+An information criterion compares models fitted to the same observations.
+Models with different maximum lags drop different numbers of initial days,
+so a ``UserWarning`` is raised when the fits used different numbers of
+rows (as R's ``AIC()`` warns); refit them on the common rows to compare.
+
+Parameters
+----------
+specs : list
+    Specifications, usually dicts.
+fit_fn : callable
+    Takes one of them and returns a fitted model.
+criterion : callable
+    Takes a fitted model and returns a number to minimise.
+
+Returns
+-------
+DataFrame
+    One row per specification, best first.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> def fit_one(spec):
+...     return dl.dlnm(df, "death", "temp", lag=21, argvar={"fun": "ns", "df": spec["df"]},
+...                    time="time", dow="dow").model
+...
+>>> grid = dl.model_grid([{"df": 3}, {"df": 5}], fit_one)
+>>> grid[["df", "criterion", "delta"]].round(1)
+   df  criterion  delta
+0   5    39768.3    0.0
+1   3    39916.8  148.5
+"""
+```
+
+---
+
+# Two-stage designs
+
+The two ends of a multi-location analysis, in `dlnmpy.twostage`. The pooling in the middle is done by [mixmetapy](https://github.com/Logic06183/mixmetapy), installed with `pip install "dlnmpy[twostage]"`.
+
+## dl.stack_reduced
+
+```python
+dl.stack_reduced(reduced)
+"""Stack the coefficients and covariances of a list of ``CrossReduce``
+objects (one per location) into the ``y`` and ``S`` inputs of
+``mixmetapy.mixmeta``.
+
+Parameters
+----------
+reduced : list of CrossReduce
+    One per location, all built with the same ``argvar`` knots and reference.
+
+Returns
+-------
+tuple (ndarray, list of ndarray)
+    ``y``, one row of coefficients per location, and ``S``, their covariance
+    matrices.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> sim = dl.datasets.simulate_cities(n_cities=3, n_days=1000)
+>>> argvar = {"fun": "ns", "knots": [8, 15, 22], "boundary_knots": [-5, 40]}
+>>> fits = [dl.dlnm(d, "y", "tmean", lag=10, argvar=argvar, time="time") for _, d in sim.groupby("city")]
+>>> y, S = dl.stack_reduced([f.reduce(cen=18) for f in fits])
+>>> y.shape, len(S), S[0].shape
+((3, 4), 3, (4, 4))
+"""
+```
+
+## dl.predict_reduced
+
+```python
+dl.predict_reduced(basis, coef, vcov, at=None, from_=None, to=None, by=None, cen=None, model_link='log', ci_level=0.95)
+"""Exposure-response curve from reduced (one-dimensional) coefficients,
+e.g. pooled or BLUP coefficients from ``mixmetapy.mixmeta``.
+
+``basis`` is a ``CrossBasis`` whose predictor-space specification
+(``argvar``) defines the one-dimensional basis, or a ``OneBasis``.
+
+Parameters
+----------
+basis : CrossBasis or OneBasis
+coef, vcov : array_like
+    Coefficients of the exposure dimension and their covariance matrix.
+at, from_, to, by : optional
+    Exposure grid, as in `crosspred`.
+cen : float, optional
+    Reference exposure.
+model_link : str
+    Link of the first-stage models.
+ci_level : float
+
+Returns
+-------
+CrossPred
+    The curve is in its overall cumulative part (``overall()``).
+
+Examples
+--------
+The curve of the first city from its reduced coefficients. Pooled
+coefficients from ``mixmetapy.mixmeta`` go in the same way:
+
+>>> import dlnmpy as dl
+>>> sim = dl.datasets.simulate_cities(n_cities=3, n_days=1000)
+>>> argvar = {"fun": "ns", "knots": [8, 15, 22], "boundary_knots": [-5, 40]}
+>>> fits = [dl.dlnm(d, "y", "tmean", lag=10, argvar=argvar, time="time") for _, d in sim.groupby("city")]
+>>> y, S = dl.stack_reduced([f.reduce(cen=18) for f in fits])
+>>> dl.predict_reduced(fits[0].cb, y[0], S[0], at=[25], cen=18).overall().round(2)
+    var   fit   low  high
+0  25.0  1.13  0.95  1.35
+"""
+```
+
+---
+
+# Plotting
+
+Plots are designed for print: neutral sans-serif, thin marks, hairline gridlines, no top or right spines, a light-grey interval band and a dashed null-effect line. The style is applied per figure (`plot.style()` is a context manager every plotting function uses), so a dlnmpy plot looks the same in a notebook, a script or inside someone else's figure, and your global matplotlib settings are left alone. Choose a theme with `plot.set_theme("journal")` (greyscale, the default) or `plot.set_theme("colour")` (a colour-blind-safe palette validated for adjacent-pair separation: blue estimate, blue-to-red diverging surface with a neutral grey midpoint, blue for cold and red for heat, fixed-order hues for overlays).
+
+Besides the four R plot types (`overall`, `slices`, `contour`, `3d`), there are the figures papers actually print: `plot_overall_risk` (the overall cumulative curve with cold and heat sides, the minimum-risk value and its interval, exposure percentiles along the top and the exposure distribution underneath, as in Gasparrini et al. 2015), `plot_attributable` (attributable fractions or numbers by component with intervals), `overlay_slices` (several curves on one axis with a legend, the R `plot()` + `lines()` idiom) and `summary_figure` (the four-panel figure below). All functions return matplotlib axes, so anything can be adjusted. `examples/gallery.py` renders every figure in both themes.
+
+![summary figure](https://logic06183.github.io/dlnmpy/assets/summary_colour.png)
+
+![attributable](https://logic06183.github.io/dlnmpy/assets/attributable_colour.png)
+
+## dl.plot.set_theme
+
+```python
+dl.plot.set_theme(name='journal', **overrides)
+"""Select the plotting theme (``"journal"`` or ``"colour"``) and apply the
+matching rcParams. Keyword overrides replace individual entries
+(``line``, ``band``, ``ref``, ``grid``, ``series``, ``cmap_div`` ...).
+
+Parameters
+----------
+name : {"journal", "colour"}
+    Greyscale, or a colour-blind-safe palette.
+**overrides
+    Entries of the theme to change.
+
+Returns
+-------
+dict
+    The theme now in use.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> theme = dl.plot.set_theme("colour")
+>>> theme = dl.plot.set_theme("journal")     # back to the default
+"""
+```
+
+## dl.plot.style
+
+```python
+dl.plot.style(font_size=9.0)
+"""Context manager applying the theme's rcParams to the figures created
+inside it. Every plotting function here uses it, so a plot looks the same
+whether or not `set_style` was called, and the caller's global
+settings are left alone::
+
+    with dl.plot.style():
+        fig, axes = plt.subplots(1, 2)
+
+Parameters
+----------
+font_size : float
+    Base size in points.
+
+Returns
+-------
+context manager
+
+Examples
+--------
+>>> import matplotlib.pyplot as plt
+>>> import dlnmpy as dl
+>>> with dl.plot.style():
+...     figure, axes = plt.subplots(1, 2)
+...
+"""
+```
+
+## dl.plot.set_style
+
+```python
+dl.plot.set_style(font_size=9.0)
+"""Apply the journal-figure style (neutral sans-serif, thin axes, hairline
+solid gridlines, no top/right spines) to matplotlib's global rcParams, for
+figures assembled by hand around the dlnmpy plots.
+
+Parameters
+----------
+font_size : float
+    Base size in points.
+
+Returns
+-------
+None
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.plot.set_style(font_size=8)
+"""
+```
+
+## dl.plot.plot_overall_risk
+
+```python
+dl.plot.plot_overall_risk(pred, x=None, mmt=None, percentiles=(1, 10, 50, 90, 99), hist=True, cold_heat=True, ci_level=None, exp=None, ax=None, xlab=None, ylab=None, title=None, mmt_label=True, hist_bins=60, **kwargs)
+"""The exposure-response figure of a temperature-mortality paper: the
+overall cumulative curve with its interval, the cold side and the heat
+side of the minimum-risk value in the theme's two hues, the minimum-risk
+value marked, exposure percentiles along the top, and the exposure
+distribution below on the same axis.
+
+Parameters
+----------
+pred : CrossPred
+    Overall cumulative predictions, centred at the minimum-risk value.
+x : array_like, optional
+    The exposure series, for the percentile axis and the histogram.
+mmt : float or MMTResult, optional
+    Minimum-risk value; an `attribution.MMTResult` also
+    draws its interval. Defaults to ``pred.cen``.
+percentiles : sequence
+    Percentiles of ``x`` to mark on the upper axis.
+hist : bool
+    Draw the distribution of ``x`` under the curve (needs ``x``).
+cold_heat : bool
+    Shade the interval in the cold and heat hues either side of ``mmt``.
+ax : Axes, optional
+    Draw on this axis (then no histogram panel is added).
+ci_level : float, optional
+exp : bool, optional
+    Exponentiate. Default: yes for log and logit links.
+xlab, ylab, title : str, optional
+mmt_label : bool
+    Write the minimum-risk value next to its line.
+hist_bins : int
+**kwargs
+    Passed to matplotlib's ``plot``.
+
+Returns
+-------
+Axes
+    The curve axis. With ``hist``, the histogram axis is available as
+    ``ax.hist_ax``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> m = fit.mmt(seed=1)
+>>> ax = dl.plot.plot_overall_risk(fit.predict(), x=df.temp, mmt=m, xlab="Temperature (°C)")
+"""
+```
+
+## dl.plot.plot_attributable
+
+```python
+dl.plot.plot_attributable(table, kind='af', components=None, ax=None, xlab=None, title=None, percent=True)
+"""Attributable fractions (``kind="af"``) or numbers (``"an"``) by
+component from `attr_table`, as a dot-and-interval chart:
+cold components in the cold hue, heat in the heat hue, total in the line
+colour. ``components`` selects and orders the rows (default: all, total
+first).
+
+Parameters
+----------
+table : DataFrame
+    From `attr_table` or ``fit.attributable()``.
+kind : {"af", "an"}
+components : list of str, optional
+    Rows to draw, in order.
+ax : matplotlib Axes, optional
+xlab, title : str, optional
+percent : bool
+    Show fractions as percentages.
+
+Returns
+-------
+Axes
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> ax = dl.plot.plot_attributable(fit.attributable(seed=1), components=["total", "cold", "heat"])
+"""
+```
+
+## dl.plot.plot_crosspred
+
+```python
+dl.plot.plot_crosspred(pred, ptype=None, var=None, lag=None, ci='area', ci_level=None, cumul=False, exp=None, ax=None, xlab=None, ylab=None, zlab=None, title=None, **kwargs)
+"""Plot a ``CrossPred`` object.
+
+Parameters
+----------
+ptype : {"overall", "slices", "contour", "3d"}, optional
+    Defaults to "slices" if ``var``/``lag`` given, "overall" for
+    unlagged bases, otherwise "3d".
+var, lag : float or list, optional
+    Values at which to cut slices (lag-response at ``var``,
+    exposure-response at ``lag``); several values give a panel grid.
+ci : {"area", "lines", "bars", "n"}
+exp : bool, optional
+    Exponentiate (default: yes for log/logit links).
+xlab, ylab, zlab : str, optional
+    Axis labels, with the same meaning as in R: for "overall" and
+    "slices", ``ylab`` is the outcome; for "contour" and "3d", ``ylab``
+    is the lag axis and ``zlab`` the outcome (colour bar or z axis).
+pred : CrossPred
+ci_level : float, optional
+    Coverage, if different from that of ``pred``.
+cumul : bool
+    Plot incremental cumulative effects (needs ``cumul=True`` in
+    `crosspred`).
+ax : matplotlib Axes, optional
+    Axes to draw on.
+title : str, optional
+**kwargs
+    Passed to the matplotlib call that draws the main mark.
+
+Returns
+-------
+Axes or array of Axes
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> ax = fit.predict(cen=21).plot("overall", xlab="Temperature (°C)", ylab="RR")
+>>> axes = fit.predict(at=[-10, 30], cen=21).plot("slices", var=[-10, 30])
+"""
+```
+
+## dl.plot.overlay_slices
+
+```python
+dl.plot.overlay_slices(pred, var=None, lag=None, ci='n', ci_level=None, exp=None, ax=None, xlab=None, ylab=None, title=None, labels=None, legend=True)
+"""Several lag-response (``var=[...]``) or exposure-response (``lag=[...]``)
+curves on one axis, with fixed-order colours (or line styles in the
+journal theme), direct labels at the line ends and a legend, as one would
+do in R with ``plot(...)`` followed by ``lines(...)``.
+
+Parameters
+----------
+pred : CrossPred
+var, lag : list of float
+    Give one of the two. The values must be in the prediction grid.
+ci : {"n", "area", "lines", "bars"}
+    How to draw the intervals. ``"n"`` leaves them out.
+ci_level : float, optional
+exp : bool, optional
+    Exponentiate. Default: yes for log and logit links.
+ax : matplotlib Axes, optional
+    Axes to draw on.
+xlab, ylab, title : str, optional
+labels : list of str, optional
+legend : bool
+
+Returns
+-------
+Axes
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> ax = dl.plot.overlay_slices(fit.predict(at=[-10, 30], cen=21), var=[-10, 30])
+"""
+```
+
+## dl.plot.summary_figure
+
+```python
+dl.plot.summary_figure(pred, var=None, lag=None, xlab='Var', ylab=None, figsize=(7.2, 5.6), exp=None)
+"""The standard four-panel figure: overall cumulative curve, contour of
+the exposure-lag-response surface, lag-response curves at ``var`` values
+and exposure-response curves at ``lag`` values (overlaid).
+
+Parameters
+----------
+pred : CrossPred
+var, lag : list of float, optional
+    Values for the two panels of curves.
+xlab, ylab : str, optional
+figsize : (float, float)
+    Inches.
+exp : bool, optional
+    Exponentiate. Default: yes for log and logit links.
+
+Returns
+-------
+tuple (Figure, array of Axes)
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> figure, axes = dl.plot.summary_figure(fit.predict(cen=21), xlab="Temperature (°C)")
+"""
+```
+
+## dl.plot.plot_crossreduce
+
+```python
+dl.plot.plot_crossreduce(red, ci='area', ci_level=None, exp=None, ax=None, xlab=None, ylab=None, title=None, **kwargs)
+"""Plot a ``CrossReduce`` object.
+
+Parameters
+----------
+red : CrossReduce
+ci : {"area", "lines", "bars", "n"}
+ci_level : float, optional
+exp : bool, optional
+    Exponentiate. Default: yes for log and logit links.
+ax : matplotlib Axes, optional
+    Axes to draw on.
+xlab, ylab, title : str, optional
+**kwargs
+    Passed to matplotlib's ``plot``.
+
+Returns
+-------
+Axes
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> df = dl.datasets.chicago_nmmaps()
+>>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+>>> ax = fit.reduce(cen=21).plot(xlab="Temperature (°C)")
+"""
+```
+
+---
+
+# Datasets
+
+The R package's example data ship inside dlnmpy, so nothing from R is needed.
+
+## dl.datasets.chicago_nmmaps
+
+```python
+dl.datasets.chicago_nmmaps()
+"""Chicago NMMAPS daily time series (5114 days).
+
+Returns
+-------
+DataFrame
+    ``date``, ``time`` (day number), ``year``, ``month``, ``doy``, ``dow``,
+    ``death``, ``cvd``, ``resp``, ``temp`` and ``dptp`` (°C), ``rhum``,
+    ``pm10`` and ``o3``.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.datasets.chicago_nmmaps()[["date", "death", "temp"]].head(2)
+        date  death      temp
+0 1987-01-01    130 -0.277778
+1 1987-01-02    150  0.555556
+"""
+```
+
+## dl.datasets.drug
+
+```python
+dl.datasets.drug()
+"""Simulated trial with drug doses that change from week to week.
+
+Returns
+-------
+DataFrame
+    ``id``, ``out`` (the outcome), ``sex`` and the daily dose in each week.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.datasets.drug().columns.tolist()
+['id', 'out', 'sex', 'day1.7', 'day8.14', 'day15.21', 'day22.28']
+"""
+```
+
+## dl.datasets.nested
+
+```python
+dl.datasets.nested()
+"""Simulated nested case-control study with occupational exposure histories.
+
+Returns
+-------
+DataFrame
+    ``id``, ``case``, ``age``, ``riskset`` and the exposure in each 5-year age
+    period.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.datasets.nested().shape
+(600, 14)
+"""
+```
+
+## dl.datasets.simulate_cities
+
+```python
+dl.datasets.simulate_cities(n_cities=12, n_days=2000, seed=1, cen=18.0)
+"""Simulate daily temperature and counts for several locations with a
+known exposure-lag-response association, for examples and tests.
+
+The true overall cumulative curve is ``slope * (t - cen)^2`` with a
+1.6-fold steeper heat side, distributed over lags 0-10 with exponentially
+decaying weights; ``slope`` varies with each city's mean temperature so
+that a meta-regression on mean temperature explains the heterogeneity.
+Returns a DataFrame with columns ``city``, ``time``, ``tmean``, ``y``.
+
+Parameters
+----------
+n_cities, n_days : int
+seed : int
+cen : float
+    Temperature of minimum risk.
+
+Returns
+-------
+DataFrame
+    One row per city and day.
+
+Examples
+--------
+>>> import dlnmpy as dl
+>>> dl.datasets.simulate_cities(n_cities=2, n_days=100).groupby("city").size().tolist()
+[100, 100]
+"""
+```

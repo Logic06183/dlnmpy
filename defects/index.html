@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Distributed lag non-linear models (DLNMs) in Python, checked against R">
+        <meta name="description" content="Every defect found in dlnmpy, with the release that fixed it">
       
       
         <meta name="author" content="Craig Parker">
@@ -63,7 +63,7 @@
 
     
     
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://logic06183.github.io/dlnmpy/defects.md"></head>
   
   
     
@@ -320,6 +320,114 @@
   
   
     <li class="md-nav__item">
+      <a href="../your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using your own data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reading-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../coming-from-r/" class="md-nav__link">
         
   
@@ -362,17 +470,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
     
   
-    Guides
+    Background
   
 
     
@@ -383,12 +491,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Guides
+    Background
   
 
           </label>
@@ -623,6 +731,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#found-since-086" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Found since 0.8.6
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#summary" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -691,10 +810,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
             
   
   
@@ -712,8 +831,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1010,6 +1129,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to cite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1052,6 +1198,17 @@
     <span class="md-ellipsis">
       
         Ledger
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#found-since-086" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Found since 0.8.6
       
     </span>
   </a>
@@ -1697,6 +1854,34 @@
 </tr>
 </tbody>
 </table>
+<h2 id="found-since-086">Found since 0.8.6<a class="headerlink" href="#found-since-086" title="Permanent link">&para;</a></h2>
+<p>Fixed on <code>main</code> and not yet in a release. They are listed apart so that the counts below stay those of the published paper. All three are in the <code>dlnm()</code> layer, were found by using the package as a newcomer would (21 December 2026), and are tested in <code>tests/test_messages.py</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Defect</th>
+<th>Silent?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workflow.dlnm</code>, <code>model.fit_glm</code> (keywords)</td>
+<td>Keywords that statsmodels does not know were discarded, so <code>penalized=True</code> or <code>weights=</code> had no effect</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>workflow.dlnm</code> (default <code>arglag</code>)</td>
+<td>For three or four lags (0-2, 0-3) the default lag basis had more columns than lags. Some were dropped as collinear, and <code>mmt()</code>, <code>rr_at()</code> and <code>figure()</code> failed</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>workflow.dlnm</code> (<code>time=</code> as text)</td>
+<td>Dates written as text were parsed by guessing. Dates such as 31/12/2015 could come out wrong or missing, with only the warning about unequal spacing</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
 <h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
 <p>The ledger lists 51 defects: 41 fixed in releases 0.4.1 to 0.8.4, 9 fixed in 0.8.5 and 1 in 0.8.6. The counts after the table are for the 41 released fixes. The nine 0.8.5 defects (D42 to D50) were all silent, eight in the layers and one in a ported function, were all found by a statistical review of the package for the manuscript, and all have a targeted regression test. D51, fixed in 0.8.6, was silent, in the layers, found by the journal's software review of the manuscript, and has targeted tests.</p>
 <p>Their distribution by release is:</p>
@@ -1983,6 +2168,9 @@
 
 
 
+
+  
+  
 
 
 
