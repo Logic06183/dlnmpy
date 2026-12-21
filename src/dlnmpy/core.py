@@ -28,6 +28,7 @@ import warnings
 import numpy as np
 from pandas import isna as pd_isna
 
+from ._messages import did_you_mean
 from .basis import PRED_ARGS, get_basis_function
 from .lag import lag_matrix, mklag, seqlag
 
@@ -90,8 +91,27 @@ def normalise_args(args: dict | None) -> dict:
     return out
 
 
+def _check_basis_args(fun: str, f, args: dict) -> None:
+    import inspect
+    valid = [_match_arg(p.name) for p in inspect.signature(f).parameters.values()
+             if p.name != "x" and p.kind is not p.VAR_KEYWORD]
+    for k in args:
+        if k not in valid:
+            raise TypeError(f"basis {fun!r} has no argument {k!r}.{did_you_mean(k, valid)} "
+                            f"It takes: {', '.join(valid)}")
+
+
+def _check_spec(arg: str, spec) -> None:
+    if spec is not None and not hasattr(spec, "items"):
+        fun = spec if isinstance(spec, str) else "ns"
+        raise TypeError(f'{arg} must be a dict such as {{"fun": "{fun}"}} or {{"fun": "ns", "df": 4}}, '
+                        f"got {spec!r}")
+
+
 def _apply_fun(fun, x, args: dict):
     f = get_basis_function(fun)
+    if isinstance(fun, str):
+        _check_basis_args(fun, f, args)
     basis, attrs = f(x, **args)
     basis = np.asarray(basis, dtype=float)
     if basis.ndim == 1:
@@ -137,6 +157,15 @@ class OneBasis(_MatrixLike):
         Range of the original ``x``.
     cen : float or None
         Centring value stored for later use in prediction (optional).
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> b = dl.onebasis([0, 10, 20, 30], "ns", df=2)
+    >>> b.shape, b.fun_name
+    ((4, 2), 'ns')
+    >>> b.transform([15]).shape          # the same spline at a new value
+    (1, 2)
     """
 
     matrix: np.ndarray
@@ -148,10 +177,12 @@ class OneBasis(_MatrixLike):
 
     @property
     def colnames(self) -> list[str]:
+        """Column labels, as in R."""
         return [f"b{i + 1}" for i in range(self.ncol)]
 
     @property
     def fun_name(self) -> str:
+        """Name of the basis function."""
         return self.fun if isinstance(self.fun, str) else getattr(self.fun, "__name__", "custom")
 
     def pred_args(self) -> dict:
@@ -195,6 +226,19 @@ def onebasis(x, fun="ns", cen=None, **kwargs) -> OneBasis:
         Centring value kept for the prediction stage (not applied here).
     **kwargs
         Arguments passed to the basis function (R spellings accepted).
+
+    Returns
+    -------
+    OneBasis
+        Behaves like a numpy array, and rebuilds itself on new values.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> season = dl.onebasis(df.time, "ns", df=7 * 14)     # 7 df a year for 14 years
+    >>> season.to_dataframe("ns_time").shape
+    (5114, 98)
     """
     index = getattr(x, "index", None)
     x = np.asarray(x, dtype=float).ravel()
@@ -223,6 +267,14 @@ class CrossBasis(_MatrixLike):
         the bases at prediction time.
     group : int or None
         Number of groups if ``group`` was used.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> cb = dl.crossbasis(df.temp, lag=3, argvar={"fun": "lin"}, arglag={"fun": "ns", "df": 2})
+    >>> cb.to_dataframe("cb").columns.tolist()
+    ['cb_v1_l1', 'cb_v1_l2']
     """
 
     matrix: np.ndarray
@@ -236,6 +288,7 @@ class CrossBasis(_MatrixLike):
 
     @property
     def colnames(self) -> list[str]:
+        """Column labels, as in R."""
         vx, vl = self.df
         return [f"v{v + 1}.l{l + 1}" for v in range(vx) for l in range(vl)]
 
@@ -267,6 +320,7 @@ class CrossBasis(_MatrixLike):
         return _apply_fun(fun, lags, a)[0]
 
     def summary(self) -> str:
+        """The two bases, their knots and the lag period, as text to print."""
         vx, vl = self.df
         lines = ["CROSSBASIS FUNCTIONS",
                  f"observations: {self.shape[0]}",
@@ -305,7 +359,34 @@ def crossbasis(x, lag=None, argvar=None, arglag=None, group=None) -> CrossBasis:
     group : array_like, optional
         Grouping factor for time series made of several consecutive series
         (lags are not computed across groups).
+
+    Returns
+    -------
+    CrossBasis
+        One row per observation. The first ``lag`` rows are NaN, since their
+        history is incomplete.
+
+    Examples
+    --------
+    A natural spline of temperature and of the lags, over lags 0 to 21:
+
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> cb = dl.crossbasis(df.temp, lag=21,
+    ...                    argvar={"fun": "ns", "knots": dl.percentile_knots(df.temp, [10, 75, 90])},
+    ...                    arglag={"fun": "ns", "knots": dl.logknots(21, 3)})
+    >>> cb.df, cb.shape
+    ((4, 5), (5114, 20))
+
+    A linear threshold model for heat above 25 °C, with one effect averaged
+    over lags 0 to 3:
+
+    >>> dl.crossbasis(df.temp, lag=3, argvar={"fun": "thr", "thr_value": 25},
+    ...               arglag={"fun": "strata"}).shape
+    (5114, 1)
     """
+    _check_spec("argvar", argvar)
+    _check_spec("arglag", arglag)
     argvar = normalise_args(argvar)
     arglag = normalise_args(arglag)
     index = getattr(x, "index", None)

@@ -36,6 +36,32 @@ def bootstrap(fn, coef, vcov, nsim: int = 1000, seed=None, coefsim=None):
     Returns an array of shape ``(nsim, *fn(coef).shape)``. Pass ``coefsim``
     (``(k, nsim)``, e.g. from :func:`dlnmpy.attribution.simulate_coef`) to
     share one set of draws across several quantities.
+
+    Parameters
+    ----------
+    fn : callable
+        Takes a coefficient vector, returns a number or an array.
+    coef, vcov : array_like
+        Estimated coefficients and their covariance matrix.
+    nsim : int
+        Number of simulated coefficient vectors.
+    seed : int, optional
+        Seed, for intervals that are the same on every run.
+    coefsim : (k, nsim) array, optional
+        Draws to use instead of new ones.
+
+    Returns
+    -------
+    ndarray
+        ``fn`` for each draw, along the first axis.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import dlnmpy as dl
+    >>> rr = dl.bootstrap(lambda b: np.exp(b[0]), [0.1], [[0.01]], nsim=2000, seed=1)
+    >>> rr.shape
+    (2000,)
     """
     coef = np.asarray(coef, dtype=float).ravel()
     if coefsim is None:
@@ -46,7 +72,28 @@ def bootstrap(fn, coef, vcov, nsim: int = 1000, seed=None, coefsim=None):
 
 
 def empirical_ci(samples, level: float = 0.95, axis: int = 0):
-    """Percentile interval (R's quantile type 7) of simulated values: ``(low, high)``."""
+    """Percentile interval (R's quantile type 7) of simulated values: ``(low, high)``.
+
+    Parameters
+    ----------
+    samples : array_like
+    level : float
+        Coverage.
+    axis : int
+        Axis of the draws.
+
+    Returns
+    -------
+    tuple
+        ``(low, high)``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> low, high = dl.empirical_ci(range(101))
+    >>> round(float(low), 1), round(float(high), 1)
+    (2.5, 97.5)
+    """
     a = (1 - level) / 2
     return np.quantile(samples, a, axis=axis), np.quantile(samples, 1 - a, axis=axis)
 
@@ -59,6 +106,33 @@ def simulate_pred(basis, coef, vcov, nsim: int = 1000, seed=None, model_link=Non
     nlag``) samples on the linear-predictor scale, the point prediction
     ``pred`` and ``coefsim``. Extra keyword arguments (``at``, ``cen``,
     ``by``, ``lag``, ``bylag`` ...) go to ``crosspred``.
+
+    Parameters
+    ----------
+    basis : CrossBasis or OneBasis
+    coef, vcov : array_like
+        Coefficients of the basis and their covariance matrix.
+    nsim : int
+        Number of simulated coefficient vectors.
+    seed : int, optional
+        Seed, for intervals that are the same on every run.
+    model_link : str, optional
+    **kwargs
+        Passed to :func:`dlnmpy.crosspred`.
+
+    Returns
+    -------
+    dict
+        With ``pred``, ``coefsim``, ``allfit`` and ``matfit``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> sim = dl.simulate_pred(fit.cb, fit.coef, fit.vcov, nsim=50, seed=1, model_link="log", at=[30], cen=21)
+    >>> sim["allfit"].shape, sim["matfit"].shape
+    ((50, 1), (50, 1, 22))
     """
     pred = crosspred(basis, coef=coef, vcov=vcov, model_link=model_link, **kwargs)
     coefsim = simulate_coef(pred.coef, pred.vcov, nsim, seed)
@@ -73,7 +147,36 @@ def simulate_pred(basis, coef, vcov, nsim: int = 1000, seed=None, model_link=Non
 def bootstrap_ci(pred: CrossPred, nsim: int = 1000, seed=None, level: float = 0.95, basis=None, **kwargs):
     """Empirical (percentile) intervals for the overall cumulative RR of a
     ``CrossPred``; useful as a check on the delta-method intervals when the
-    curve is used on a scale where they are not exact."""
+    curve is used on a scale where they are not exact.
+
+    Parameters
+    ----------
+    pred : CrossPred
+    nsim : int
+        Number of simulated coefficient vectors.
+    seed : int, optional
+        Seed, for intervals that are the same on every run.
+    level : float
+        Coverage.
+    basis : CrossBasis or OneBasis
+        The basis ``pred`` was made from. Required.
+    **kwargs
+        Passed to :func:`dlnmpy.crosspred`.
+
+    Returns
+    -------
+    dict
+        With ``fit``, ``low``, ``high`` and ``samples``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> ci = dl.bootstrap_ci(fit.predict(at=[30], cen=21), nsim=200, seed=1, basis=fit.cb)
+    >>> sorted(ci)
+    ['fit', 'high', 'low', 'samples']
+    """
     if basis is None:
         raise ValueError("pass the basis the prediction was made from")
     # an uncentred prediction records cen=None; passing None back to
@@ -121,6 +224,24 @@ def qaic(results) -> float:
     the under-fitted) model. This is also why R's ``logLik()`` returns NA
     for a quasipoisson glm and the reference implementations compute
     ``sum(dpois(y, fitted, log = TRUE))`` by hand.
+
+    Parameters
+    ----------
+    results : fitted model
+        A Poisson or quasi-Poisson fit.
+
+    Returns
+    -------
+    float
+        Lower is better.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> round(dl.qaic(fit.model), 1)
+    39664.5
     """
     _check_poisson(results)
     phi = float(getattr(results, "scale", 1.0))
@@ -150,6 +271,34 @@ def model_grid(specs, fit_fn, criterion=qaic):
     Models with different maximum lags drop different numbers of initial days,
     so a ``UserWarning`` is raised when the fits used different numbers of
     rows (as R's ``AIC()`` warns); refit them on the common rows to compare.
+
+    Parameters
+    ----------
+    specs : list
+        Specifications, usually dicts.
+    fit_fn : callable
+        Takes one of them and returns a fitted model.
+    criterion : callable
+        Takes a fitted model and returns a number to minimise.
+
+    Returns
+    -------
+    DataFrame
+        One row per specification, best first.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> def fit_one(spec):
+    ...     return dl.dlnm(df, "death", "temp", lag=21, argvar={"fun": "ns", "df": spec["df"]},
+    ...                    time="time", dow="dow").model
+    ...
+    >>> grid = dl.model_grid([{"df": 3}, {"df": 5}], fit_one)
+    >>> grid[["df", "criterion", "delta"]].round(1)
+       df  criterion  delta
+    0   5    39768.3    0.0
+    1   3    39916.8  148.5
     """
     import warnings
 

@@ -39,7 +39,27 @@ def _asvec(x) -> np.ndarray:
 
 # ----------------------------------------------------------------------------
 def lin(x, intercept: bool = False):
-    """Linear basis: ``x`` (optionally preceded by a column of ones)."""
+    """Linear basis: ``x`` (optionally preceded by a column of ones).
+
+    Parameters
+    ----------
+    x : array_like
+    intercept : bool
+        Add a column of ones.
+
+    Returns
+    -------
+    tuple (ndarray, dict)
+        The basis matrix, one row per value of ``x``, and the arguments needed
+        to rebuild it on new values.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> basis, args = dl.lin([10, 20, 30])
+    >>> basis.ravel().tolist()
+    [10.0, 20.0, 30.0]
+    """
     x = _asvec(x)
     basis = x[:, None]
     if intercept:
@@ -50,7 +70,31 @@ def lin(x, intercept: bool = False):
 # ----------------------------------------------------------------------------
 def poly(x, degree: int = 1, scale=None, intercept: bool = False):
     """Polynomial basis ``(x/scale)^k`` for ``k = 1..degree`` (``0..degree``
-    with intercept). ``scale`` defaults to ``max(abs(x))``."""
+    with intercept). ``scale`` defaults to ``max(abs(x))``.
+
+    Parameters
+    ----------
+    x : array_like
+    degree : int
+        Highest power.
+    scale : float, optional
+        Divisor applied to ``x`` before taking powers.
+    intercept : bool
+        Add the zeroth power, a column of ones.
+
+    Returns
+    -------
+    tuple (ndarray, dict)
+        The basis matrix, one row per value of ``x``, and the arguments needed
+        to rebuild it on new values.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> basis, args = dl.poly([10, 20, 40], degree=2)
+    >>> basis.tolist()
+    [[0.25, 0.0625], [0.5, 0.25], [1.0, 1.0]]
+    """
     x = _asvec(x)
     degree = int(degree)
     if degree < 1:
@@ -67,7 +111,33 @@ def strata(x, df: int = 1, breaks=None, ref: int = 1, intercept: bool = False):
     """Indicator variables for strata of ``x`` defined by ``breaks``
     (left-closed intervals ``[a, b)``). Without ``breaks``, ``df`` strata are
     formed at equally spaced quantiles. ``ref`` (1-based) is the reference
-    stratum dropped from the basis (``0`` keeps all, only with intercept)."""
+    stratum dropped from the basis (``0`` keeps all, only with intercept).
+
+    Parameters
+    ----------
+    x : array_like
+    df : int
+        Number of columns, when ``breaks`` is not given.
+    breaks : array_like, optional
+        Cut-points between the strata.
+    ref : int
+        Reference stratum, counted from 1.
+    intercept : bool
+        Add a column for the intercept.
+
+    Returns
+    -------
+    tuple (ndarray, dict)
+        The basis matrix, one row per value of ``x``, and the arguments needed
+        to rebuild it on new values.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> basis, args = dl.strata([5, 15, 25], breaks=[10, 20])   # reference: below 10
+    >>> basis.tolist()
+    [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]]
+    """
     x = _asvec(x)
     rng = (np.nanmin(x), np.nanmax(x))
     intercept = bool(intercept)
@@ -114,7 +184,33 @@ def thr(x, thr_value=None, side=None, intercept: bool = False):
     (linear below) or ``"d"`` (double threshold: two columns, linear below
     ``thr_value[0]`` and above ``thr_value[-1]``). The default is ``"d"`` when
     two thresholds are given and ``"h"`` otherwise; the default threshold is
-    the median of ``x``."""
+    the median of ``x``.
+
+    Parameters
+    ----------
+    x : array_like
+    thr_value : float or (float, float), optional
+        Threshold, or the low and high thresholds.
+    side : {"h", "l", "d"}, optional
+        Linear above, below, or on both sides.
+    intercept : bool
+        Add a column of ones.
+
+    Returns
+    -------
+    tuple (ndarray, dict)
+        The basis matrix, one row per value of ``x``, and the arguments needed
+        to rebuild it on new values.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> basis, args = dl.thr([10, 20, 30], thr_value=25)        # heat above 25
+    >>> basis.ravel().tolist()
+    [0.0, 0.0, 5.0]
+    >>> dl.thr([10, 20, 30], thr_value=[15, 25])[0].tolist()    # cold below 15, heat above 25
+    [[5.0, 0.0], [-0.0, 0.0], [-0.0, 5.0]]
+    """
     x = _asvec(x)
     if thr_value is None:
         # dlnm calls median(x) without na.rm, so any missing value makes the
@@ -146,7 +242,29 @@ def thr(x, thr_value=None, side=None, intercept: bool = False):
 # ----------------------------------------------------------------------------
 def integer(x, values=None, intercept: bool = False):
     """One indicator column per (integer) value of ``x``; the first level is
-    dropped unless ``intercept`` is True. Used for unconstrained DLMs."""
+    dropped unless ``intercept`` is True. Used for unconstrained DLMs.
+
+    Parameters
+    ----------
+    x : array_like
+    values : array_like, optional
+        The levels. Defaults to the values found in ``x``.
+    intercept : bool
+        Keep the first level.
+
+    Returns
+    -------
+    tuple (ndarray, dict)
+        The basis matrix, one row per value of ``x``, and the arguments needed
+        to rebuild it on new values.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> basis, args = dl.integer([0, 1, 2], intercept=True)     # one parameter per lag
+    >>> basis.tolist()
+    [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+    """
     x = _asvec(x)
     levels = np.sort(np.unique(x[~np.isnan(x)])) if values is None else np.asarray(values, dtype=float).ravel()
     basis = (x[:, None] == levels[None, :]).astype(float)
@@ -163,7 +281,38 @@ def integer(x, values=None, intercept: bool = False):
 
 # ----------------------------------------------------------------------------
 def ns(x, df=None, knots=None, intercept: bool = False, Boundary_knots=None, **kw):
-    """Natural cubic spline (see :func:`dlnmpy._splines.ns`)."""
+    """Natural cubic spline, the same matrix as R's ``splines::ns``.
+
+    Linear beyond the boundary knots. This is the usual choice for the
+    exposure and for the lags.
+
+    Parameters
+    ----------
+    x : array_like
+    df : int, optional
+        Degrees of freedom. Knots then go at equally spaced quantiles.
+    knots : array_like, optional
+        Internal knots, instead of ``df``.
+    intercept : bool
+        Include the intercept in the basis.
+    Boundary_knots : (float, float), optional
+        Outer knots, by default the range of ``x``. ``boundary_knots`` and R's
+        ``Boundary.knots`` are accepted too.
+
+    Returns
+    -------
+    tuple (ndarray, dict)
+        The basis matrix, one row per value of ``x``, and the arguments needed
+        to rebuild it on new values.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> basis, args = dl.ns(df.temp, knots=dl.percentile_knots(df.temp, [10, 75, 90]))
+    >>> basis.shape
+    (5114, 4)
+    """
     from .core import _match_arg
     kw = {_match_arg(k): v for k, v in kw.items()}
     bk = kw.pop("boundary_knots", Boundary_knots)
@@ -174,7 +323,37 @@ def ns(x, df=None, knots=None, intercept: bool = False, Boundary_knots=None, **k
 
 def bs(x, df=None, knots=None, degree: int = 3, intercept: bool = False,
        Boundary_knots=None, **kw):
-    """B-spline (see :func:`dlnmpy._splines.bs`)."""
+    """B-spline, the same matrix as R's ``splines::bs``.
+
+    Parameters
+    ----------
+    x : array_like
+    df : int, optional
+        Degrees of freedom. Knots then go at equally spaced quantiles.
+    knots : array_like, optional
+        Internal knots, instead of ``df``.
+    degree : int
+        Degree of the piecewise polynomial. 2 is common for temperature.
+    intercept : bool
+        Include the intercept in the basis.
+    Boundary_knots : (float, float), optional
+        Outer knots, by default the range of ``x``. ``boundary_knots`` and R's
+        ``Boundary.knots`` are accepted too.
+
+    Returns
+    -------
+    tuple (ndarray, dict)
+        The basis matrix, one row per value of ``x``, and the arguments needed
+        to rebuild it on new values.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> basis, args = dl.bs(df.temp, degree=2, knots=dl.percentile_knots(df.temp, [10, 75, 90]))
+    >>> basis.shape
+    (5114, 5)
+    """
     from .core import _match_arg
     kw = {_match_arg(k): v for k, v in kw.items()}
     bk = kw.pop("boundary_knots", Boundary_knots)
@@ -188,7 +367,41 @@ def bs(x, df=None, knots=None, degree: int = 3, intercept: bool = False,
 def ps(x, df: int = 10, knots=None, degree: int = 3, intercept: bool = False,
        fx: bool = False, S=None, diff: int = 2):
     """P-spline basis (B-spline with equally spaced knots) and its
-    difference penalty matrix ``S`` (port of ``dlnm::ps``)."""
+    difference penalty matrix ``S`` (port of ``dlnm::ps``).
+
+    Parameters
+    ----------
+    x : array_like
+    df : int
+        Basis dimension.
+    knots : array_like, optional
+        The full knot sequence, or its two outer limits.
+    degree : int
+        Degree of the piecewise polynomial.
+    intercept : bool
+        Include the intercept in the basis.
+    fx : bool
+        Leave the basis unpenalised.
+    S : array_like, optional
+        Penalty matrix to use instead of the default.
+    diff : int
+        Order of the difference penalty.
+
+    Returns
+    -------
+    tuple (ndarray, dict)
+        The basis matrix, one row per value of ``x``, and the arguments needed
+        to rebuild it on new values. The penalty matrix is in
+        the ``"S"`` entry.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> basis, args = dl.ps(df.temp, df=9)
+    >>> basis.shape, args["S"].shape
+    ((5114, 9), (9, 9))
+    """
     x = _asvec(x)
     rng = (np.nanmin(x), np.nanmax(x))
     nax = np.isnan(x)
@@ -319,7 +532,37 @@ def cr(x, df: int = 10, knots=None, intercept: bool = False, fx: bool = False, S
 
     Knots default to quantiles of the unique values of ``x``; the first column
     is dropped unless ``intercept``. Values beyond the outer knots are
-    extrapolated linearly, as in mgcv."""
+    extrapolated linearly, as in mgcv.
+
+    Parameters
+    ----------
+    x : array_like
+    df : int
+        Basis dimension.
+    knots : array_like, optional
+        All knots, outer ones included.
+    intercept : bool
+        Include the intercept in the basis.
+    fx : bool
+        Leave the basis unpenalised.
+    S : array_like, optional
+        Penalty matrix to use instead of the default.
+
+    Returns
+    -------
+    tuple (ndarray, dict)
+        The basis matrix, one row per value of ``x``, and the arguments needed
+        to rebuild it on new values. The penalty matrix is in
+        the ``"S"`` entry.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> basis, args = dl.cr(df.temp, df=8)
+    >>> basis.shape, args["S"].shape
+    ((5114, 8), (8, 8))
+    """
     x = _asvec(x)
     nax = np.isnan(x)
     xx = x[~nax]

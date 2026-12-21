@@ -194,6 +194,19 @@ class CrossPred:
     effects over integer lags. Exponentiated versions (``allRRfit``,
     ``matRRlow`` ...) are always available; ``is_exp`` says whether the
     model link (log or logit) makes them the natural scale.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> pred = fit.predict(at=[-10, 30], cen=21)
+    >>> pred.allRRfit.round(3).tolist()       # overall cumulative RR
+    [1.2, 1.048]
+    >>> pred.matRRfit.shape                   # exposure values by lags
+    (2, 22)
+    >>> pred.to_dataframe().shape             # the same as a long table
+    (44, 6)
     """
 
     predvar: np.ndarray
@@ -216,47 +229,80 @@ class CrossPred:
     # --- derived quantities -------------------------------------------------
     @property
     def z(self) -> float:
+        """Normal quantile for ``ci_level`` (1.96 for 95%)."""
         return float(norm.ppf(1 - (1 - self.ci_level) / 2))
 
     @property
     def predlag(self) -> np.ndarray:
+        """The lags of the columns of ``matfit``."""
         return seqlag(self.lag, self.bylag)
 
     @property
     def is_exp(self) -> bool:
+        """True for a log or logit link, where effects are reported as ratios."""
         return self.model_link in ("log", "logit")
 
     @property
-    def matlow(self): return self.matfit - self.z * self.matse
+    def matlow(self):
+        """Lower limit of ``matfit``."""
+        return self.matfit - self.z * self.matse
     @property
-    def mathigh(self): return self.matfit + self.z * self.matse
+    def mathigh(self):
+        """Upper limit of ``matfit``."""
+        return self.matfit + self.z * self.matse
     @property
-    def alllow(self): return self.allfit - self.z * self.allse
+    def alllow(self):
+        """Lower limit of ``allfit``."""
+        return self.allfit - self.z * self.allse
     @property
-    def allhigh(self): return self.allfit + self.z * self.allse
+    def allhigh(self):
+        """Upper limit of ``allfit``."""
+        return self.allfit + self.z * self.allse
     @property
-    def cumlow(self): return None if self.cumfit is None else self.cumfit - self.z * self.cumse
+    def cumlow(self):
+        """Lower limit of ``cumfit``, or None."""
+        return None if self.cumfit is None else self.cumfit - self.z * self.cumse
     @property
-    def cumhigh(self): return None if self.cumfit is None else self.cumfit + self.z * self.cumse
+    def cumhigh(self):
+        """Upper limit of ``cumfit``, or None."""
+        return None if self.cumfit is None else self.cumfit + self.z * self.cumse
 
     @property
-    def matRRfit(self): return np.exp(self.matfit)
+    def matRRfit(self):
+        """Lag-specific effects, exponentiated (exposure values by lags)."""
+        return np.exp(self.matfit)
     @property
-    def matRRlow(self): return np.exp(self.matlow)
+    def matRRlow(self):
+        """Lower limit of ``matRRfit``."""
+        return np.exp(self.matlow)
     @property
-    def matRRhigh(self): return np.exp(self.mathigh)
+    def matRRhigh(self):
+        """Upper limit of ``matRRfit``."""
+        return np.exp(self.mathigh)
     @property
-    def allRRfit(self): return np.exp(self.allfit)
+    def allRRfit(self):
+        """Overall cumulative effect, exponentiated: the RR (or OR) at each exposure."""
+        return np.exp(self.allfit)
     @property
-    def allRRlow(self): return np.exp(self.alllow)
+    def allRRlow(self):
+        """Lower limit of ``allRRfit``."""
+        return np.exp(self.alllow)
     @property
-    def allRRhigh(self): return np.exp(self.allhigh)
+    def allRRhigh(self):
+        """Upper limit of ``allRRfit``."""
+        return np.exp(self.allhigh)
     @property
-    def cumRRfit(self): return None if self.cumfit is None else np.exp(self.cumfit)
+    def cumRRfit(self):
+        """Incremental cumulative effects, exponentiated, or None."""
+        return None if self.cumfit is None else np.exp(self.cumfit)
     @property
-    def cumRRlow(self): return None if self.cumfit is None else np.exp(self.cumlow)
+    def cumRRlow(self):
+        """Lower limit of ``cumRRfit``, or None."""
+        return None if self.cumfit is None else np.exp(self.cumlow)
     @property
-    def cumRRhigh(self): return None if self.cumfit is None else np.exp(self.cumhigh)
+    def cumRRhigh(self):
+        """Upper limit of ``cumRRfit``, or None."""
+        return None if self.cumfit is None else np.exp(self.cumhigh)
 
     # --- convenience --------------------------------------------------------
     def _var_index(self, var) -> int:
@@ -266,7 +312,9 @@ class CrossPred:
         return match_index(self.predlag, lag, "lag")
 
     def overall(self, exp: bool | None = None):
-        """DataFrame of the overall cumulative association."""
+        """DataFrame of the overall cumulative association, with columns
+        ``var``, ``fit``, ``low`` and ``high``: the RR summed over all lags,
+        relative to ``cen``. ``exp=False`` gives the log scale."""
         import pandas as pd
         e = self.is_exp if exp is None else exp
         f = np.exp if e else (lambda a: a)
@@ -321,6 +369,7 @@ class CrossPred:
                              "low": f(fit - self.z * se), "high": f(fit + self.z * se)})
 
     def summary(self) -> str:
+        """What was predicted and from which model, as text to print."""
         lines = ["PREDICTIONS:", f"values: {len(self.predvar)}"]
         if self.cen is not None:
             lines.append(f"centered at: {self.cen:g}")
@@ -333,6 +382,8 @@ class CrossPred:
         return "\n".join(lines)
 
     def plot(self, *args, **kwargs):
+        """Plot with :func:`dlnmpy.plot.plot_crosspred`: ``plot("overall")``,
+        ``plot("slices", var=..., lag=...)``, ``plot("contour")`` or ``plot("3d")``."""
         from .plot import plot_crosspred
         return plot_crosspred(self, *args, **kwargs)
 
@@ -376,6 +427,27 @@ def crosspred(basis, model=None, coef=None, vcov=None, model_link=None, at=None,
     name : str
         Name prefix of the basis columns in the model design (the ``name``
         given to ``to_dataframe``).
+
+    Returns
+    -------
+    CrossPred
+        Estimates by exposure and lag, and the overall cumulative association.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> pred = dl.crosspred(fit.cb, fit.model, at=[-10, 30], cen=21, name="cb")
+    >>> pred.overall().round(3)               # RR over lags 0 to 21, relative to 21 °C
+        var    fit    low   high
+    0 -10.0  1.200  1.131  1.273
+    1  30.0  1.048  0.953  1.153
+    >>> pred.slice_var(30).round(3).head(3)   # RR at 30 °C, lag by lag
+       lag    fit    low   high
+    0  0.0  1.053  1.026  1.080
+    1  1.0  1.090  1.076  1.103
+    2  2.0  1.074  1.059  1.089
     """
     kind = _basis_type(basis)
     origlag = basis.lag if kind == "cb" else np.array([0, 0])
@@ -429,7 +501,19 @@ def crosspred(basis, model=None, coef=None, vcov=None, model_link=None, at=None,
 # ----------------------------------------------------------------------------
 @dataclass
 class CrossReduce:
-    """Reduced one-dimensional summary of a DLNM (see :func:`crossreduce`)."""
+    """Reduced one-dimensional summary of a DLNM (see :func:`crossreduce`).
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> red = fit.reduce(cen=21, at=[-10, 30])
+    >>> red.to_dataframe().round(3)
+        var    fit    low   high
+    0 -10.0  1.200  1.131  1.273
+    1  30.0  1.048  0.953  1.153
+    """
 
     type: str
     value: float | None
@@ -448,10 +532,12 @@ class CrossReduce:
 
     @property
     def z(self) -> float:
+        """Normal quantile for ``ci_level`` (1.96 for 95%)."""
         return float(norm.ppf(1 - (1 - self.ci_level) / 2))
 
     @property
     def is_exp(self) -> bool:
+        """True for a log or logit link, where effects are reported as ratios."""
         return self.model_link in ("log", "logit")
 
     @property
@@ -460,17 +546,29 @@ class CrossReduce:
         return seqlag(self.lag, self.bylag) if self.type == "var" else self.predvar
 
     @property
-    def low(self): return self.fit - self.z * self.se
+    def low(self):
+        """Lower limit of ``fit``."""
+        return self.fit - self.z * self.se
     @property
-    def high(self): return self.fit + self.z * self.se
+    def high(self):
+        """Upper limit of ``fit``."""
+        return self.fit + self.z * self.se
     @property
-    def RRfit(self): return np.exp(self.fit)
+    def RRfit(self):
+        """``fit``, exponentiated."""
+        return np.exp(self.fit)
     @property
-    def RRlow(self): return np.exp(self.low)
+    def RRlow(self):
+        """Lower limit of ``RRfit``."""
+        return np.exp(self.low)
     @property
-    def RRhigh(self): return np.exp(self.high)
+    def RRhigh(self):
+        """Upper limit of ``RRfit``."""
+        return np.exp(self.high)
 
     def to_dataframe(self, exp: bool | None = None):
+        """The curve as a DataFrame with ``var`` (or ``lag``), ``fit``, ``low`` and
+        ``high``, exponentiated for a log or logit link unless ``exp`` says otherwise."""
         import pandas as pd
         e = self.is_exp if exp is None else exp
         f = np.exp if e else (lambda a: a)
@@ -478,6 +576,7 @@ class CrossReduce:
         return pd.DataFrame({col: self.x, "fit": f(self.fit), "low": f(self.low), "high": f(self.high)})
 
     def plot(self, *args, **kwargs):
+        """Plot with :func:`dlnmpy.plot.plot_crossreduce`."""
         from .plot import plot_crossreduce
         return plot_crossreduce(self, *args, **kwargs)
 
@@ -497,6 +596,43 @@ def crossreduce(basis: CrossBasis, model=None, type: str = "overall", value=None
     ``type="var"`` the lag-response at predictor value ``value``. The
     reduced coefficients/vcov can be used, e.g., in multivariate
     meta-analysis.
+
+    Parameters
+    ----------
+    basis : CrossBasis
+    model : fitted model, optional
+    type : {"overall", "lag", "var"}
+        Which one-dimensional summary to take.
+    value : float, optional
+        The lag or the exposure, for ``type="lag"`` and ``type="var"``.
+    coef, vcov : array_like, optional
+        Coefficients and covariance matrix, instead of ``model``.
+    model_link : str, optional
+    at, from_, to, by : optional
+        Exposure grid, as in :func:`crosspred`.
+    lag : int or (int, int), optional
+        Lag period to reduce over.
+    bylag : float
+        Step along the lags, for ``type="var"``.
+    cen : float or bool, optional
+        Reference exposure, as in :func:`crosspred`.
+    ci_level : float
+    name : str
+        Name of the basis columns in the model.
+
+    Returns
+    -------
+    CrossReduce
+        Reduced ``coef`` and ``vcov``, and the fitted curve.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> red = dl.crossreduce(fit.cb, fit.model, cen=21, name="cb")
+    >>> fit.cb.ncol, red.coef.size            # 20 parameters become 4
+    (20, 4)
     """
     if not isinstance(basis, CrossBasis):
         raise TypeError("the first argument must be a CrossBasis object")

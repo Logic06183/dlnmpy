@@ -32,6 +32,7 @@ import warnings
 
 import numpy as np
 
+from ._messages import check_percentiles
 from ._rcompat import quantile7
 from .core import CrossBasis, OneBasis, onebasis
 from .lag import lag_matrix, seqlag
@@ -57,6 +58,18 @@ def simulate_coef(coef, vcov, nsim: int = 5000, seed=None, normals=None,
         The eigenvectors to use, columns ordered by decreasing eigenvalue. Pass
         R's ``eigen(vcov, symmetric = TRUE)$vectors`` together with R's normal
         deviates to reproduce R's draws exactly.
+    coef : array_like
+        Estimated coefficients.
+    vcov : array_like
+        Their covariance matrix.
+    nsim : int
+        Number of draws.
+    seed : int, optional
+
+    Returns
+    -------
+    ndarray
+        Shape ``(k, nsim)``, one column per draw.
 
     Notes
     -----
@@ -72,6 +85,13 @@ def simulate_coef(coef, vcov, nsim: int = 5000, seed=None, normals=None,
     The result is ``(k, nsim)``: one *column* per simulation. ``MASS::mvrnorm``
     returns the transpose, so a loop written as R's ``coefsim[s, ]`` becomes
     ``simulate_coef(...)[:, s]``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> draws = dl.simulate_coef([0.1, 0.2], [[0.01, 0], [0, 0.04]], nsim=1000, seed=1)
+    >>> draws.shape
+    (2, 1000)
     """
     coef = np.asarray(coef, dtype=float).ravel()
     vcov = np.asarray(vcov, dtype=float)
@@ -154,9 +174,13 @@ def attrdl(x, basis, cases, model=None, coef=None, vcov=None, model_link=None,
     sim : bool
         With ``tot=True``, return ``nsim`` simulated totals (for empirical
         intervals) instead of the point estimate.
+    nsim : int
+        Number of simulated coefficient vectors.
     seed, coefsim
         Random seed, or an explicit ``(k, nsim)`` matrix of simulated
         coefficients (e.g. from :func:`simulate_coef`) to share across calls.
+    name : str
+        Name of the basis columns in the model.
     group : array_like, optional
         Group labels of the same length as ``x`` when ``basis`` was built
         with ``group=`` (several series stacked). Lagged exposures are then
@@ -169,6 +193,26 @@ def attrdl(x, basis, cases, model=None, coef=None, vcov=None, model_link=None,
         totals, which weight each group by its own ratio of all cases to
         cases with a complete history. The two differ by a fraction of a
         percent when the first ``lag`` days of a series are unusual.
+
+    Returns
+    -------
+    float or ndarray
+        The total, the daily contributions (``tot=False``), or ``nsim`` simulated
+        totals (``sim=True``).
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> cen = fit.mmt(seed=1).mmt
+    >>> af = dl.attrdl(df.temp, fit.cb, df.death, fit.model, cen=cen, name="cb")
+    >>> round(100 * af, 2)                    # per cent of deaths attributable to temperature
+    8.19
+    >>> heat = dl.attrdl(df.temp, fit.cb, df.death, fit.model, cen=cen, name="cb",
+    ...                  range=(cen, 100), type="an")
+    >>> round(heat)                           # deaths attributable to heat
+    994
     """
     if type not in ("an", "af"):
         raise ValueError("'type' must be 'an' or 'af'")
@@ -291,6 +335,40 @@ def findmin(basis, model=None, coef=None, vcov=None, at=None, from_=None, to=Non
     ``at`` (or ``from_``/``to``/``by``, default step 0.1 over the range). With
     ``sim=True`` returns ``nsim`` minima from simulated coefficients, whose
     quantiles give an empirical confidence interval.
+
+    Parameters
+    ----------
+    basis : CrossBasis
+        The cross-basis that went into the model.
+    model : fitted model, optional
+        Anything with named ``params`` and ``cov_params()``.
+    coef, vcov : array_like, optional
+        Coefficients and covariance matrix, instead of ``model``.
+    at, from_, to, by : optional
+        Exposure grid to search.
+    sim : bool
+        Return the minimum of each simulated curve.
+    nsim : int
+        Number of simulated coefficient vectors.
+    seed : int, optional
+        Seed, for intervals that are the same on every run.
+    coefsim : (k, nsim) array, optional
+        Draws to use instead of new ones.
+    name : str
+        Name of the basis columns in the model.
+
+    Returns
+    -------
+    float or ndarray
+        The minimum, or ``nsim`` simulated minima.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> round(dl.findmin(fit.cb, fit.model, from_=0, to=30, name="cb"), 1)
+    23.9
     """
     if not isinstance(basis, (CrossBasis, OneBasis)):
         raise TypeError("'basis' must be a CrossBasis or OneBasis")
@@ -346,10 +424,50 @@ def mmt(basis, model=None, coef=None, vcov=None, x=None, from_=None, to=None, by
     distribution ``x`` (default 1st to 99th, as is common practice, to avoid
     spurious minima in the sparse tails), unless ``from_``/``to`` are given.
     ``x`` is also used to report the percentile of the MMT.
+
+    Parameters
+    ----------
+    basis : CrossBasis
+        The cross-basis that went into the model.
+    model : fitted model, optional
+        Anything with named ``params`` and ``cov_params()``.
+    coef, vcov : array_like, optional
+        Coefficients and covariance matrix, instead of ``model``.
+    x : array_like, optional
+        The exposure series, for the search range and the percentile.
+    from_, to : float, optional
+        Search limits, instead of ``percentiles``.
+    by : float
+        Step of the search grid.
+    percentiles : (float, float)
+        Search limits as percentiles of ``x``, from 0 to 100.
+    ci_level : float
+    nsim : int
+        Number of simulated coefficient vectors.
+    seed : int, optional
+        Seed, for intervals that are the same on every run.
+    coefsim : (k, nsim) array, optional
+        Draws to use instead of new ones.
+    name : str
+        Name of the basis columns in the model.
+
+    Returns
+    -------
+    MMTResult
+        With ``mmt``, ``low``, ``high`` and ``percentile``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> dl.mmt(fit.cb, fit.model, x=df.temp, seed=1, name="cb")
+    MMTResult(mmt=23.90, 95% CI (22.60, 28.60), percentile=90.6)
     """
     if x is not None:
         x = np.asarray(x, dtype=float)   # once, so a list works with from_/to given
     if x is not None and (from_ is None or to is None):
+        check_percentiles(percentiles)
         lo, hi = quantile7(x, np.asarray(percentiles) / 100)
         from_ = lo if from_ is None else from_
         to = hi if to is None else to
@@ -390,6 +508,50 @@ def attr_table(x, basis, cases, model=None, coef=None, vcov=None, model_link=Non
     "moderate" range is empty and the "extreme" range is cut at ``cen``,
     so that no component straddles the reference. ``group`` is as in
     :func:`attrdl`.
+
+    Parameters
+    ----------
+    x : array_like
+        The exposure series the cross-basis was built from.
+    basis : CrossBasis
+    cases : array_like
+        Daily counts.
+    model : fitted model, optional
+    coef, vcov : array_like, optional
+        Coefficients and covariance matrix, instead of ``model``.
+    model_link : str, optional
+    cen : float
+        Reference exposure, usually the MMT.
+    dir : {"back", "forw"}
+        Backward or forward perspective, as in :func:`attrdl`.
+    extreme_percentiles : (float, float) or None
+        Where extreme cold and extreme heat start, from 0 to 100.
+    ci_level : float
+    nsim : int
+        Number of simulated coefficient vectors.
+    seed : int, optional
+        Seed, for intervals that are the same on every run.
+    name : str
+        Name of the basis columns in the model.
+    group : array_like, optional
+        Labels of the stacked series, if the cross-basis was built with them.
+
+    Returns
+    -------
+    DataFrame
+        One row per component. ``af`` is a proportion, so 0.08 is 8%.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> tab = dl.attr_table(df.temp, fit.cb, df.death, fit.model, cen=fit.mmt(seed=1).mmt, seed=1, name="cb")
+    >>> tab[["component", "af", "af_low", "af_high"]].round(4).head(3)
+      component      af  af_low  af_high
+    0     total  0.0819  0.0482   0.1146
+    1      cold  0.0802  0.0474   0.1124
+    2      heat  0.0017 -0.0008   0.0041
     """
     import pandas as pd
 
@@ -402,6 +564,7 @@ def attr_table(x, basis, cases, model=None, coef=None, vcov=None, model_link=Non
     xmin, xmax = float(np.nanmin(x)), float(np.nanmax(x))
     ranges = {"total": (xmin, xmax), "cold": (xmin, cen), "heat": (cen, xmax)}
     if extreme_percentiles is not None:
+        check_percentiles(extreme_percentiles)
         plo, phi = quantile7(x, np.asarray(extreme_percentiles) / 100)
         # keep every component on one side of the reference
         plo, phi = min(float(plo), cen), max(float(phi), cen)

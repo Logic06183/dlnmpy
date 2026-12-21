@@ -14,6 +14,21 @@ def mklag(lag) -> np.ndarray:
 
     A scalar ``L >= 0`` means ``[0, L]``; a negative scalar ``L`` means
     ``[L, 0]``. A pair is returned as given (rounded).
+
+    Parameters
+    ----------
+    lag : int or (int, int)
+
+    Returns
+    -------
+    ndarray
+        ``[first lag, last lag]``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.mklag(21).tolist(), dl.mklag((2, 8)).tolist()
+    ([0, 21], [2, 8])
     """
     lag = np.atleast_1d(np.asarray(lag, dtype=float)).ravel()
     if lag.size > 2 or lag.size == 0:
@@ -26,7 +41,26 @@ def mklag(lag) -> np.ndarray:
 
 
 def seqlag(lag, by: float = 1.0) -> np.ndarray:
-    """Sequence of lag values from ``lag[0]`` to ``lag[1]`` in steps ``by``."""
+    """Sequence of lag values from ``lag[0]`` to ``lag[1]`` in steps ``by``.
+
+    Parameters
+    ----------
+    lag : (int, int)
+        First and last lag, as :func:`mklag` returns.
+    by : float
+        Step.
+
+    Returns
+    -------
+    ndarray
+        The lags.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.seqlag(dl.mklag(3)).tolist()
+    [0.0, 1.0, 2.0, 3.0]
+    """
     lag = np.asarray(lag)
     if by == 1:
         return np.arange(lag[0], lag[1] + 1, dtype=float)
@@ -40,6 +74,26 @@ def lag_matrix(v, k, group=None) -> np.ndarray:
     shift forward in time, so the first ``k[j]`` rows are NaN). With
     ``group``, the series is broken at group boundaries and lagged within
     each group, as for seasonal or multi-city series stacked vertically.
+
+    Parameters
+    ----------
+    v : array_like
+        The series, in time order.
+    k : int or array_like of int
+        Lags, one per column.
+    group : array_like, optional
+        Labels of separate series stacked in ``v``.
+
+    Returns
+    -------
+    ndarray
+        ``len(v)`` rows and one column per lag, NaN where the history is missing.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.lag_matrix([1, 2, 3], [0, 1]).tolist()
+    [[1.0, nan], [2.0, 1.0], [3.0, 2.0]]
     """
     v = np.asarray(v, dtype=float).ravel()
     k = np.atleast_1d(np.asarray(k)).astype(int)
@@ -77,6 +131,30 @@ def exphist(exp, times=None, lag=None, fill: float = 0.0) -> np.ndarray:
     ``1..len(exp)``, returns for each of ``times`` a row with the exposures
     experienced at lags ``lag[0]..lag[1]`` before it. Times outside the
     observed profile are padded with ``fill``.
+
+    Parameters
+    ----------
+    exp : array_like
+        Exposure at times 1, 2, 3 and so on.
+    times : array_like of int, optional
+        Times to give the history for. Defaults to all of them.
+    lag : int or (int, int), optional
+        Lag period. Defaults to the whole profile.
+    fill : float
+        Exposure assumed outside the profile.
+
+    Returns
+    -------
+    ndarray
+        One row per time and one column per lag, ready for
+        :func:`dlnmpy.crossbasis` or the ``at`` argument of
+        :func:`dlnmpy.crosspred`.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.exphist([10, 20, 30], times=[2, 3], lag=2).tolist()
+    [[20.0, 10.0, 0.0], [30.0, 20.0, 10.0]]
     """
     exp = np.asarray(exp, dtype=float).ravel()
     lag = np.array([0, exp.size - 1]) if lag is None else mklag(lag)

@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ._messages import need_matplotlib
+
 __all__ = ["plot_crosspred", "plot_crossreduce", "overlay_slices", "summary_figure",
            "plot_overall_risk", "plot_attributable", "set_style", "set_theme", "THEMES", "style"]
 
@@ -48,7 +50,26 @@ _theme = dict(THEMES["journal"])
 def set_theme(name: str = "journal", **overrides):
     """Select the plotting theme (``"journal"`` or ``"colour"``) and apply the
     matching rcParams. Keyword overrides replace individual entries
-    (``line``, ``band``, ``ref``, ``grid``, ``series``, ``cmap_div`` ...)."""
+    (``line``, ``band``, ``ref``, ``grid``, ``series``, ``cmap_div`` ...).
+
+    Parameters
+    ----------
+    name : {"journal", "colour"}
+        Greyscale, or a colour-blind-safe palette.
+    **overrides
+        Entries of the theme to change.
+
+    Returns
+    -------
+    dict
+        The theme now in use.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> theme = dl.plot.set_theme("colour")
+    >>> theme = dl.plot.set_theme("journal")     # back to the default
+    """
     global _theme
     if name not in THEMES:
         raise ValueError(f"theme must be one of {sorted(THEMES)}")
@@ -74,7 +95,23 @@ def _rc(font_size: float = 9.0) -> dict:
 def set_style(font_size: float = 9.0):
     """Apply the journal-figure style (neutral sans-serif, thin axes, hairline
     solid gridlines, no top/right spines) to matplotlib's global rcParams, for
-    figures assembled by hand around the dlnmpy plots."""
+    figures assembled by hand around the dlnmpy plots.
+
+    Parameters
+    ----------
+    font_size : float
+        Base size in points.
+
+    Returns
+    -------
+    None
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> dl.plot.set_style(font_size=8)
+    """
+    need_matplotlib()
     import matplotlib as mpl
     mpl.rcParams.update(_rc(font_size))
 
@@ -87,12 +124,31 @@ def style(font_size: float = 9.0):
 
         with dl.plot.style():
             fig, axes = plt.subplots(1, 2)
+
+    Parameters
+    ----------
+    font_size : float
+        Base size in points.
+
+    Returns
+    -------
+    context manager
+
+    Examples
+    --------
+    >>> import matplotlib.pyplot as plt
+    >>> import dlnmpy as dl
+    >>> with dl.plot.style():
+    ...     figure, axes = plt.subplots(1, 2)
+    ...
     """
+    need_matplotlib()
     import matplotlib as mpl
     return mpl.rc_context(_rc(font_size))
 
 
 def _mpl():
+    need_matplotlib()
     import matplotlib.pyplot as plt
     return plt
 
@@ -174,6 +230,29 @@ def plot_crosspred(pred, ptype=None, var=None, lag=None, ci: str = "area",
         Axis labels, with the same meaning as in R: for "overall" and
         "slices", ``ylab`` is the outcome; for "contour" and "3d", ``ylab``
         is the lag axis and ``zlab`` the outcome (colour bar or z axis).
+    pred : CrossPred
+    ci_level : float, optional
+        Coverage, if different from that of ``pred``.
+    cumul : bool
+        Plot incremental cumulative effects (needs ``cumul=True`` in
+        :func:`dlnmpy.crosspred`).
+    ax : matplotlib Axes, optional
+        Axes to draw on.
+    title : str, optional
+    **kwargs
+        Passed to the matplotlib call that draws the main mark.
+
+    Returns
+    -------
+    Axes or array of Axes
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> ax = fit.predict(cen=21).plot("overall", xlab="Temperature (°C)", ylab="RR")
+    >>> axes = fit.predict(at=[-10, 30], cen=21).plot("slices", var=[-10, 30])
     """
     plt = _mpl()
     if ptype is None:
@@ -319,6 +398,33 @@ def overlay_slices(pred, var=None, lag=None, ci: str = "n", ci_level=None, exp=N
     curves on one axis, with fixed-order colours (or line styles in the
     journal theme), direct labels at the line ends and a legend, as one would
     do in R with ``plot(...)`` followed by ``lines(...)``.
+
+    Parameters
+    ----------
+    pred : CrossPred
+    var, lag : list of float
+        Give one of the two. The values must be in the prediction grid.
+    ci : {"n", "area", "lines", "bars"}
+        How to draw the intervals. ``"n"`` leaves them out.
+    ci_level : float, optional
+    exp : bool, optional
+        Exponentiate. Default: yes for log and logit links.
+    ax : matplotlib Axes, optional
+        Axes to draw on.
+    xlab, ylab, title : str, optional
+    labels : list of str, optional
+    legend : bool
+
+    Returns
+    -------
+    Axes
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> ax = dl.plot.overlay_slices(fit.predict(at=[-10, 30], cen=21), var=[-10, 30])
     """
     plt = _mpl()
     if (var is None) == (lag is None):
@@ -360,7 +466,30 @@ def overlay_slices(pred, var=None, lag=None, ci: str = "n", ci_level=None, exp=N
 def summary_figure(pred, var=None, lag=None, xlab="Var", ylab=None, figsize=(7.2, 5.6), exp=None):
     """The standard four-panel figure: overall cumulative curve, contour of
     the exposure-lag-response surface, lag-response curves at ``var`` values
-    and exposure-response curves at ``lag`` values (overlaid)."""
+    and exposure-response curves at ``lag`` values (overlaid).
+
+    Parameters
+    ----------
+    pred : CrossPred
+    var, lag : list of float, optional
+        Values for the two panels of curves.
+    xlab, ylab : str, optional
+    figsize : (float, float)
+        Inches.
+    exp : bool, optional
+        Exponentiate. Default: yes for log and logit links.
+
+    Returns
+    -------
+    tuple (Figure, array of Axes)
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> figure, axes = dl.plot.summary_figure(fit.predict(cen=21), xlab="Temperature (°C)")
+    """
     plt = _mpl()
     f, noeff, e = _scale(pred, exp)
     outcome = ylab or ("RR" if e else "Effect")
@@ -387,7 +516,32 @@ def summary_figure(pred, var=None, lag=None, xlab="Var", ylab=None, figsize=(7.2
 @_styled
 def plot_crossreduce(red, ci: str = "area", ci_level=None, exp=None, ax=None,
                      xlab=None, ylab=None, title=None, **kwargs):
-    """Plot a ``CrossReduce`` object."""
+    """Plot a ``CrossReduce`` object.
+
+    Parameters
+    ----------
+    red : CrossReduce
+    ci : {"area", "lines", "bars", "n"}
+    ci_level : float, optional
+    exp : bool, optional
+        Exponentiate. Default: yes for log and logit links.
+    ax : matplotlib Axes, optional
+        Axes to draw on.
+    xlab, ylab, title : str, optional
+    **kwargs
+        Passed to matplotlib's ``plot``.
+
+    Returns
+    -------
+    Axes
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> ax = fit.reduce(cen=21).plot(xlab="Temperature (°C)")
+    """
     plt = _mpl()
     from scipy.stats import norm
     ci_level = red.ci_level if ci_level is None else ci_level
@@ -440,12 +594,29 @@ def plot_overall_risk(pred, x=None, mmt=None, percentiles=(1, 10, 50, 90, 99), h
         Shade the interval in the cold and heat hues either side of ``mmt``.
     ax : Axes, optional
         Draw on this axis (then no histogram panel is added).
+    ci_level : float, optional
+    exp : bool, optional
+        Exponentiate. Default: yes for log and logit links.
+    xlab, ylab, title : str, optional
+    mmt_label : bool
+        Write the minimum-risk value next to its line.
+    hist_bins : int
+    **kwargs
+        Passed to matplotlib's ``plot``.
 
     Returns
     -------
     Axes
         The curve axis. With ``hist``, the histogram axis is available as
         ``ax.hist_ax``.
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> m = fit.mmt(seed=1)
+    >>> ax = dl.plot.plot_overall_risk(fit.predict(), x=df.temp, mmt=m, xlab="Temperature (°C)")
     """
     plt = _mpl()
     z = _z(pred, ci_level)
@@ -534,7 +705,31 @@ def plot_attributable(table, kind: str = "af", components=None, ax=None, xlab=No
     component from :func:`dlnmpy.attr_table`, as a dot-and-interval chart:
     cold components in the cold hue, heat in the heat hue, total in the line
     colour. ``components`` selects and orders the rows (default: all, total
-    first)."""
+    first).
+
+    Parameters
+    ----------
+    table : DataFrame
+        From :func:`dlnmpy.attr_table` or ``fit.attributable()``.
+    kind : {"af", "an"}
+    components : list of str, optional
+        Rows to draw, in order.
+    ax : matplotlib Axes, optional
+    xlab, title : str, optional
+    percent : bool
+        Show fractions as percentages.
+
+    Returns
+    -------
+    Axes
+
+    Examples
+    --------
+    >>> import dlnmpy as dl
+    >>> df = dl.datasets.chicago_nmmaps()
+    >>> fit = dl.dlnm(df, "death", "temp", lag=21, time="time", dow="dow")
+    >>> ax = dl.plot.plot_attributable(fit.attributable(seed=1), components=["total", "cold", "heat"])
+    """
     plt = _mpl()
     import pandas as pd
     tab = table if isinstance(table, pd.DataFrame) else pd.DataFrame(table)
