@@ -3255,7 +3255,7 @@ Examples
 ## dl.model_grid
 
 ```python
-dl.model_grid(specs, fit_fn, criterion=<function qaic at 0x7fac3e4daac0>)
+dl.model_grid(specs, fit_fn, criterion=qaic)
 """Fit a set of model specifications and rank them by a criterion.
 
 ``specs`` is a list of dicts (or any objects) passed one at a time to
