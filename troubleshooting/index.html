@@ -1303,7 +1303,7 @@
 <p><strong>The intervals change slightly from run to run.</strong> The MMT and attributable risk intervals are simulated. Pass <code>seed=</code>.</p>
 <p><strong>A penalised fit is slow.</strong> It uses numerical derivatives. A few seconds is normal, and an unpenalised spline is much faster.</p>
 <h2 id="upgrading">Upgrading<a class="headerlink" href="#upgrading" title="Permanent link">&para;</a></h2>
-<p>Changes made after 0.8.6. If <code>dl.__version__</code> is 0.8.6 and you installed from PyPI, you do not have them yet:</p>
+<p>Changes in 0.9.0. If <code>dl.__version__</code> is 0.8.6 or earlier, upgrade with <code>pip install -U "dlnmpy[models,plot]"</code> to get them:</p>
 <ul>
 <li>An unknown keyword to <code>dlnm()</code> or <code>fit_glm()</code> now raises <code>TypeError</code>. It used to be ignored, so <code>dlnm(..., penalized=True)</code> fitted an unpenalised model without a word. The spelling is <code>penalised</code>.</li>
 <li>A <code>time</code> column of text such as 31/12/2015 raises an error, since the order of day and month is a guess. It used to be guessed, and days could end up in the wrong order or missing.</li>

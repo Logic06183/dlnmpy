@@ -33,7 +33,7 @@
 
 ## Upgrading
 
-Changes made after 0.8.6. If `dl.__version__` is 0.8.6 and you installed from PyPI, you do not have them yet:
+Changes in 0.9.0. If `dl.__version__` is 0.8.6 or earlier, upgrade with `pip install -U "dlnmpy[models,plot]"` to get them:
 
 - An unknown keyword to `dlnm()` or `fit_glm()` now raises `TypeError`. It used to be ignored, so `dlnm(..., penalized=True)` fitted an unpenalised model without a word. The spelling is `penalised`.
 - A `time` column of text such as 31/12/2015 raises an error, since the order of day and month is a guess. It used to be guessed, and days could end up in the wrong order or missing.
