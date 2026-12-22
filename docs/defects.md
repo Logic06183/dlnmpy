@@ -74,7 +74,7 @@ Regression test names a test in `tests/` that targets the behaviour. "none found
 
 ## Found since 0.8.6
 
-Fixed on `main` and not yet in a release. They are listed apart so that the counts below stay those of the published paper. All three are in the `dlnm()` layer, were found by using the package as a newcomer would (21 December 2026), and are tested in `tests/test_messages.py`.
+Fixed in 0.9.0. They are listed apart so that the counts below stay those of the published paper. All three are in the `dlnm()` layer, were found by using the package as a newcomer would (21 December 2026), and are tested in `tests/test_messages.py`.
 
 | Where | Defect | Silent? |
 |---|---|---|

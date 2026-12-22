@@ -42,7 +42,7 @@ try:                                    # single source of truth: pyproject.toml
 
     __version__ = _pkg_version("dlnmpy")
 except (ImportError, PackageNotFoundError):  # running from a source tree
-    __version__ = "0.8.6"
+    __version__ = "0.9.0"
 
 
 def __getattr__(name):

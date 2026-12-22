@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-22)
 
-Documentation and ease of use. No fitted number changes.
+Documentation and ease of use. No fitted number changes. The minor version goes up because some input that 0.8.6 accepted is now refused: unknown keywords to `dlnm()` and `fit_glm()`, and text dates that start with the day or the month.
 
 **Changed**
 
@@ -27,6 +27,7 @@ Documentation and ease of use. No fitted number changes.
 
 - The README is a third of its former length. The full agreement table and the notes on equivalence with R are on the validation page, the layout of the code and the roadmap in `CONTRIBUTING.md`.
 - The software paper is published (doi:10.68365/jrepstat.2026.21), and the README and `CITATION.cff` cite it.
+- The licence is declared as the SPDX expression `GPL-2.0-or-later`, and the licence classifier is removed. Building from source needs setuptools 77 or later.
 
 ## 0.8.6 (2026-12-03)
 
